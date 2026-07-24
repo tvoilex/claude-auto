@@ -1,0 +1,2407 @@
+{
+  "catalogHash": "sha256:c47a01cee6288241f695ffc4fc24085e6ebe4e8e2d5e9ea693dbb9357b0fada4",
+  "generatedAt": "2026-07-21T13:19:02.534Z",
+  "variants": {
+    "amenities/amenities-badge-wall": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-chips": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-columns": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-dark-grid": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-distance": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-feature": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "amenities/amenities-icon-rows": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-ledger": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "amenities/amenities-photo-cards": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "article/article-abstract": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-callout-body": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-document": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-oped": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-quote-memo": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-sidebar": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "article/article-two-column": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-bars": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-cards": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-compare": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-floors": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-kanban": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-ledger": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-price": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-spotlight": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-status": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-table": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-termsheet": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "availability/availability-timeline": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-band": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-card": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-cards": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-cta": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-duo": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-footer": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-grid": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-panel": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-rail": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-signature": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-splitcta": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "contact/contact-stamp": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "divider/divider-backcover": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "divider/divider-legal": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "divider/divider-number": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "divider/divider-toc-dots": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "divider/divider-toc": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-anchor": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-cards": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-chips": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-columns": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-iconband": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-kpi": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-ledger": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-outline": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-sidebar": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-spec": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-stack": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "facts/facts-table": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "financial/financial-cap-rate": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "financial/financial-noi-bridge": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "financial/financial-opex": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "financial/financial-pricing": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "financial/financial-rent-roll": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "floor/floor-banner": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-caption": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-compare": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-frame": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "framed",
+      "source": "heuristic"
+    },
+    "floor/floor-full": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-index": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-legend": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-matboard": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-portrait": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-spec": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-stats": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "floor/floor-zones": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-bandtriptych": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-banner": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-beforeafter": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-bento": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-caption": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-captiongrid": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-chevron": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-collage": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-compare": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-contactsheet": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-cornerkicker": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-cover-caption": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-covercta": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-cta": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-depthtrio": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-diagband": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-diaggrid": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-diagonal": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-diptych": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-duotone": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-editorial-a": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-editorial-tall": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-editorial": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-facet": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-filmstrip-a": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-filmstrip": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-floatcard": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-frameinframe": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-glasscard": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-gradientmat": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-grid-a": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-grid": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-halfgrid": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-herostrip": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-index": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-inset": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-layered": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-ledger": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-masonry": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-monopop": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-more": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-mosaic-a": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-mosaic": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-mosaictall": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-nine": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-numbered": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-overlap": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-passepartout": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-portal": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-progression": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-quad": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-quote": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-scatter": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-scrimgrid": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-sequence": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-showcase-a": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-showcase": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-slash": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-spectrum": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-splitfeature": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-spread": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-stack-a": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-stack": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-story": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-timeline": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-tintsplit": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-triptych-a": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-triptych": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "gallery/gallery-veil": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "gallery/gallery-wedge": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-accentblock": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-aperture": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-arch": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-band": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-baseline": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-billboard": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-bracket": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-chevron": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-cinema": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-columns": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-contact": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "framed",
+      "source": "heuristic"
+    },
+    "hero/hero-cover": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "full-bleed",
+      "photoTreatment": "full-bleed",
+      "source": "heuristic"
+    },
+    "hero/hero-crossblend": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-cutout": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "hero/hero-datacard": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-depthpanels": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-diag-dark": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-diagglass": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-diaglayers": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-diagonal": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-duotone": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "full-bleed",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "hero/hero-editorial": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-facet": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-fold": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "hero/hero-frame": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-framewin": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-glass-data": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "full-bleed",
+      "photoTreatment": "full-bleed",
+      "source": "heuristic"
+    },
+    "hero/hero-glasscard": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-gradient": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "hero/hero-index": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-inlay": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-kpi": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-layercard": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-layered": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-ledger": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-magazine": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-marquee": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-mirror": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-mono": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "hero/hero-notch": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-numbered": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-panel-dark": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-panorama": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-parallax": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-passepartout": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "framed",
+      "source": "heuristic"
+    },
+    "hero/hero-passport": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-plate": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "hero/hero-portal": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-portrait-split": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-poster": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "hero/hero-prism": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-quote": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-ribbon": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-rift": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "hero/hero-sidebar": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-slashband": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "duotone",
+      "source": "heuristic"
+    },
+    "hero/hero-solid": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "hero/hero-spectrum": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-split": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-spotlight": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-stack": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-stamp": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-stat": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-tag": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-tower": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-underline": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-veil-duo": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-veil": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-wedge": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "hero/hero-window": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-band": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-cards": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "framed",
+      "source": "heuristic"
+    },
+    "map/map-compact": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-frame": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-full": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "full-bleed",
+      "photoTreatment": "full-bleed",
+      "source": "heuristic"
+    },
+    "map/map-index": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-list": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-overlay": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "framed",
+      "source": "heuristic"
+    },
+    "map/map-poigrid": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-radius": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-split": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "map/map-stack": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "market/market-comps": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "market/market-demographics": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "market/market-employers": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "market/market-kpi": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "market/market-narrative": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-checklist": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-chevron": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-grid": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-numbered-list": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-phases": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-row": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "process/process-vertical": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-big-number-a": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-big-number-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-big-number-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-big-number": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-brand-band-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-brand-band-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-brand-band": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-centered-image-a": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-centered-image-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-centered-image-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-centered-image": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-card-b": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-card-c": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-card": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-divider-b": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-divider-c": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-chapter-divider": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-checklist-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-checklist-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-checklist": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-cinematic-a": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-cinematic-b": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-cinematic-c": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-cinematic": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "full-bleed",
+      "photoTreatment": "full-bleed",
+      "source": "heuristic"
+    },
+    "story/story-dropcap": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-image-number-a": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-image-number-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-image-number-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-image-number": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-letter-b": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-letter-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-letter": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-magazine-deck-a": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-magazine-deck-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-magazine-deck-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-magazine-deck": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-overlap": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-photo-essay-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-photo-essay-c": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-photo-essay": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-pullstat-a": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-pullstat-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-pullstat-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-pullstat": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-question-b": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-question-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-question": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-quote-opener-a": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-quote-opener-b": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-quote-opener-c": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-quote-opener": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-split-manifesto-b": {
+      "density": "airy",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-split-manifesto-c": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-split-manifesto": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-stat-anchor-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-stat-anchor-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-stat-anchor": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-timeline-teaser-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-timeline-teaser-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-timeline-teaser": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-triptych-b": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-triptych-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-triptych": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-two-voice-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-two-voice-c": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-two-voice": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "story/story-vertical-rail-b": {
+      "density": "dense",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-vertical-rail-c": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "story/story-vertical-rail": {
+      "density": "regular",
+      "tone": "accent-band",
+      "structure": "grid",
+      "photoTreatment": "inset",
+      "source": "heuristic"
+    },
+    "summary/summary-broker-narrative": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-callout": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-dark-premium": {
+      "density": "airy",
+      "tone": "dark",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-deal-glance": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-executive-card": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-kpi-strip": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-lede": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-ledger": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-manifesto": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-numbered": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-proof-checklist": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-sidebar-metrics": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-stat-banner": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-two-column": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "summary/summary-value-drivers": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "tenants/tenants-anchor": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "tenants/tenants-credit-table": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "tenants/tenants-expiry": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "tenants/tenants-logo-wall": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "tenants/tenants-walt": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-awards": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-decade-bands": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-horizontal": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-split": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-then-now": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "typographic",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-ticker": {
+      "density": "dense",
+      "tone": "dark",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "timeline/timeline-vertical-spine": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-dark-banner": {
+      "density": "regular",
+      "tone": "dark",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-highlight-grid": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-icon-columns": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-ledger": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-matrix": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-mosaic": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "card-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-row": {
+      "density": "dense",
+      "tone": "light",
+      "structure": "grid",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-split-lead": {
+      "density": "airy",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    },
+    "values/values-statement": {
+      "density": "regular",
+      "tone": "light",
+      "structure": "rule-led",
+      "photoTreatment": "none",
+      "source": "heuristic"
+    }
+  }
+}
