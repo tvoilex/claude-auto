@@ -1,0 +1,419 @@
+/* financial — structural + token styling floor. Scoped to [data-component="financial"].
+   Brand comes entirely from --tpl-* tokens; the achromatic fallbacks keep every variant
+   clean with no design system attached. Leaf content is targeted by its instantiated
+   [data-role]; layout by block [data-type]. Repeat-unit role EMISSION ORDER is fixed in
+   every variant — line rows are label→value→note and metric units value→label — so the
+   editor's layout swap stays lossless; layouts that need a different visual order reorder
+   with CSS grid placement, never in the markup. The accent is used once per variant as a
+   single spark (a rule, a number, a bar, a band, a highlighted row), never scattered. */
+
+[data-component="financial"] {
+  display: flex;
+  flex-direction: column;
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* each variant's outer block is a vertical stack */
+[data-component="financial"] > [data-block] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.7);
+}
+
+/* --- shared header + copy roles ------------------------------------------- */
+[data-component="financial"] [data-type="fin-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-component="financial"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="financial"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="financial"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(19px, 2.6vw, 27px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="financial"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="financial"] [data-role="copy.body"] {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--tpl-muted, #6b6b76);
+  max-width: 62ch;
+}
+[data-component="financial"] [data-role="copy.body"]:empty { display: none; }
+
+/* empty optional leaves inside filled rows never leave a gap */
+[data-component="financial"] [data-role="metric.label"]:empty,
+[data-component="financial"] [data-role="line.note"]:empty { display: none; }
+
+
+/* ======================================================================== */
+/* 1. financial-rent-roll — dense 3-column rent-roll ledger with a total row  */
+/* ======================================================================== */
+[data-component="financial"] [data-type="rr-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+[data-component="financial"] [data-type="rr-metric"] {
+  flex: 1 1 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="financial"] [data-type="rr-metric"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="rr-metric"] [data-role="metric.label"] {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+[data-component="financial"] [data-type="rr-ledger"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="financial"] [data-type="rr-head"],
+[data-component="financial"] [data-type="rr-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 118px;
+  column-gap: 18px;
+  align-items: baseline;
+}
+[data-component="financial"] [data-type="rr-head"] {
+  padding: 8px 0;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31); /* accent spark — the ledger rule */
+}
+[data-component="financial"] [data-type="rr-head"] span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="financial"] [data-type="rr-head"] span:nth-child(2),
+[data-component="financial"] [data-type="rr-head"] span:nth-child(3) { text-align: right; }
+
+[data-component="financial"] [data-type="rr-row"] {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="financial"] [data-type="rr-row"] [data-role="line.label"] {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 13px;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="financial"] [data-type="rr-row"] [data-role="line.note"] {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-size: 12px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="rr-row"] [data-role="line.value"] {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+/* last row reads as a total: bold top rule, no bottom hairline */
+[data-component="financial"] [data-type="rr-row"]:last-child {
+  border-bottom: 0;
+  border-top: 2px solid var(--tpl-heading, #111116);
+  margin-top: 3px;
+  padding-top: 11px;
+}
+[data-component="financial"] [data-type="rr-row"]:last-child [data-role="line.label"] {
+  font-weight: 600;
+  color: var(--tpl-heading, #111116);
+}
+[data-component="financial"] [data-type="rr-row"]:last-child [data-role="line.value"] { font-size: 15px; }
+
+
+/* ======================================================================== */
+/* 2. financial-pricing — one oversized accent number + context + tiles      */
+/* ======================================================================== */
+[data-component="financial"] [data-type="pr-body"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+  padding: calc(var(--tpl-space, 24px) * 0.5) 0;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="financial"] [data-type="pr-hero"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-component="financial"] [data-type="pr-hero"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(44px, 9vw, 78px);
+  line-height: 0.9;
+  font-weight: 700;
+  color: var(--tpl-accent, #2b2b31); /* accent spark — the headline price */
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="pr-hero"] [data-role="metric.label"] {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="financial"] [data-type="pr-body"] [data-role="copy.body"] {
+  align-self: center;
+  max-width: none;
+}
+
+[data-component="financial"] [data-type="pr-tiles"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+[data-component="financial"] [data-type="pr-tile"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="financial"] [data-type="pr-tile"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="pr-tile"] [data-role="metric.label"] {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+
+/* ======================================================================== */
+/* 3. financial-noi-bridge — gross-to-net stepped bar read, NOI emphasized    */
+/* ======================================================================== */
+[data-component="financial"] [data-type="nb-list"] {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+[data-component="financial"] [data-type="nb-row"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-component="financial"] [data-type="nb-head"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+[data-component="financial"] [data-type="nb-row"] [data-role="line.label"] {
+  font-size: 13px;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="financial"] [data-type="nb-row"] [data-role="line.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="nb-bar"] {
+  height: 10px;
+  width: 100%;
+  background: var(--tpl-surface-2, #ececee);
+}
+[data-component="financial"] [data-type="nb-row"] [data-role="line.note"] {
+  font-size: 11px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+}
+/* deterministic descending widths — the erosion from gross income down to net */
+[data-component="financial"] [data-type="nb-row"]:nth-child(1) [data-type="nb-bar"] { width: 100%; }
+[data-component="financial"] [data-type="nb-row"]:nth-child(2) [data-type="nb-bar"] { width: 86%; }
+[data-component="financial"] [data-type="nb-row"]:nth-child(3) [data-type="nb-bar"] { width: 73%; }
+[data-component="financial"] [data-type="nb-row"]:nth-child(4) [data-type="nb-bar"] { width: 62%; }
+[data-component="financial"] [data-type="nb-row"]:nth-child(5) [data-type="nb-bar"] { width: 53%; }
+[data-component="financial"] [data-type="nb-row"]:nth-child(6) [data-type="nb-bar"] { width: 46%; }
+/* last row = in-place NOI, the accent spark */
+[data-component="financial"] [data-type="nb-row"]:last-child [data-type="nb-bar"] {
+  height: 15px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="financial"] [data-type="nb-row"]:last-child [data-role="line.value"] {
+  font-size: 19px;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="financial"] [data-type="nb-row"]:last-child [data-role="line.label"] {
+  font-weight: 600;
+  color: var(--tpl-heading, #111116);
+}
+
+
+/* ======================================================================== */
+/* 4. financial-opex — two-column expense ledger + one accent summary band    */
+/* ======================================================================== */
+[data-component="financial"] [data-type="ox-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 34px;
+}
+[data-component="financial"] [data-type="ox-pair"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 1px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="financial"] [data-type="ox-pair"] [data-role="line.label"] {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 13px;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="financial"] [data-type="ox-pair"] [data-role="line.value"] {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="ox-pair"] [data-role="line.note"] {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 11px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-component="financial"] [data-type="ox-callout"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 4px;
+}
+[data-component="financial"] [data-type="ox-metric"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 18px;
+  background: var(--tpl-accent, #2b2b31); /* accent spark — the summary band */
+}
+[data-component="financial"] [data-type="ox-metric"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--tpl-accent-ink, #ffffff);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="ox-metric"] [data-role="metric.label"] {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tpl-accent-ink, #ffffff);
+  opacity: 0.78;
+}
+
+
+/* ======================================================================== */
+/* 5. financial-cap-rate — peer comparison ladder, subject row emphasized     */
+/* ======================================================================== */
+[data-component="financial"] [data-type="cr-ladder"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-component="financial"] [data-type="cr-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 1px;
+  padding: 11px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="financial"] [data-type="cr-row"] [data-role="line.label"] {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="financial"] [data-type="cr-row"] [data-role="line.note"] {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 11px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="financial"] [data-type="cr-row"] [data-role="line.value"] {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+/* peers cascade rightward — the ladder rhythm */
+[data-component="financial"] [data-type="cr-row"]:nth-child(2) { margin-left: 15px; }
+[data-component="financial"] [data-type="cr-row"]:nth-child(3) { margin-left: 30px; }
+[data-component="financial"] [data-type="cr-row"]:nth-child(4) { margin-left: 45px; }
+[data-component="financial"] [data-type="cr-row"]:nth-child(5) { margin-left: 60px; }
+[data-component="financial"] [data-type="cr-row"]:nth-child(6) { margin-left: 75px; }
+/* first row = the subject asset, the accent spark */
+[data-component="financial"] [data-type="cr-row"]:first-child {
+  margin-left: 0;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="financial"] [data-type="cr-row"]:first-child [data-role="line.label"],
+[data-component="financial"] [data-type="cr-row"]:first-child [data-role="line.value"] {
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="financial"] [data-type="cr-row"]:first-child [data-role="line.value"] { font-size: 25px; }
+[data-component="financial"] [data-type="cr-row"]:first-child [data-role="line.note"] {
+  color: var(--tpl-accent-ink, #ffffff);
+  opacity: 0.8;
+}

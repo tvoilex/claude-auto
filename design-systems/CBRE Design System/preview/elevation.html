@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- @dsCard group="Spacing" name="Elevation" subtitle="Print-subtle shadow levels 1 → print" viewport="700x230" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Elevation</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin:0; padding:34px 24px; background:var(--bg-2); font-family:var(--font-body); color:var(--fg-1); }
+  .row { display:flex; gap:26px; align-items:flex-end; }
+  .card { width:120px; height:84px; background:#fff; display:flex; align-items:flex-end; justify-content:center; }
+  .s1 { box-shadow:var(--shadow-1); }
+  .s2 { box-shadow:var(--shadow-2); }
+  .s3 { box-shadow:var(--shadow-3); }
+  .sp { box-shadow:var(--shadow-print); }
+  .lbl { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--cbre-black-50); padding-bottom:8px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="card s1"><span class="lbl">1 · rest</span></div>
+    <div class="card s2"><span class="lbl">2 · hover</span></div>
+    <div class="card s3"><span class="lbl">3 · raised</span></div>
+    <div class="card sp"><span class="lbl">print · doc</span></div>
+  </div>
+</body>
+</html>

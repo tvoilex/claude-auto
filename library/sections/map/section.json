@@ -1,0 +1,22 @@
+{
+  "type": "map",
+  "label": "Location Map",
+  "description": "Location and trade-area context — a map paired with drive-time points of interest. A split map + POI list, a stacked map with POI chips, a POI list beside a map thumbnail, a centered radius-ring overlay, a compact centered map, a full-bleed map with pinned chips, a POI category grid, a map beside a numbered pin legend with dotted-leader ledger, a matted framed map over a two-column POI ledger, a wide banner map over a connected POI ribbon, a map with a frosted POI card floating in a corner, or a landscape map beside a grid of POI tiles with accent drive-time chips. Use for location pages, neighborhood context, and nearby amenities.",
+  "category": "media",
+  "defaultVariant": "map-split",
+  "variantLabels": {
+    "map-index": "Pin Legend",
+    "map-frame": "Matted Frame",
+    "map-band": "Banner Ribbon",
+    "map-overlay": "Overlay Card",
+    "map-cards": "POI Cards"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "media.map", "kind": "image", "cardinality": "one", "required": true, "label": "Map" },
+    { "role": "poi.place", "kind": "text", "cardinality": "many", "required": true, "label": "Place" },
+    { "role": "poi.time", "kind": "text", "cardinality": "many", "required": true, "label": "Drive time" }
+  ],
+  "capacities": { "poi": 4 }
+}

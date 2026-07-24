@@ -1,0 +1,548 @@
+/* availability — suite schedule layouts. Scoped to [data-component="availability"].
+   Brand comes entirely from --tpl-* tokens; achromatic fallbacks keep every variant
+   clean bare. Leaf content is targeted by its instantiated [data-role]; layout by block
+   [data-type]. Role EMISSION ORDER is name -> area -> rent -> status in EVERY repeat unit
+   (and in the price hero); variants that want a different visual order reorder with CSS
+   `order`, never in the markup, so section swaps stay lossless. Status is rendered in a
+   neutral --tpl-accent pill — never colored green/red by parsing the word. area + rent use
+   tabular-nums. #fff appears only as text/hairlines over a --tpl-dark or accent fill. */
+
+[data-component="availability"] {
+  display: flex;
+  flex-direction: column;
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-component="availability"] [data-type="avail-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.62);
+}
+[data-component="availability"] [data-type="avail-lede"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* --- shared lede ---------------------------------------------------------- */
+[data-component="availability"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="availability"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 29px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="availability"] [data-role="copy.heading"]:empty { display: none; }
+
+/* --- shared suite leaves -------------------------------------------------- */
+[data-component="availability"] [data-role="suite.name"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="availability"] [data-role="suite.area"] {
+  font-size: 13px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-component="availability"] [data-role="suite.rent"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* status = neutral accent pill (never data-driven color). base = outlined spark. */
+[data-component="availability"] [data-role="suite.status"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent, #2b2b31);
+  background: transparent;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  line-height: 1;
+}
+[data-component="availability"] [data-role="suite.status"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  flex: none;
+}
+[data-component="availability"] [data-role="suite.status"]:empty { display: none; }
+
+/* --- availability-table: dense hairline-ruled schedule -------------------- */
+[data-component="availability"] [data-type="avail-table"] { display: flex; flex-direction: column; }
+[data-component="availability"] [data-type="avail-thead"],
+[data-component="availability"] [data-type="avail-row"] {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 0.85fr minmax(84px, auto);
+  align-items: center;
+  gap: 14px;
+}
+[data-component="availability"] [data-type="avail-thead"] {
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-thead"] span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="availability"] [data-type="avail-thead"] span:last-child { text-align: right; }
+[data-component="availability"] [data-type="avail-row"] {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="avail-row"] [data-role="suite.status"] { justify-self: end; }
+
+/* --- availability-cards: a row of suite cards ----------------------------- */
+[data-component="availability"] [data-type="avail-cardrow"] { display: flex; flex-wrap: wrap; gap: 12px; }
+[data-component="availability"] [data-type="avail-card"] {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px 18px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-card"] [data-role="suite.rent"] { font-size: 21px; }
+[data-component="availability"] [data-type="avail-card"] [data-role="suite.status"] {
+  margin-top: 7px;
+  align-self: flex-start;
+}
+
+/* --- availability-compare: three vertical comparison cards ---------------- */
+[data-component="availability"] [data-type="avail-compare"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 12px;
+}
+[data-component="availability"] [data-type="avail-col"] {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="availability"] [data-type="avail-col"] [data-role="suite.name"] {
+  padding: 12px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="avail-col-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 16px;
+}
+[data-component="availability"] [data-type="avail-col-body"] [data-role="suite.rent"] {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* --- availability-status: a status grid, the pill is the hero ------------- */
+[data-component="availability"] [data-type="avail-statusgrid"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+[data-component="availability"] [data-type="avail-statuscell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  background: var(--tpl-surface-2, #ececee);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="availability"] [data-type="avail-statuscell"] [data-role="suite.status"] {
+  order: 2;
+  margin-top: 8px;
+  align-self: flex-start;
+  padding: 7px 15px;
+  font-size: 11px;
+  border-color: transparent;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-statuscell"] [data-role="suite.status"]::before {
+  background: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-statuscell"] [data-role="suite.area"] { order: 1; }
+[data-component="availability"] [data-type="avail-statuscell"] [data-role="suite.rent"] { order: 1; font-size: 17px; }
+
+/* --- availability-price: one dominant rent + a compact list --------------- */
+[data-component="availability"] [data-type="avail-price-wrap"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  align-items: center;
+}
+[data-component="availability"] [data-type="avail-hero"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+[data-component="availability"] [data-type="avail-hero"] [data-role="suite.rent"] {
+  font-size: clamp(40px, 7vw, 62px);
+  line-height: 0.92;
+  font-weight: 700;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-hero"] [data-role="suite.status"] { margin-top: 4px; }
+[data-component="availability"] [data-type="avail-pricelist"] { display: flex; flex-direction: column; }
+[data-component="availability"] [data-type="avail-priceitem"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="avail-priceitem"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="availability"] [data-type="avail-priceitem"] [data-role="suite.name"] { grid-column: 1; grid-row: 1; font-size: 14px; }
+[data-component="availability"] [data-type="avail-priceitem"] [data-role="suite.area"] { grid-column: 1; grid-row: 2; }
+[data-component="availability"] [data-type="avail-priceitem"] [data-role="suite.rent"] { grid-column: 2; grid-row: 1; text-align: right; }
+[data-component="availability"] [data-type="avail-priceitem"] [data-role="suite.status"] { grid-column: 2; grid-row: 2; justify-self: end; }
+
+/* --- availability-termsheet: document-style term cards + ledger ----------- */
+[data-component="availability"] [data-type="avail-terms"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+[data-component="availability"] [data-type="avail-term"] {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="availability"] [data-type="avail-term"] [data-role="suite.name"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 18px;
+  padding-bottom: 11px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="term-ledger"] { display: flex; flex-direction: column; gap: 8px; }
+[data-component="availability"] [data-type="term-line"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 7px;
+  border-bottom: 1px dotted var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="term-line"]:last-child { border-bottom: 0; padding-bottom: 0; }
+[data-component="availability"] .avail-key {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- availability-floors: full-width floor slabs -------------------------- */
+[data-component="availability"] [data-type="avail-floors"] { display: flex; flex-direction: column; gap: 4px; }
+[data-component="availability"] [data-type="avail-floor"] {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.85fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-floor"]:nth-child(even) { background: var(--tpl-surface-2, #ececee); }
+[data-component="availability"] [data-type="avail-floor"] [data-role="suite.name"] { font-size: 16px; }
+[data-component="availability"] [data-type="avail-floor"] [data-role="suite.status"] { justify-self: end; }
+
+/* --- availability-kanban: cards under decorative lane headers -------------- */
+[data-component="availability"] [data-type="avail-board"] { display: flex; flex-direction: column; gap: 11px; }
+[data-component="availability"] [data-type="avail-heads"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+[data-component="availability"] [data-type="avail-head"] {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tpl-accent, #2b2b31);
+  opacity: 0.9;
+}
+[data-component="availability"] [data-type="avail-cards-k"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+[data-component="availability"] [data-type="avail-kcard"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 16px 16px;
+  background: var(--tpl-page-bg, #ffffff);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+[data-component="availability"] [data-type="avail-kcard"] [data-role="suite.status"] {
+  order: -1;
+  align-self: flex-start;
+  margin-bottom: 3px;
+  border-color: transparent;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-kcard"] [data-role="suite.status"]::before {
+  background: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-kcard"] [data-role="suite.rent"] { font-size: 17px; }
+
+/* filled accent pill for the card-forward variants (the spark). */
+[data-component="availability"] [data-type="avail-card"] [data-role="suite.status"] {
+  border-color: transparent;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-card"] [data-role="suite.status"]::before {
+  background: var(--tpl-accent-ink, #ffffff);
+}
+
+/* --- availability-ledger: dotted-leader ledger rows (print-formal) --------- */
+[data-component="availability"] [data-type="avail-ledger"] {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-ledgerrow"] {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="avail-ledgerrow"] [data-role="suite.name"] { flex: none; }
+[data-component="availability"] [data-type="avail-ledgerrow"] [data-role="suite.area"] {
+  flex: none;
+  margin-left: 12px;
+}
+[data-component="availability"] [data-type="ledger-leader"] {
+  flex: 1 1 auto;
+  min-width: 20px;
+  height: 0;
+  align-self: center;
+  border-bottom: 1px dotted var(--tpl-line, #dcdce0);
+  margin: 0 12px;
+}
+[data-component="availability"] [data-type="avail-ledgerrow"] [data-role="suite.rent"] {
+  flex: none;
+  text-align: right;
+}
+[data-component="availability"] [data-type="avail-ledgerrow"] [data-role="suite.status"] {
+  flex: none;
+  margin-left: 14px;
+  padding: 3px 9px 3px 8px;
+  font-size: 9px;
+}
+
+/* --- availability-spotlight: first suite featured large, rest a compact list */
+[data-component="availability"] [data-type="avail-spot"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 22px 24px;
+  margin-bottom: 14px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 4px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child [data-role="suite.name"] {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 22px;
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child [data-role="suite.area"] {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 15px;
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child [data-role="suite.rent"] {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: center;
+  justify-self: end;
+  font-size: clamp(34px, 6vw, 52px);
+  line-height: 0.9;
+  font-weight: 700;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child [data-role="suite.status"] {
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: start;
+  margin-top: 6px;
+  border-color: transparent;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-spotrow"]:first-child [data-role="suite.status"]::before {
+  background: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="availability"] [data-type="avail-spotrow"]:not(:first-child) {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 24px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="avail-spotrow"]:not(:first-child) [data-role="suite.rent"] { text-align: right; }
+[data-component="availability"] [data-type="avail-spotrow"]:not(:first-child) [data-role="suite.status"] {
+  justify-self: end;
+  font-size: 9px;
+  padding: 3px 9px 3px 8px;
+}
+
+/* --- availability-bars: RSF bar chart; area is a proportional bar ---------- */
+[data-component="availability"] [data-type="avail-bars"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-component="availability"] [data-type="avail-bar"] {
+  display: grid;
+  grid-template-columns: minmax(74px, 0.85fr) minmax(0, 2.6fr) auto auto;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="availability"] [data-type="avail-bar"] [data-role="suite.name"] { font-size: 13px; }
+[data-component="availability"] [data-type="bar-track"] {
+  display: flex;
+  align-items: stretch;
+  height: 22px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="availability"] [data-type="bar-track"] [data-role="suite.area"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 56px;
+  padding: 0 9px;
+  color: var(--tpl-accent-ink, #ffffff);
+  background: var(--tpl-accent, #2b2b31);
+  font-size: 11px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+[data-component="availability"] [data-type="avail-bar"] [data-role="suite.rent"] { text-align: right; }
+[data-component="availability"] [data-type="avail-bar"] [data-role="suite.status"] {
+  justify-self: end;
+  font-size: 9px;
+  padding: 3px 9px 3px 8px;
+}
+/* deterministic, JS-free proportional widths keyed to row order */
+[data-component="availability"] [data-type="avail-bar"]:nth-child(1) [data-role="suite.area"] { width: 94%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(2) [data-role="suite.area"] { width: 72%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(3) [data-role="suite.area"] { width: 83%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(4) [data-role="suite.area"] { width: 58%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(5) [data-role="suite.area"] { width: 66%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(6) [data-role="suite.area"] { width: 45%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(7) [data-role="suite.area"] { width: 77%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(8) [data-role="suite.area"] { width: 52%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(9) [data-role="suite.area"] { width: 61%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(10) [data-role="suite.area"] { width: 40%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(11) [data-role="suite.area"] { width: 55%; }
+[data-component="availability"] [data-type="avail-bar"]:nth-child(12) [data-role="suite.area"] { width: 34%; }
+
+/* --- availability-timeline: status-forward pipeline with a spine ---------- */
+[data-component="availability"] [data-type="avail-timeline"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="availability"] [data-type="avail-tl"] {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+}
+[data-component="availability"] [data-type="tl-dot"] {
+  position: relative;
+  align-self: stretch;
+  width: 26px;
+}
+[data-component="availability"] [data-type="tl-dot"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  bottom: -11px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--tpl-line, #dcdce0);
+}
+[data-component="availability"] [data-type="tl-dot"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--tpl-muted, #6b6b76);
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #ffffff);
+}
+/* first row = the live/available marker (the accent spark); trim the spine at the ends */
+[data-component="availability"] [data-type="avail-tl"]:first-child [data-type="tl-dot"]::before { top: 50%; }
+[data-component="availability"] [data-type="avail-tl"]:last-child [data-type="tl-dot"]::before { bottom: 50%; }
+[data-component="availability"] [data-type="avail-tl"]:first-child [data-type="tl-dot"]::after {
+  background: var(--tpl-accent, #2b2b31);
+  width: 13px;
+  height: 13px;
+}
+[data-component="availability"] [data-type="tl-body"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+[data-component="availability"] [data-type="avail-tl"] [data-role="suite.rent"] { text-align: right; }
+[data-component="availability"] [data-type="avail-tl"] [data-role="suite.status"] { justify-self: end; }

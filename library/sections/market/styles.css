@@ -1,0 +1,252 @@
+/* market — Market Overview layouts (submarket KPIs, demographics, comp-set, narrative,
+   employers). Scoped to [data-component="market"]. Brand comes ENTIRELY from --tpl-* tokens;
+   the achromatic fallbacks keep every variant clean with no design system attached. Layout is
+   targeted by the block [data-type]; content by its instantiated [data-role]. Role EMISSION
+   ORDER is fixed in every variant: metric.value before metric.label, highlight.title before
+   highlight.body, and line.label → line.value → line.note — so a layout swap zips slots by
+   document order and never scrambles content. The comp-set and KPI ledgers reorder line roles
+   VISUALLY with `order` (note before value), never in the markup. Each variant spends the
+   accent on ONE spark; figures are tabular-nums. No brand color/font is ever hardcoded. */
+
+[data-component="market"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.6);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="market"] p,
+[data-component="market"] blockquote { margin: 0; }
+[data-component="market"] figure { margin: 0; }
+
+/* --- shared copy roles ----------------------------------------------------- */
+[data-component="market"] [data-type$="-head"] { display: flex; flex-direction: column; gap: 5px; }
+
+[data-component="market"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="market"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="market"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="market"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="market"] [data-role="copy.body"] {
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--tpl-ink, #1c1c22);
+  max-width: 60ch;
+}
+[data-component="market"] [data-role="copy.body"]:empty { display: none; }
+
+[data-component="market"] [data-role="copy.quote"]:empty { display: none; }
+
+/* --- shared metric roles (KPI figures) ------------------------------------- */
+[data-component="market"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="market"] [data-role="metric.label"] {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- shared line roles (ledger / indicator rows) --------------------------- */
+[data-component="market"] [data-role="line.label"] {
+  font-size: 13px;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="market"] [data-role="line.value"] {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="market"] [data-role="line.note"] {
+  font-size: 12px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="market"] [data-role="line.note"]:empty { display: none; }
+
+/* --- shared highlight roles ------------------------------------------------ */
+[data-component="market"] [data-role="highlight.title"] {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="market"] [data-role="highlight.body"] {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- market-kpi: bold metric tiles over a compact indicator ledger --------- */
+[data-component="market"] [data-type="kpi-shell"] { display: flex; flex-direction: column; gap: 20px; }
+[data-component="market"] [data-type="kpi-tiles"] { display: flex; flex-wrap: wrap; gap: 12px; }
+[data-component="market"] [data-type="kpi-tile"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column; /* value emitted first → sits on top, no reorder */
+  gap: 6px;
+  padding: 18px 20px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31); /* the spark: an accent keyline caps each tile */
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="market"] [data-type="kpi-tile"] [data-role="metric.value"] { font-size: clamp(26px, 3.4vw, 32px); }
+[data-component="market"] [data-type="kpi-tile"] [data-role="metric.label"] { font-size: 10.5px; }
+[data-component="market"] [data-type="kpi-ledger"] {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="kpi-line"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  column-gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="kpi-line"] [data-role="line.label"] { order: 1; }
+[data-component="market"] [data-type="kpi-line"] [data-role="line.note"]  { order: 2; text-align: right; }
+[data-component="market"] [data-type="kpi-line"] [data-role="line.value"] { order: 3; text-align: right; }
+
+/* --- market-demographics: a paneled indicator grid with metric anchors ----- */
+[data-component="market"] [data-type="demo-shell"] { display: flex; flex-direction: column; gap: 16px; }
+[data-component="market"] [data-type="demo-panel"] {
+  padding: 22px 26px 10px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* the spark: accent caps the census panel */
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="market"] [data-type="demo-anchors"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding-bottom: 18px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="demo-anchor"] { display: flex; flex-direction: column; gap: 6px; }
+[data-component="market"] [data-type="demo-anchor"] [data-role="metric.value"] { font-size: clamp(28px, 4.2vw, 38px); }
+[data-component="market"] [data-type="demo-anchor"] [data-role="metric.label"] { font-size: 10.5px; }
+[data-component="market"] [data-type="demo-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 34px;
+}
+[data-component="market"] [data-type="demo-pair"] {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="demo-pair"] [data-role="line.label"] { order: 1; flex: 1; font-size: 12.5px; color: var(--tpl-muted, #6b6b76); }
+[data-component="market"] [data-type="demo-pair"] [data-role="line.value"] { order: 2; font-size: 14px; }
+[data-component="market"] [data-type="demo-pair"] [data-role="line.note"]  { order: 3; font-size: 11.5px; }
+
+/* --- market-comps: hairline comp-set ledger, subject row emphasized --------- */
+[data-component="market"] [data-type="comps-shell"] { display: flex; flex-direction: column; gap: 16px; }
+[data-component="market"] [data-type="comps-table"] {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="comp-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(72px, auto);
+  align-items: baseline;
+  column-gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="comp-row"] [data-role="line.label"] { order: 1; }
+[data-component="market"] [data-type="comp-row"] [data-role="line.note"]  { order: 2; text-align: right; }
+[data-component="market"] [data-type="comp-row"] [data-role="line.value"] { order: 3; text-align: right; font-size: 15px; }
+/* the SUBJECT (first) row is the spark: an accent-edged tinted band vs the plain peer rows */
+[data-component="market"] [data-type="comp-row"]:first-child {
+  padding: 13px 12px 13px 15px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="market"] [data-type="comp-row"]:first-child [data-role="line.label"] { font-weight: 700; }
+[data-component="market"] [data-type="comp-row"]:first-child [data-role="line.value"] { color: var(--tpl-heading, var(--tpl-ink, #1c1c22)); }
+
+/* --- market-narrative: market commentary beside a vertical stat rail -------- */
+[data-component="market"] [data-type="narr-shell"] { display: flex; flex-direction: column; gap: 18px; }
+[data-component="market"] [data-type="narr-body"] {
+  display: grid;
+  grid-template-columns: 1.5fr 0.9fr;
+  gap: 38px;
+  align-items: start;
+}
+[data-component="market"] [data-type="narr-prose"] { display: flex; flex-direction: column; gap: 18px; }
+[data-component="market"] [data-type="narr-prose"] [data-role="copy.body"] { max-width: none; }
+[data-component="market"] [data-type="narr-prose"] [data-role="copy.quote"] {
+  padding-left: 18px;
+  border-left: 3px solid var(--tpl-accent, #2b2b31); /* the spark: a research pull-quote */
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(15px, 1.9vw, 18px);
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="market"] [data-type="narr-rail"] {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="narr-stat"] {
+  display: flex;
+  flex-direction: column; /* value first → sits on top, no reorder */
+  gap: 5px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="narr-stat"]:last-child { border-bottom: 0; }
+[data-component="market"] [data-type="narr-stat"] [data-role="metric.value"] { font-size: clamp(24px, 3.2vw, 30px); }
+[data-component="market"] [data-type="narr-stat"] [data-role="metric.label"] { font-size: 10.5px; }
+
+/* --- market-employers: a framed employer matrix under an accent masthead ---- */
+[data-component="market"] [data-type="emp-shell"] { display: flex; flex-direction: column; gap: 16px; }
+[data-component="market"] [data-type="emp-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* the spark: an accent masthead over the matrix */
+  border-left: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="emp-cell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px;
+  min-height: 88px;
+  border-right: 1px solid var(--tpl-line, #dcdce0);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="market"] [data-type="emp-cell"] [data-role="highlight.title"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+[data-component="market"] [data-type="emp-cell"] [data-role="highlight.body"] { font-size: 12px; }

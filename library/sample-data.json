@@ -1,0 +1,300 @@
+{
+  "_note": "Neutral sample content used to preview/verify library variants. Covers every role family in the catalog. Real brochures fill these roles from the provided property record — never ship this sample.",
+  "property": "Lumen Tower",
+  "address": "1400 Elm Street · Downtown Dallas, TX",
+  "eyebrow": "Class A Office Investment",
+  "headline": "Class A workplace with connected amenities and skyline views.",
+  "summary": "Completed in 2024, Lumen Tower is a stabilized Class A office asset with strong amenity access, efficient floor plates, and a credit-anchored rent roll in the Dallas CBD.",
+  "metrics": [
+    {
+      "value": "742K",
+      "label": "RSF"
+    },
+    {
+      "value": "92%",
+      "label": "Occupied"
+    },
+    {
+      "value": "7.4 yr",
+      "label": "WALT"
+    },
+    {
+      "value": "$42",
+      "label": "Asking Rent FS"
+    }
+  ],
+  "facts": [
+    {
+      "label": "Rentable Area",
+      "value": "742,000 SF"
+    },
+    {
+      "label": "Occupancy",
+      "value": "92%"
+    },
+    {
+      "label": "Year Built",
+      "value": "2024"
+    },
+    {
+      "label": "Floors",
+      "value": "34"
+    },
+    {
+      "label": "Submarket",
+      "value": "Dallas CBD"
+    },
+    {
+      "label": "Parking",
+      "value": "2.5 / 1,000 SF"
+    }
+  ],
+  "highlights": [
+    {
+      "title": "Stabilized income",
+      "body": "Credit-anchored rent roll with a 7.4-year weighted average lease term."
+    },
+    {
+      "title": "Amenity platform",
+      "body": "Fitness, conference center, and a rooftop tenant lounge completed in 2024."
+    },
+    {
+      "title": "Transit access",
+      "body": "Three minutes to DART Rail with a direct line to the airport."
+    },
+    {
+      "title": "Efficient plates",
+      "body": "34,000 SF floor plates with a 9:1 window-line ratio."
+    }
+  ],
+  "amenities": [
+    {
+      "name": "Boutique Fitness",
+      "body": "Full fitness center with showers and lockers."
+    },
+    {
+      "name": "Ground-Floor Cafe",
+      "body": "Chef-led cafe and grab-and-go market."
+    },
+    {
+      "name": "Conference Center",
+      "body": "Shared tenant conference and event space."
+    },
+    {
+      "name": "Rooftop Lounge",
+      "body": "Sky lounge with terrace and skyline views."
+    }
+  ],
+  "steps": [
+    {
+      "title": "Tour",
+      "body": "Walk the floors and amenities."
+    },
+    {
+      "title": "Terms",
+      "body": "Tailor the proposal to your program."
+    },
+    {
+      "title": "Build",
+      "body": "Plan and permit the build-out."
+    },
+    {
+      "title": "Move",
+      "body": "Coordinate the move-in and launch."
+    }
+  ],
+  "milestones": [
+    {
+      "year": "2008",
+      "label": "Land assembled",
+      "body": "Full-block site consolidated across four downtown parcels."
+    },
+    {
+      "year": "2016",
+      "label": "Tower delivered",
+      "body": "The 34-story tower topped out and opened to its first tenants."
+    },
+    {
+      "year": "2021",
+      "label": "Lobby reimagined",
+      "body": "Grand lobby and arrival sequence fully redesigned."
+    },
+    {
+      "year": "2024",
+      "label": "Amenity platform added",
+      "body": "Rooftop lounge, fitness, and conference center completed."
+    }
+  ],
+  "pois": [
+    {
+      "place": "DART Rail — Akard Station",
+      "time": "3 min"
+    },
+    {
+      "place": "Dining District",
+      "time": "5 min"
+    },
+    {
+      "place": "Full-Service Hotels",
+      "time": "4 min"
+    },
+    {
+      "place": "Klyde Warren Park",
+      "time": "7 min"
+    }
+  ],
+  "suites": [
+    {
+      "suite": "Suite 1200",
+      "area": "24,180 SF",
+      "rent": "$42 FS",
+      "status": "Available"
+    },
+    {
+      "suite": "Suite 1800",
+      "area": "31,050 SF",
+      "rent": "$44 FS",
+      "status": "Available"
+    },
+    {
+      "suite": "Penthouse",
+      "area": "18,400 SF",
+      "rent": "$52 FS",
+      "status": "Pending"
+    }
+  ],
+  "contacts": [
+    {
+      "name": "Avery Stone",
+      "title": "Executive Managing Director",
+      "phone": "214.555.0164",
+      "email": "avery.stone@ascendix.com"
+    },
+    {
+      "name": "Mia Chen",
+      "title": "Senior Vice President",
+      "phone": "214.555.0192",
+      "email": "mia.chen@ascendix.com"
+    }
+  ],
+  "ledger": [
+    {
+      "label": "Meridian Financial",
+      "value": "$6.2M",
+      "note": "142K SF"
+    },
+    {
+      "label": "Hale & Grove LLP",
+      "value": "$4.2M",
+      "note": "98K SF"
+    },
+    {
+      "label": "NovaGrid Technologies",
+      "value": "$3.1M",
+      "note": "76K SF"
+    },
+    {
+      "label": "Crestpoint Insurance",
+      "value": "$2.2M",
+      "note": "54K SF"
+    },
+    {
+      "label": "Bluepeak Ventures",
+      "value": "$1.6M",
+      "note": "38K SF"
+    },
+    {
+      "label": "Balance of roster",
+      "value": "$3.1M",
+      "note": "72K SF"
+    }
+  ],
+  "tenants": [
+    {
+      "name": "Meridian Financial",
+      "area": "142,000 SF",
+      "note": "AA- · 2031"
+    },
+    {
+      "name": "Hale & Grove LLP",
+      "area": "98,000 SF",
+      "note": "A · 2029"
+    },
+    {
+      "name": "NovaGrid Technologies",
+      "area": "76,000 SF",
+      "note": "BBB+ · 2028"
+    },
+    {
+      "name": "Crestpoint Insurance",
+      "area": "54,000 SF",
+      "note": "A- · 2030"
+    },
+    {
+      "name": "Bluepeak Ventures",
+      "area": "38,000 SF",
+      "note": "NR · 2027"
+    },
+    {
+      "name": "Summit Advisory",
+      "area": "22,000 SF",
+      "note": "BBB · 2026"
+    }
+  ],
+  "contents": [
+    {
+      "label": "The Asset",
+      "page": "04"
+    },
+    {
+      "label": "Market Overview",
+      "page": "12"
+    },
+    {
+      "label": "Financial Summary",
+      "page": "20"
+    },
+    {
+      "label": "Availability",
+      "page": "26"
+    },
+    {
+      "label": "Gallery",
+      "page": "31"
+    },
+    {
+      "label": "Leasing Contacts",
+      "page": "38"
+    }
+  ],
+  "quote": "A rare Class A repositioning story in the Dallas CBD — durable income today with a better amenity platform tomorrow.",
+  "cta": {
+    "label": "Schedule a tour",
+    "line": "214.555.0164 · leasing@lumentower.com"
+  },
+  "legal": "The information contained herein has been obtained from sources believed reliable. While we do not doubt its accuracy, we make no guarantee, warranty, or representation about it.",
+  "photos": [
+    "https://picsum.photos/seed/lumen-exterior/1600/1000",
+    "https://picsum.photos/seed/lumen-lobby/1600/1000",
+    "https://picsum.photos/seed/lumen-amenity/1600/1000",
+    "https://picsum.photos/seed/lumen-aerial/1600/1000",
+    "https://picsum.photos/seed/lumen-conference/1600/1000",
+    "https://picsum.photos/seed/lumen-night/1600/1000",
+    "https://picsum.photos/seed/lumen-workspace/1600/1000",
+    "https://picsum.photos/seed/lumen-plaza/1600/1000",
+    "https://picsum.photos/seed/lumen-cafe/1600/1000"
+  ],
+  "captions": [
+    "Exterior at dusk",
+    "Reimagined lobby",
+    "Rooftop tenant lounge",
+    "Aerial context",
+    "Conference suite",
+    "Tower at night",
+    "Open workspace",
+    "Arrival plaza",
+    "Ground-floor café"
+  ],
+  "map": "https://picsum.photos/seed/lumen-map/1600/1000",
+  "plan": "https://picsum.photos/seed/lumen-plan/1600/1000"
+}

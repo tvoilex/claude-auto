@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Signage" name="B2B Signboards" subtitle="For Lease / For Sale boards + logoblock" viewport="960x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — B2B Signage</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#cfd2d6; font-family:var(--font-sans); padding:56px 20px; display:flex; flex-direction:column; align-items:center; gap:48px; color:var(--savills-navy); }
+
+  /* ---- Horizontal FOR LEASE board (guide p25) ---- */
+  .board { background:#fff; width:640px; box-shadow:var(--shadow-print); display:flex; flex-direction:column; }
+  .board .cap { height:14px; background:var(--savills-navy); }
+  .board .body { padding:30px 32px 26px; display:flex; justify-content:space-between; }
+  .board .type { font-weight:700; font-size:52px; line-height:.92; letter-spacing:-.01em; text-transform:uppercase; }
+  .board .use  { font-weight:700; font-size:19px; letter-spacing:.02em; text-transform:uppercase; color:var(--savills-red); margin-top:14px; }
+  .board .desc { font-size:14px; color:var(--savills-steel-grey); margin-top:12px; max-width:300px; line-height:1.5; }
+  .board .logo { width:104px; height:104px; flex:none; }
+  .board .foot { background:var(--savills-navy); color:#fff; padding:16px 32px; display:flex; justify-content:space-between; align-items:center; }
+  .board .foot .office { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:rgba(255,255,255,.65); }
+  .board .foot .phone { font-weight:700; font-size:30px; letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+  .board .foot .url { font-size:13px; letter-spacing:.06em; align-self:flex-end; color:var(--savills-yellow); }
+
+  /* ---- Vertical FOR SALE board ---- */
+  .vboard { background:#fff; width:300px; box-shadow:var(--shadow-print); display:flex; flex-direction:column; }
+  .vboard .cap { height:12px; background:var(--savills-navy); }
+  .vboard .top { padding:24px 24px 8px; display:flex; justify-content:space-between; align-items:flex-start; }
+  .vboard .type { font-weight:700; font-size:40px; line-height:.9; text-transform:uppercase; }
+  .vboard .logo { width:74px; height:74px; }
+  .vboard .mid { padding:6px 24px 24px; }
+  .vboard .use { font-weight:700; font-size:15px; text-transform:uppercase; color:var(--savills-red); }
+  .vboard .stat { font-weight:700; font-size:26px; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .vboard .foot { background:var(--savills-navy); color:#fff; padding:14px 24px; }
+  .vboard .foot .phone { font-weight:700; font-size:24px; font-variant-numeric:tabular-nums; }
+  .vboard .foot .url { font-size:12px; color:var(--savills-yellow); letter-spacing:.05em; }
+
+  /* ---- Logoblock (guide p25) ---- */
+  .logoblock { width:360px; background:var(--savills-navy); color:#fff; display:flex; justify-content:space-between; align-items:center; padding:20px 22px; box-shadow:var(--shadow-print); }
+  .logoblock .url { font-size:15px; letter-spacing:.05em; color:var(--savills-yellow); }
+  .logoblock .phone { font-weight:700; font-size:26px; font-variant-numeric:tabular-nums; }
+  .logoblock img { width:64px; height:64px; }
+
+  .scene-label { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#6b7078; margin-bottom:-32px; }
+  .pair { display:flex; gap:32px; align-items:flex-start; }
+</style>
+</head>
+<body>
+  <div class="scene-label">Standard B2B signboard</div>
+  <div class="board">
+    <div class="cap"></div>
+    <div class="body">
+      <div>
+        <div class="type">For<br>Lease</div>
+        <div class="use">Development Site</div>
+        <div class="desc">Consented mixed-use scheme of 240,000 SF across two buildings, immediately available.</div>
+      </div>
+      <img class="logo" src="../../assets/savills-logo.svg" alt="Savills">
+    </div>
+    <div class="foot">
+      <div>
+        <div class="office">Savills · New York</div>
+        <div class="phone">212 326 1000</div>
+      </div>
+      <div class="url">savills.us</div>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="vboard">
+      <div class="cap"></div>
+      <div class="top">
+        <div class="type">For<br>Sale</div>
+        <img class="logo" src="../../assets/savills-logo.svg" alt="Savills">
+      </div>
+      <div class="mid">
+        <div class="use">Investment Opportunity</div>
+        <div class="stat">187,420 SF</div>
+      </div>
+      <div class="foot">
+        <div class="phone">212 326 1000</div>
+        <div class="url">savills.us</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="scene-label" style="margin:0">Logoblock</div>
+      <div class="logoblock">
+        <div>
+          <div class="url">savills.us</div>
+          <div class="phone">212 326 1000</div>
+        </div>
+        <img src="../../assets/savills-logo.svg" alt="Savills">
+      </div>
+      <div class="note-box note-box--navy" style="width:316px;background:#fff">
+        <div class="note-label">Please note</div>
+        <div class="small">Signboards use primary colours only, and Gotham as the only typeface.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

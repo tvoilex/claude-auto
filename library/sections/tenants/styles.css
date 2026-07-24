@@ -1,0 +1,381 @@
+/* tenants — Tenant Roster layouts for offering memorandums. Scoped to
+   [data-component="tenants"]. Brand comes entirely from --tpl-* tokens; the
+   achromatic fallbacks keep every variant clean bare. Leaf content is targeted
+   by its instantiated [data-role]; layout by block [data-type]. Role EMISSION
+   ORDER is name -> area -> note in EVERY tenant repeat unit, and value -> label
+   in EVERY metric repeat unit — variants reorder VISUALLY with grid/flex, never
+   in the markup, so section swaps stay lossless. area/note/values use
+   tabular-nums. #fff appears only as the donut hole over a token fill. One
+   accent spark per variant. */
+
+[data-component="tenants"] {
+  display: flex;
+  flex-direction: column;
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-component="tenants"] [data-type="tenants-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.66);
+}
+[data-component="tenants"] [data-type="tenants-lede"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* --- shared lede --------------------------------------------------------- */
+[data-component="tenants"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="tenants"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="tenants"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 29px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="tenants"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="tenants"] [data-role="copy.body"] {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="tenants"] [data-role="copy.body"]:empty { display: none; }
+
+/* --- shared tenant + metric leaves --------------------------------------- */
+[data-component="tenants"] [data-role="tenant.name"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="tenants"] [data-role="tenant.area"] {
+  font-size: 13px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-component="tenants"] [data-role="tenant.note"] {
+  font-size: 12px;
+  color: var(--tpl-muted, #6b6b76);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-component="tenants"] [data-role="tenant.area"]:empty,
+[data-component="tenants"] [data-role="tenant.note"]:empty { display: none; }
+
+[data-component="tenants"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="tenants"] [data-role="metric.label"] {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* === tenants-credit-table: roster table + optional KPI strip ============== */
+[data-component="tenants"] [data-type="tenants-kpistrip"] {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="tenants"] [data-type="tenants-kpi"] {
+  flex: 1 1 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 16px;
+  border-left: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="tenants"] [data-type="tenants-kpi"]:first-child { border-left: 0; }
+[data-component="tenants"] [data-type="tenants-kpi"] [data-role="metric.value"] { font-size: 20px; }
+
+[data-component="tenants"] [data-type="credit-table"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="tenants"] [data-type="credit-thead"],
+[data-component="tenants"] [data-type="credit-row"] {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: baseline;
+  gap: 14px;
+}
+[data-component="tenants"] [data-type="credit-thead"] {
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="tenants"] [data-type="credit-thead"] span {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="tenants"] [data-type="credit-thead"] span:nth-child(2),
+[data-component="tenants"] [data-type="credit-thead"] span:nth-child(3) { text-align: right; }
+[data-component="tenants"] [data-type="credit-row"] {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="tenants"] [data-type="credit-row"] [data-role="tenant.area"],
+[data-component="tenants"] [data-type="credit-row"] [data-role="tenant.note"] { text-align: right; }
+
+/* === tenants-anchor: anchor spotlight + copy + secondary list ============= */
+[data-component="tenants"] [data-type="anchor-wrap"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 26px;
+  align-items: stretch;
+}
+[data-component="tenants"] [data-type="anchor-feature"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 26px 28px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="tenants"] .anchor-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="tenants"] [data-type="anchor-feature"] [data-role="tenant.name"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(26px, 4.4vw, 40px);
+  line-height: 1.02;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="tenants"] [data-type="anchor-meta"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="tenants"] [data-type="anchor-feature"] [data-role="tenant.area"] {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="tenants"] [data-type="anchor-feature"] [data-role="tenant.note"] {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="tenants"] [data-type="anchor-side"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-component="tenants"] [data-type="anchor-list"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="tenants"] [data-type="anchor-item"] {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="tenants"] [data-type="anchor-item"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="tenants"] [data-type="anchor-item"] [data-role="tenant.area"],
+[data-component="tenants"] [data-type="anchor-item"] [data-role="tenant.note"] { text-align: right; }
+
+/* === tenants-logo-wall: bordered name plates ============================== */
+[data-component="tenants"] [data-type="logo-wall"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+[data-component="tenants"] [data-type="logo-plate"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  min-height: 98px;
+  padding: 20px 16px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="tenants"] [data-type="logo-plate"] [data-role="tenant.name"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 16px;
+  line-height: 1.15;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="tenants"] [data-type="logo-caption"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+[data-component="tenants"] [data-type="logo-plate"] [data-role="tenant.area"] {
+  font-size: 12px;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="tenants"] [data-type="logo-plate"] [data-role="tenant.note"] {
+  font-size: 11px;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* === tenants-expiry: lease-rollover ladder with proportional bars ========= */
+[data-component="tenants"] [data-type="expiry-ladder"] {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+[data-component="tenants"] [data-type="expiry-row"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 14px;
+  row-gap: 7px;
+}
+[data-component="tenants"] [data-type="expiry-row"] [data-role="tenant.name"] {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 14px;
+}
+[data-component="tenants"] [data-type="expiry-row"] [data-role="tenant.note"] {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="tenants"] [data-type="expiry-track"] {
+  grid-column: 1;
+  grid-row: 2;
+  height: 8px;
+  background: var(--tpl-surface-2, #ececee);
+  border-radius: 999px;
+  overflow: hidden;
+}
+[data-component="tenants"] [data-type="expiry-bar"] {
+  height: 100%;
+  background: var(--tpl-muted, #6b6b76);
+  border-radius: 999px;
+}
+[data-component="tenants"] [data-type="expiry-row"] [data-role="tenant.area"] {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
+}
+/* deterministic descending term ladder */
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(1) [data-type="expiry-bar"] { width: 100%; }
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(2) [data-type="expiry-bar"] { width: 86%; }
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(3) [data-type="expiry-bar"] { width: 72%; }
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(4) [data-type="expiry-bar"] { width: 60%; }
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(5) [data-type="expiry-bar"] { width: 46%; }
+[data-component="tenants"] [data-type="expiry-row"]:nth-child(6) [data-type="expiry-bar"] { width: 32%; }
+/* nearest rollover = shortest remaining term = the accent spark */
+[data-component="tenants"] [data-type="expiry-row"]:last-child [data-type="expiry-bar"] { background: var(--tpl-accent, #2b2b31); }
+[data-component="tenants"] [data-type="expiry-row"]:last-child [data-role="tenant.note"] { color: var(--tpl-accent, #2b2b31); }
+
+/* === tenants-walt: WALT ring gauge + supporting metrics and roster ======== */
+[data-component="tenants"] [data-type="walt-wrap"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+}
+[data-component="tenants"] [data-type="walt-gauge"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+[data-component="tenants"] [data-type="walt-ring"] {
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  background: conic-gradient(var(--tpl-accent, #2b2b31) 0 252deg, var(--tpl-surface-2, #ececee) 252deg 360deg);
+  display: grid;
+  place-items: center;
+}
+[data-component="tenants"] [data-type="walt-center"] {
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: var(--tpl-page-bg, #ffffff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+[data-component="tenants"] [data-type="walt-center"] [data-role="metric.value"] {
+  font-size: 34px;
+  line-height: 1;
+}
+[data-component="tenants"] [data-type="walt-center"] [data-role="metric.label"] {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="tenants"] [data-type="walt-side"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+[data-component="tenants"] [data-type="walt-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+[data-component="tenants"] [data-type="walt-metric"] {
+  flex: 1 1 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--tpl-line, #dcdce0);
+}
+[data-component="tenants"] [data-type="walt-metric"] [data-role="metric.value"] { font-size: 18px; }
+[data-component="tenants"] [data-type="walt-tenants"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="tenants"] [data-type="walt-tenant"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="tenants"] [data-type="walt-tenant"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="tenants"] [data-type="walt-tenant"] [data-role="tenant.name"] { font-size: 13px; }
+[data-component="tenants"] [data-type="walt-tenant"] [data-role="tenant.area"],
+[data-component="tenants"] [data-type="walt-tenant"] [data-role="tenant.note"] { text-align: right; }

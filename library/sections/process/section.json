@@ -1,0 +1,14 @@
+{
+  "type": "process",
+  "label": "Process / Steps",
+  "description": "A sequenced set of steps preserved across visual alternatives — a titled numbered list, a horizontal scan path, a connected timeline spine, grouped phase columns, a completion checklist, directional chevrons, or a numbered card grid. Use for how-it-works, next-steps, leasing/tour processes, and phased plans. Step numbers are CSS-generated decoration, not content.",
+  "category": "content",
+  "defaultVariant": "process-numbered-list",
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "step.title", "kind": "text", "cardinality": "many", "required": true, "label": "Step title" },
+    { "role": "step.body", "kind": "text", "cardinality": "many", "required": true, "label": "Step body" }
+  ],
+  "capacities": { "step": 4 }
+}

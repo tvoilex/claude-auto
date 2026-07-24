@@ -1,0 +1,7 @@
+packages:
+  - "apps/agents/*"
+
+# esbuild ships its platform binary via a postinstall script; tsx / vitest / tsup
+# are dead without it, so it is explicitly allowed to build.
+onlyBuiltDependencies:
+  - esbuild

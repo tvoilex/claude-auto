@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- @dsCard group="Colors" name="Color · Chart Accents" subtitle="Orange / Blue / Red / Purple — tables & graphs only" viewport="700x200" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Color: Chart Accents</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg-1); font-family: var(--font-body); color: var(--fg-1); }
+  .warn { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--cbre-black-50); margin-bottom:14px; }
+  .warn b { color:var(--cbre-green); }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .pair { display:grid; grid-template-columns: 2fr 1fr; }
+  .sw { aspect-ratio: 1.6/1; padding:12px; display:flex; flex-direction:column; justify-content:space-between; color:#fff; }
+  .sw .name { font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:500; }
+  .sw .hex { font-size:12px; font-variant-numeric:tabular-nums; }
+  .tint { aspect-ratio:.8/1; }
+</style>
+</head>
+<body>
+  <div class="warn"><b>Reserved for data visualization</b> — tables &amp; graphs only, never decorative</div>
+  <div class="row">
+    <div class="pair"><div class="sw" style="background:var(--cbre-orange)"><span class="name">Orange</span><span class="hex">#DD8E18</span></div><div class="tint" style="background:var(--cbre-orange-50)"></div></div>
+    <div class="pair"><div class="sw" style="background:var(--cbre-blue)"><span class="name">Blue</span><span class="hex">#005596</span></div><div class="tint" style="background:var(--cbre-blue-50)"></div></div>
+    <div class="pair"><div class="sw" style="background:var(--cbre-red)"><span class="name">Red</span><span class="hex">#CE152C</span></div><div class="tint" style="background:var(--cbre-red)"></div></div>
+    <div class="pair"><div class="sw" style="background:var(--cbre-purple)"><span class="name">Purple</span><span class="hex">#65146F</span></div><div class="tint" style="background:var(--cbre-purple-50)"></div></div>
+  </div>
+</body>
+</html>

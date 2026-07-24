@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE Design System — Showcase</title>
+<link rel="stylesheet" href="colors_and_type.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg-2);
+    color: var(--fg-1);
+    font-family: var(--font-body);
+  }
+
+  header {
+    background: var(--cbre-black);
+    color: var(--cbre-white);
+    padding: var(--sp-7) var(--sp-6) var(--sp-6);
+  }
+  header .eyebrow { color: var(--cbre-lime); margin-bottom: var(--sp-2); }
+  header h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--w-light);
+    font-size: var(--fs-display);
+    letter-spacing: var(--tracking-tight);
+  }
+  header p {
+    margin: var(--sp-3) 0 0;
+    max-width: 60ch;
+    color: var(--cbre-grey-80);
+    font-size: var(--fs-body);
+  }
+
+  main { padding: var(--sp-6); max-width: var(--container-max); margin: 0 auto; }
+
+  section.group { margin-bottom: var(--sp-8); }
+  section.group h2.section-marker {
+    font-family: var(--font-display);
+    font-weight: var(--w-medium);
+    font-size: var(--fs-h4);
+    letter-spacing: var(--tracking-medium);
+    text-transform: uppercase;
+    margin: 0 0 var(--sp-4);
+    padding-bottom: var(--sp-2);
+    border-bottom: 2px solid var(--cbre-lime);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--sp-5);
+  }
+  .grid.kits { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+
+  a.card {
+    display: block;
+    background: var(--bg-1);
+    border: 1px solid var(--border-subtle);
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-1);
+    transition: box-shadow 150ms cubic-bezier(.2,.7,.2,1), transform 150ms cubic-bezier(.2,.7,.2,1);
+  }
+  a.card:hover { box-shadow: var(--shadow-3); transform: translateY(-2px); }
+
+  .thumb {
+    display: block;
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .thumb iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    pointer-events: none;
+    transform-origin: top left;
+    background: var(--cbre-white);
+  }
+
+  .meta { padding: var(--sp-4); display: flex; flex-direction: column; gap: 4px; }
+  .meta .name { font-weight: var(--w-medium); font-size: var(--fs-body); }
+  .meta .subtitle { font-size: var(--fs-small); color: var(--fg-2); line-height: var(--lh-snug); }
+  .meta .open {
+    margin-top: var(--sp-2);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--cbre-green);
+  }
+
+  footer {
+    padding: var(--sp-6);
+    text-align: center;
+    color: var(--fg-3);
+    font-size: var(--fs-small);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow eyebrow--lime">Design System Showcase</div>
+  <h1>CBRE</h1>
+  <p>Every preview card and UI kit in this package, in one page. Click any tile to open the full,
+  interactive version — each is a standalone HTML file built on <code>colors_and_type.css</code>.</p>
+</header>
+
+<main id="main"></main>
+
+<footer>Generated from <code>_ds_manifest.json</code> · <a href="_ds_manifest.json" style="color:inherit">view raw manifest</a></footer>
+
+<script>
+  // Mirrors _ds_manifest.json's "cards" array. Kept inline so this file opens
+  // straight from disk (file:// fetch of local JSON is blocked by Chrome's CORS policy).
+  const GROUPS = [
+    { title: 'Brand', cards: [
+      { path: 'preview/logo.html', name: 'Logo', subtitle: 'Wordmark on white / green / black', w: 700, h: 210 },
+      { path: 'preview/cropped-c.html', name: 'The Cropped C', subtitle: 'Signature graphic device — dominant + watermark', w: 700, h: 260 },
+      { path: 'preview/iconography.html', name: 'Iconography', subtitle: 'No brand icon set — Lucide adopted; type glyphs are vocabulary', w: 700, h: 230 },
+      { path: 'preview/photography.html', name: 'Photography', subtitle: 'Architectural exteriors · cool daylight · no warm filters', w: 700, h: 260 },
+    ]},
+    { title: 'Colors', cards: [
+      { path: 'preview/color-primary.html', name: 'Color · Primary Brand', subtitle: 'CBRE Green & Lime — PMS 342 / 368', w: 700, h: 160 },
+      { path: 'preview/color-neutrals.html', name: 'Color · Neutrals', subtitle: 'Rich Black, 50% grey, derived UI greys, white', w: 700, h: 160 },
+      { path: 'preview/color-accents.html', name: 'Color · Chart Accents', subtitle: 'Orange / Blue / Red / Purple — tables & graphs only', w: 700, h: 200 },
+      { path: 'preview/color-in-use.html', name: 'Color · In Use', subtitle: 'Dominant white + rich black, green accent, lime spark', w: 700, h: 230 },
+    ]},
+    { title: 'Components', cards: [
+      { path: 'preview/buttons.html', name: 'Buttons', subtitle: 'Primary green · secondary · ghost · link', w: 700, h: 210 },
+      { path: 'preview/form-inputs.html', name: 'Form Inputs', subtitle: 'Text field · select · checkbox — square, hairline', w: 700, h: 260 },
+      { path: 'preview/broker-card.html', name: 'Broker Card', subtitle: 'Contact tile — headshot, title, direct line', w: 700, h: 230 },
+      { path: 'preview/property-card.html', name: 'Property Card', subtitle: 'Listing tile w/ photo, :: marker, facts', w: 700, h: 380 },
+      { path: 'preview/facts-table.html', name: 'Facts Table', subtitle: 'Two-column property facts — hairline rules, tabular nums', w: 700, h: 320 },
+    ]},
+    { title: 'Spacing', cards: [
+      { path: 'preview/spacing-scale.html', name: 'Spacing Scale', subtitle: '4 → 96 px geometric scale', w: 700, h: 290 },
+      { path: 'preview/radii-borders.html', name: 'Radii & Rules', subtitle: 'Square by default · lime & green section rules', w: 700, h: 240 },
+      { path: 'preview/elevation.html', name: 'Elevation', subtitle: 'Print-subtle shadow levels 1 → print', w: 700, h: 230 },
+    ]},
+    { title: 'Type', cards: [
+      { path: 'preview/type-display.html', name: 'Type · Display', subtitle: 'Display / H1 / H2 / H3 — Futura (Jost)', w: 700, h: 320 },
+      { path: 'preview/type-body.html', name: 'Type · Body', subtitle: 'Lead / body / small / micro / fineprint', w: 700, h: 320 },
+      { path: 'preview/type-families.html', name: 'Type · Families', subtitle: 'Futura (Jost sub) · Arial · Times New Roman', w: 700, h: 280 },
+      { path: 'preview/type-labels.html', name: 'Type · Labels', subtitle: 'Wide-tracked all-caps · :: section marker', w: 700, h: 260 },
+    ]},
+    { title: 'UI Kits', kits: true, cards: [
+      { path: 'ui_kits/brochure/index.html', name: 'UI Kit · Property Brochure', subtitle: '8.5×11 two-up flyer spread', w: 1100, h: 760 },
+      { path: 'ui_kits/deck/index.html', name: 'Pitch Deck Template', subtitle: '8-slide 1920×1080 investment-advisory deck', w: 1600, h: 900 },
+      { path: 'ui_kits/microsite/index.html', name: 'UI Kit · Property Microsite', subtitle: 'Single-page interactive listing site', w: 1280, h: 720 },
+      { path: 'ui_kits/om/index.html', name: 'UI Kit · Offering Memorandum', subtitle: 'Multi-page OM document recreation', w: 1200, h: 900 },
+      { path: 'ui_kits/signage/index.html', name: 'Property Signage', subtitle: 'For Lease / For Sale boards', w: 900, h: 900 },
+      { path: 'ui_kits/tombstone/index.html', name: 'Tombstone Ad', subtitle: 'Transaction announcement, light + dark', w: 900, h: 700 },
+    ]},
+  ];
+
+  const main = document.getElementById('main');
+
+  for (const group of GROUPS) {
+    const section = document.createElement('section');
+    section.className = 'group';
+
+    const h2 = document.createElement('h2');
+    h2.className = 'section-marker';
+    h2.textContent = group.title;
+    section.appendChild(h2);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid' + (group.kits ? ' kits' : '');
+
+    for (const card of group.cards) {
+      const a = document.createElement('a');
+      a.className = 'card';
+      a.href = card.path;
+      a.target = '_blank';
+      a.rel = 'noopener';
+
+      const thumb = document.createElement('span');
+      thumb.className = 'thumb';
+      thumb.style.aspectRatio = `${card.w} / ${card.h}`;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = card.path;
+      iframe.width = card.w;
+      iframe.height = card.h;
+      iframe.tabIndex = -1;
+      iframe.scrolling = 'no';
+      thumb.appendChild(iframe);
+
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.innerHTML = `<span class="name">${card.name}</span>` +
+        `<span class="subtitle">${card.subtitle}</span>` +
+        `<span class="open">Open full page ↗</span>`;
+
+      a.appendChild(thumb);
+      a.appendChild(meta);
+      grid.appendChild(a);
+
+      const ro = new ResizeObserver(() => {
+        const scale = thumb.clientWidth / card.w;
+        iframe.style.transform = `scale(${scale})`;
+      });
+      ro.observe(thumb);
+    }
+
+    section.appendChild(grid);
+    main.appendChild(section);
+  }
+</script>
+
+</body>
+</html>

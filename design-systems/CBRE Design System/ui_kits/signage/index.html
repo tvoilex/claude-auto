@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Signage" name="Property Signage" subtitle="For Lease / For Sale boards" viewport="900x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Property Signage</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#cfd6cf; font-family:'Jost',sans-serif; padding:60px 20px; display:flex; flex-direction:column; align-items:center; gap:40px; }
+  .scene { display:flex; align-items:flex-end; gap:40px; }
+  .post { width:14px; background: linear-gradient(180deg,#9a9a9a,#5c5c5c); height:120px; align-self:flex-start; margin-top:20px; }
+  /* 3'x4' horizontal sign */
+  .sign { background:#fff; width:720px; aspect-ratio: 4/3; box-shadow: 0 18px 32px rgba(0,0,0,.25); display:grid; grid-template-rows: auto 1fr auto; padding:0; box-sizing:border-box; color:#00011F; border:6px solid #006A4D; }
+  .sign .top { background:#006A4D; color:#fff; padding: 18px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .sign .top .type { font-size: 36px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .sign .top .strap { font-size:11px; letter-spacing:.30em; text-transform:uppercase; opacity:.85; }
+  .sign .mid { padding: 28px 28px 8px; display:flex; flex-direction:column; justify-content:center; gap:8px; text-align:center; }
+  .sign .desc { font-size:18px; color:#818A8F; letter-spacing:.06em; text-transform:uppercase; }
+  .sign .name { font-size: 52px; font-weight:300; line-height:1; letter-spacing:-.01em; }
+  .sign .meta { font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#006A4D; margin-top:4px; }
+  .sign .bot { background:#00011F; color:#fff; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .sign .contact { display:flex; gap:24px; font-size:14px; }
+  .sign .contact b { font-weight:700; letter-spacing:.04em; }
+  .sign .contact span { color:rgba(255,255,255,.55); font-size:10px; letter-spacing:.16em; text-transform:uppercase; display:block; }
+  .sign .bot img { height:22px; }
+
+  /* For Sale vertical sign */
+  .vsign { background:#fff; width:280px; aspect-ratio: 2/3; box-shadow: 0 18px 32px rgba(0,0,0,.25); display:flex; flex-direction:column; align-items:stretch; color:#00011F; }
+  .vsign .vtop { background:#006A4D; color:#fff; padding:22px 18px; text-align:center; font-size:22px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; }
+  .vsign .vmid { flex:1; padding:24px 18px; display:flex; flex-direction:column; justify-content:center; text-align:center; gap:14px; }
+  .vsign .vmid .l1 { font-size:18px; color:#818A8F; letter-spacing:.18em; text-transform:uppercase; }
+  .vsign .vmid .l2 { font-size:30px; font-weight:300; line-height:1; }
+  .vsign .vmid .l3 { font-size:14px; letter-spacing:.10em; }
+  .vsign .vbot { background:#00011F; color:#fff; padding:14px 18px; text-align:center; }
+  .vsign .vbot img { height:18px; margin-bottom:8px; }
+  .vsign .vbot div { font-size:12px; letter-spacing:.12em; }
+</style>
+</head>
+<body>
+  <div class="scene">
+    <div class="sign">
+      <div class="top">
+        <span class="type">For Lease</span>
+        <span class="strap">C O M M E R C I A L &nbsp; R E A L &nbsp; E S T A T E</span>
+      </div>
+      <div class="mid">
+        <div class="desc">Class A Office &middot; Up to 24,000 SF</div>
+        <div class="name">Beltway 8 Corporate Centre</div>
+        <div class="meta">Suites Available · Move-In Q3</div>
+      </div>
+      <div class="bot">
+        <div class="contact">
+          <div><span>Contact</span><b>William Hedman</b></div>
+          <div><span>Direct</span><b>713.555.0188</b></div>
+        </div>
+        <img src="../../assets/cbre-logo-reverse.svg" alt="CBRE">
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <div class="post"></div>
+    <div class="vsign">
+      <div class="vtop">For Sale</div>
+      <div class="vmid">
+        <div class="l1">Investment Opportunity</div>
+        <div class="l2">187,420&nbsp;SF</div>
+        <div class="l3">Class A Office &middot; 12 Floors</div>
+      </div>
+      <div class="vbot">
+        <img src="../../assets/cbre-logo-reverse.svg" alt="CBRE">
+        <div>312.555.0103</div>
+      </div>
+    </div>
+    <div class="post"></div>
+  </div>
+</body>
+</html>

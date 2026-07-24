@@ -1,0 +1,34 @@
+{
+  "type": "summary",
+  "label": "Property Summary",
+  "description": "Narrative executive summary preserved across visual alternatives — a premium card with proof points, a KPI-anchored strip, a dark premium band, a two-column read, a 2x2 value-driver grid, an oversized stat banner, a quote-style broker thesis, a dense deal-at-a-glance, a balance-sheet metric ledger, or a manifesto thesis with numbered footnotes. Use for investment summaries, executive overviews, and the thesis of a listing.",
+  "category": "content",
+  "defaultVariant": "summary-executive-card",
+  "variantLabels": {
+    "summary-executive-card": "Executive card",
+    "summary-kpi-strip": "KPI strip",
+    "summary-dark-premium": "Dark premium band",
+    "summary-two-column": "Two-column read",
+    "summary-value-drivers": "Value drivers 2x2",
+    "summary-stat-banner": "Oversized stat banner",
+    "summary-broker-narrative": "Broker thesis",
+    "summary-deal-glance": "Deal at a glance",
+    "summary-ledger": "Metric ledger",
+    "summary-manifesto": "Manifesto thesis",
+    "summary-lede": "Oversized lede",
+    "summary-proof-checklist": "Proof checklist",
+    "summary-numbered": "Numbered ledger",
+    "summary-sidebar-metrics": "Sidebar metric rail",
+    "summary-callout": "Callout card"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": true, "label": "Heading" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": true, "label": "Body" },
+    { "role": "metric.value", "kind": "text", "cardinality": "many", "required": false, "label": "Metric value" },
+    { "role": "metric.label", "kind": "text", "cardinality": "many", "required": false, "label": "Metric label" },
+    { "role": "highlight.title", "kind": "text", "cardinality": "many", "required": false, "label": "Highlight title" },
+    { "role": "highlight.body", "kind": "richtext", "cardinality": "many", "required": false, "label": "Highlight body" }
+  ],
+  "capacities": { "metric": 4, "highlight": 4 }
+}

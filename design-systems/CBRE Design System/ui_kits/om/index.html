@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Om" name="UI Kit · Offering Memorandum" subtitle="Multi-page OM document recreation" viewport="1200x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Offering Memorandum</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#e9e9e9; font-family:'Jost',sans-serif; padding:40px 20px; }
+  .doc { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .page-wrap { box-shadow: 0 12px 32px rgba(0,0,0,.18); background:#fff; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="OMCover.jsx"></script>
+<script type="text/babel" src="OMSectionDivider.jsx"></script>
+<script type="text/babel" src="OMFactsPage.jsx"></script>
+<script type="text/babel" src="OMFinancialPage.jsx"></script>
+<script type="text/babel" src="OMRentRollPage.jsx"></script>
+<script type="text/babel" src="OMMarketPage.jsx"></script>
+<script type="text/babel" src="OMTeamPage.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const photo  = 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&q=80';
+const photo2 = 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1000&q=80';
+
+const team = [
+  { name:'William Hedman', title:'Senior Managing Director',            phone:'212.555.0142', email:'william.hedman@cbre.com', avatar:'https://i.pravatar.cc/200?img=12' },
+  { name:'Diane Park',      title:'Vice President · Capital Markets',    phone:'312.555.0103', email:'diane.park@cbre.com',     avatar:'https://i.pravatar.cc/200?img=15' },
+  { name:'Marcus Chen',     title:'Director · Institutional Group',      phone:'415.555.0188', email:'marcus.chen@cbre.com',    avatar:'https://i.pravatar.cc/200?img=33' },
+  { name:'Olivia Reyes',    title:'Senior Analyst · Investment Props.',  phone:'212.555.0190', email:'olivia.reyes@cbre.com',   avatar:'https://i.pravatar.cc/200?img=49' },
+];
+
+const facts = [
+  ['Net Rentable Area', '187,420 SF'],
+  ['Title', 'Fee Simple'],
+  ['Year Built', '2003'],
+  ['Floors', '12'],
+  ['Occupancy', '94.5%'],
+  ['Tenant Mix', 'Multi-Tenant · 18 Tenants'],
+  ['Parking Ratio', '3.5 / 1,000 SF'],
+];
+const financials = [
+  ['Asking Price', '$87,500,000'],
+  ['Price PSF', '$467'],
+  ['Going-In Cap Rate', '5.85%'],
+  ['NOI (Year 1)', '$5,118,750'],
+  ['Average WALT', '6.2 years'],
+];
+
+function App() {
+  return (
+    <div className="doc">
+      <div className="page-wrap"><OMCover photo={photo} kicker="A CLASS A OFFICE INVESTMENT OPPORTUNITY" address="555 Saint Charles Drive · Thousand Oaks, CA" propertyName="Saint Charles Plaza" group="Institutional Group" /></div>
+      <div className="page-wrap"><OMSectionDivider number={2} kicker="EXECUTIVE SUMMARY" title="The Property" /></div>
+      <div className="page-wrap"><OMFactsPage photo={photo2} name="Saint Charles Plaza" address="Thousand Oaks, CA" facts={facts} financials={financials} /></div>
+      <div className="page-wrap"><OMSectionDivider number={3} kicker="FINANCIAL ANALYSIS" title="Pro Forma" /></div>
+      <div className="page-wrap"><OMFinancialPage rows={[
+        {label:'Base Rental Income', values:['$5,420,180','$5,582,785','$5,750,269','$5,922,777','$6,100,460']},
+        {label:'Recoveries',         values:['$1,184,260','$1,219,788','$1,256,381','$1,294,073','$1,332,895']},
+        {label:'Other Income',       values:['$92,400','$95,172','$98,027','$100,968','$103,997']},
+        {label:'Effective Gross Income', bold:true, values:['$6,696,840','$6,897,745','$7,104,677','$7,317,818','$7,537,352']},
+        {label:'Operating Expenses', values:['($1,578,090)','($1,625,433)','($1,674,196)','($1,724,422)','($1,776,154)']},
+        {label:'Net Operating Income', bold:true, values:['$5,118,750','$5,272,313','$5,430,482','$5,593,396','$5,761,198']},
+      ]} summary={[
+        {label:'Asking Price', value:'$87,500,000'},
+        {label:'Price PSF',    value:'$467'},
+        {label:'Going-In Cap', value:'5.85%'},
+        {label:'Yr 5 Cap',     value:'6.58%'},
+      ]} /></div>
+      <div className="page-wrap"><OMSectionDivider number={4} kicker="TENANT PROFILE" title="Rent Roll" /></div>
+      <div className="page-wrap"><OMRentRollPage tenants={[
+        {name:'Apex Capital Partners', suite:'1100', sf:'34,420', pct:'18.4%', psf:'$32.50', annual:'$1,118,650', exp:'Jun 2028'},
+        {name:'Westbridge Legal LLP',  suite:'0900', sf:'28,180', pct:'15.0%', psf:'$31.00', annual:'$873,580',   exp:'Mar 2027'},
+        {name:'Vector Health',         suite:'0700', sf:'24,640', pct:'13.1%', psf:'$30.25', annual:'$745,360',   exp:'Dec 2029'},
+        {name:'Highline Architects',   suite:'0500', sf:'18,930', pct:'10.1%', psf:'$29.75', annual:'$563,168',   exp:'Sep 2026'},
+        {name:'Cohen & Partners CPA',  suite:'0400', sf:'14,200', pct:'7.6%',  psf:'$28.50', annual:'$404,700',   exp:'Aug 2027'},
+        {name:'Northstar Energy',      suite:'0300', sf:'12,860', pct:'6.9%',  psf:'$30.00', annual:'$385,800',   exp:'Feb 2030'},
+        {name:'(Vacant)',              suite:'0200', sf:'10,300', pct:'5.5%',  psf:'—',      annual:'—',          exp:'—'},
+        {name:'Other (5 tenants)',     suite:'Var.', sf:'43,890', pct:'23.4%', psf:'$30.10', annual:'$1,321,089', exp:'Various'},
+      ]} totals={{sf:'187,420', pct:'100%', psf:'$30.40', annual:'$5,412,347', walt:'6.2y'}} /></div>
+      <div className="page-wrap"><OMSectionDivider number={5} kicker="MARKET OVERVIEW" title="Conejo Valley" /></div>
+      <div className="page-wrap"><OMMarketPage market="Conejo Valley" stats={[
+        {label:'Total Inventory', value:'8.4M SF', trend:'▲ 1.2% YoY'},
+        {label:'Vacancy Rate',    value:'9.8%',    trend:'▼ 80 bps YoY'},
+        {label:'Net Absorption',  value:'412k SF', trend:'▲ Positive 6Q'},
+        {label:'Under Const.',    value:'185k SF', trend:'2.2% of stock'},
+      ]} bars={[
+        {year:'2020', value:28},{year:'2021', value:29},{year:'2022', value:31},{year:'2023', value:33},{year:'2024', value:35},
+      ]} /></div>
+      <div className="page-wrap"><OMSectionDivider number={6} kicker="TRANSACTION TEAM" title="Contacts" /></div>
+      <div className="page-wrap"><OMTeamPage team={team} /></div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

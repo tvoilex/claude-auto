@@ -1,0 +1,18 @@
+{
+  "type": "values",
+  "label": "Values / Differentiators",
+  "description": "Value propositions and differentiators preserved across visual alternatives — an emphasized 2x2 grid, a compact four-card row, a lead statement with proof cards, icon-led columns, a numbered ledger, a dark lead banner, a six-cell matrix, an asymmetric bento mosaic (one large accent value + supporting cells), or a split lead layout (argument column beside a hairline value list). Use for why-us points, competitive advantages, investment highlights, and key differentiators.",
+  "category": "content",
+  "defaultVariant": "values-highlight-grid",
+  "variantLabels": {
+    "values-mosaic": "Bento Mosaic",
+    "values-split-lead": "Split Lead"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "highlight.title", "kind": "text", "cardinality": "many", "required": true, "label": "Value title" },
+    { "role": "highlight.body", "kind": "richtext", "cardinality": "many", "required": true, "label": "Value body" }
+  ],
+  "capacities": { "highlight": 4 }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Om" name="Investment Document" subtitle="Multi-page offering / investment memorandum" viewport="1200x920" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Investment Document</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#d9dce0; font-family:var(--font-sans); padding:40px 20px; }
+  .doc { max-width:1200px; margin:0 auto; display:flex; flex-direction:column; gap:28px; }
+  .page-wrap { box-shadow:var(--shadow-print); background:#fff; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="OMCover.jsx"></script>
+<script type="text/babel" src="OMSectionDivider.jsx"></script>
+<script type="text/babel" src="OMFactsPage.jsx"></script>
+<script type="text/babel" src="OMFinancialPage.jsx"></script>
+<script type="text/babel" src="OMMarketPage.jsx"></script>
+<script type="text/babel" src="OMTeamPage.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const cover = 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=2000&q=80';
+const narrative = [
+  'Saint Charles Plaza is a 187,420 SF Class A office asset in the heart of the Conejo Valley, offering institutional investors durable, credit-weighted income and a clear path to mark-to-market on rollover.',
+  'Comprehensively repositioned in 2019 through a $14m capital programme, the asset is 92 percent leased with a 6.2-year WALT and structured parking at 4.4 : 1.',
+];
+const facts = [
+  ['Net rentable area','187,420 SF'],['Floors','12'],['Occupancy','92%'],
+  ['WALT','6.2 years'],['Year built · refurbished','2003 · 2019'],['Parking ratio','4.4 : 1'],
+];
+const stats = [
+  { value:'$87.5m', label:'Guide price' },
+  { value:'5.85%', label:'Going-in cap rate' },
+  { value:'$467', label:'Price PSF' },
+];
+const rows = [
+  ['2024 (actual)','$16.1m','$10.9m','5.10%'],
+  ['2025 (budget)','$16.8m','$11.4m','5.35%'],
+  ['2026 (forecast)','$17.6m','$12.1m','5.60%'],
+  ['2027 (forecast)','$18.4m','$12.8m','5.85%'],
+];
+const bars = [
+  { label:'2022', value:24 }, { label:'2023', value:31 },
+  { label:'2024', value:29 }, { label:'2025', value:38 },
+  { label:'2026', value:44, highlight:true },
+];
+const advisers = [
+  { name:'James Harrington', role:'Executive MD', phone:'+1 212 326 1000', email:'jharrington@savills.us', photo:'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80' },
+  { name:'Eleanor Whitfield', role:'Senior Director', phone:'+1 212 326 1044', email:'ewhitfield@savills.us', photo:'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&q=80' },
+  { name:'Marcus Ochoa', role:'Director', phone:'+1 212 326 1088', email:'mochoa@savills.us', photo:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&q=80' },
+  { name:'Priya Anand', role:'Associate', phone:'+1 212 326 1090', email:'panand@savills.us', photo:'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=400&q=80' },
+];
+const disclaimer = 'Savills is a company. This document is issued strictly private and confidential and on the basis that no part of it may be reproduced. Particulars are produced in good faith as a general guide only and do not constitute any part of an offer or contract. Real estate decisions depend on accurate insights.';
+
+function App() {
+  return (
+    <div className="doc">
+      <div className="page-wrap"><OMCover photo={cover} kicker="Investment Opportunity" propertyName="Saint Charles Plaza" address="Thousand Oaks, California" prepared="Prepared for Pacific Coast Capital" /></div>
+      <div className="page-wrap"><OMSectionDivider number="01" kicker="Section One" title="Executive Summary" /></div>
+      <div className="page-wrap"><OMFactsPage title="A trophy office at an accretive basis" narrative={narrative} facts={facts} photo="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&q=80" callout={{ value:'92%', label:'Leased · 6.2-yr WALT' }} page="03" /></div>
+      <div className="page-wrap"><OMFinancialPage title="Underwriting &amp; cash flow" stats={stats} rows={rows} note="Forecasts reflect contractual rent steps and the underwritten mark-to-market on 2026 rollover. Figures are indicative and should be verified against the data room." page="04" /></div>
+      <div className="page-wrap"><OMMarketPage title="A durable, supply-constrained submarket" narrative={['Conejo Valley office vacancy has compressed to a cyclical low as occupiers consolidate into quality. Net effective rents have grown for five consecutive quarters.','Limited new supply and a deep executive housing base underpin Savills Research’s constructive outlook for prime assets.']} chartTitle="Prime net effective rent · $ PSF" bars={bars} source="Source: Savills Research, Q4" page="05" /></div>
+      <div className="page-wrap"><OMTeamPage title="Your Savills advisory team" blurb="A dedicated Capital Markets team with deep coverage of the West Coast office sector leads this assignment." advisers={advisers} disclaimer={disclaimer} page="06" /></div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

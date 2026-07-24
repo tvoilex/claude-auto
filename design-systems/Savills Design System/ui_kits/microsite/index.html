@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Microsite" name="Property Microsite" subtitle="Single-page interactive listing site" viewport="1280x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Property Microsite</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#fff; font-family:var(--font-sans); color:var(--savills-navy); }
+  .site { max-width:1280px; margin:0 auto; box-shadow:var(--shadow-print); }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="MicroNav.jsx"></script>
+<script type="text/babel" src="MicroHero.jsx"></script>
+<script type="text/babel" src="MicroFacts.jsx"></script>
+<script type="text/babel" src="MicroGallery.jsx"></script>
+<script type="text/babel" src="MicroLocation.jsx"></script>
+<script type="text/babel" src="MicroContact.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const hero = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=2000&q=80';
+const facts = [['Available','64,200 SF'],['Floor plate','15,600 SF'],['Rent','$92 PSF'],['Ready','Q3 2026']];
+const photos = [
+  'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&q=80',
+  'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=800&q=80',
+  'https://images.unsplash.com/photo-1567521464027-f127ff144326?w=800&q=80',
+];
+const connections = [
+  { time:'2 min', place:'Grand Central Terminal' },
+  { time:'4 min', place:'Bryant Park (B·D·F·M)' },
+  { time:'8 min', place:'Times Square hub' },
+  { time:'22 min', place:'LaGuardia Airport' },
+];
+const advisers = [
+  { name:'James Harrington', role:'Director, Office Agency', phone:'+1 212 326 1000', email:'jharrington@savills.us' },
+  { name:'Eleanor Whitfield', role:'Associate Director', phone:'+1 212 326 1044', email:'ewhitfield@savills.us' },
+  { name:'Marcus Ochoa', role:'Analyst, Tenant Advisory', phone:'+1 212 326 1088', email:'mochoa@savills.us' },
+];
+const disclaimer = 'Savills is a company. These particulars are a general guide only and do not form part of any contract. Real estate decisions depend on accurate insights.';
+
+function App() {
+  return (
+    <div className="site">
+      <MicroNav links={['Facts','Gallery','Location']} cta="Arrange a viewing" />
+      <MicroHero
+        photo={hero} eyebrow="For Lease · Midtown" name="Bryant Park Tower" address="1100 Sixth Avenue, New York, NY"
+        standfirst="Contiguous, light-filled floors moments from Bryant Park and Grand Central — comprehensively refurbished in 2019." />
+      <MicroFacts facts={facts} />
+      <MicroGallery
+        heading="Designed for the next tenant"
+        intro="A restored double-height lobby, best-in-class services and a new rooftop amenity floor with skyline views."
+        photos={photos} />
+      <MicroLocation heading="At the centre of Midtown" connections={connections} />
+      <MicroContact advisers={advisers} disclaimer={disclaimer} />
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

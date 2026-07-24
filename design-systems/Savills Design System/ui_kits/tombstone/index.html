@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Tombstone" name="Deal Announcement" subtitle="Transaction tombstone, light + dark" viewport="900x720" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Deal Announcement</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#e7e4e0; font-family:var(--font-sans); padding:56px 20px; display:flex; justify-content:center; gap:32px; flex-wrap:wrap; color:var(--savills-navy); }
+  .ad { background:#fff; box-shadow:var(--shadow-print); width:380px; aspect-ratio:3/4; padding:44px 38px 30px; box-sizing:border-box; display:flex; flex-direction:column; text-align:center; }
+  .ad .eyebrow { align-self:center; margin-bottom:28px; }
+  .ad .pleased { font-family:var(--font-serif); font-size:16px; line-height:1.45; }
+  .ad .client { font-family:var(--font-sans); font-weight:700; font-size:26px; margin:16px 0; line-height:1.1; letter-spacing:-.01em; }
+  .ad .body { flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .ad hr { border:0; border-top:4px solid var(--savills-yellow); width:56px; margin:20px auto; }
+  .ad .deal { font-weight:700; font-size:22px; font-variant-numeric:tabular-nums; }
+  .ad .role { font-size:12px; color:var(--savills-steel-grey); letter-spacing:.04em; margin-top:10px; line-height:1.5; }
+  .ad .foot { font-size:11px; color:var(--savills-steel-grey); letter-spacing:.06em; margin-top:20px; }
+  .ad img.logo { width:56px; height:56px; align-self:center; margin-top:20px; }
+
+  .ad-dark { background:var(--savills-navy); color:#fff; }
+  .ad-dark .pleased { color:rgba(255,255,255,.9); }
+  .ad-dark .client { color:#fff; }
+  .ad-dark .role, .ad-dark .foot { color:rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+  <div class="ad">
+    <div class="eyebrow eyebrow--red">Office Agency</div>
+    <div class="body">
+      <div class="pleased">Savills is pleased to have advised</div>
+      <div class="client">Meridian Capital Partners</div>
+      <div class="pleased">on the letting of <b>64,200 SF</b><br>at</div>
+      <div class="client" style="font-size:21px">Bryant Park Tower<br>New York, NY</div>
+      <hr>
+      <div class="role">James Harrington and Eleanor Whitfield<br>acted on behalf of the landlord.</div>
+    </div>
+    <div class="foot">+1 212 326 1000&nbsp;&nbsp;·&nbsp;&nbsp;savills.us</div>
+    <img class="logo" src="../../assets/savills-logo.svg" alt="Savills">
+  </div>
+
+  <div class="ad ad-dark">
+    <div class="eyebrow eyebrow--yellow">Capital Markets</div>
+    <div class="body">
+      <div class="pleased">Savills is pleased to announce the sale of</div>
+      <div class="client">Saint Charles Plaza</div>
+      <div class="pleased"><b>187,420 SF</b> · Class A Office<br>Thousand Oaks, CA</div>
+      <hr>
+      <div class="deal">$87,500,000</div>
+      <div class="role">Savills represented the seller exclusively.</div>
+    </div>
+    <div class="foot">+1 212 326 1000&nbsp;&nbsp;·&nbsp;&nbsp;savills.us</div>
+    <img class="logo" src="../../assets/savills-logo.svg" alt="Savills">
+  </div>
+</body>
+</html>

@@ -1,0 +1,341 @@
+/* amenities — feature/amenity layouts. Scoped to [data-component="amenities"].
+   Brand comes entirely from --tpl-* tokens; the achromatic fallbacks keep every
+   variant clean with no design system attached. Icon markers are pure CSS shapes
+   (a ring, a dot, a tick) drawn with ::before in --tpl-accent — never emoji, never
+   a slot. Role EMISSION ORDER is amenity.name then amenity.body in every variant;
+   amenity.photo (photo-cards only) leads its card. #fff is used only as text/
+   hairlines on the --tpl-dark panel (contrast, not brand). */
+
+[data-component="amenities"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.6);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="amenities"] figure { margin: 0; }
+[data-component="amenities"] img { display: block; width: 100%; }
+
+/* the shell owns internal spacing (eyebrow / heading / content block) */
+[data-component="amenities"] [data-type="amenities-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* --- shared copy ---------------------------------------------------------- */
+[data-component="amenities"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="amenities"] [data-role="copy.eyebrow"]:empty { display: none; }
+[data-component="amenities"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="amenities"] [data-role="copy.heading"]:empty { display: none; }
+
+/* shared amenity leaf defaults (variants override where needed) */
+[data-component="amenities"] [data-role="amenity.name"] {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="amenities"] [data-role="amenity.body"] {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- amenities-columns: compact keyline columns, ring marker on top -------- */
+[data-component="amenities"] [data-type="col-grid"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+[data-component="amenities"] [data-type="col-item"] {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-top: 15px;
+  border-top: 2px solid var(--tpl-line, #dcdce0);
+}
+[data-component="amenities"] [data-type="col-item"]::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 2px solid var(--tpl-accent, #2b2b31);
+  margin-bottom: 3px;
+}
+
+/* --- amenities-icon-rows: full-width list, accent dot down the left -------- */
+[data-component="amenities"] [data-type="row-list"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="amenities"] [data-type="icon-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="amenities"] [data-type="icon-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="amenities"] [data-type="icon-row"]::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="amenities"] [data-type="row-text"] { display: flex; flex-direction: column; gap: 3px; }
+[data-component="amenities"] [data-type="icon-row"] [data-role="amenity.name"] { font-size: 16px; }
+
+/* --- amenities-dark-grid: premium dark panel, 2x2 with accent ticks -------- */
+[data-component="amenities"] [data-type="dark-panel"] {
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+  padding: 6px 30px 30px;
+}
+[data-component="amenities"] [data-type="dark-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+[data-component="amenities"] [data-type="dark-cell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 26px 24px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+}
+[data-component="amenities"] [data-type="dark-cell"]:nth-child(odd) { padding-right: 30px; }
+[data-component="amenities"] [data-type="dark-cell"]:nth-child(even) { padding-left: 30px; border-left: 1px solid rgba(255, 255, 255, 0.13); }
+[data-component="amenities"] [data-type="dark-cell"]::before {
+  content: '';
+  width: 20px;
+  height: 2px;
+  /* lighter achromatic fallback: the accent spark must read on the dark panel
+     with no DS attached; a real design system's vivid --tpl-accent still wins. */
+  background: var(--tpl-accent, #b9b9c0);
+  margin-bottom: 3px;
+}
+[data-component="amenities"] [data-type="dark-panel"] [data-role="amenity.name"] { color: var(--tpl-dark-ink, #f5f5f7); font-size: 15px; }
+[data-component="amenities"] [data-type="dark-panel"] [data-role="amenity.body"] { color: rgba(255, 255, 255, 0.66); }
+
+/* --- amenities-badge-wall: outlined badge tiles, centered ring marks ------- */
+[data-component="amenities"] [data-type="badge-wall"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+[data-component="amenities"] [data-type="badge"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 22px 18px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="amenities"] [data-type="badge"]::before {
+  content: '';
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 2px solid var(--tpl-accent, #2b2b31);
+  background: radial-gradient(var(--tpl-accent, #2b2b31) 0 3px, transparent 3.5px);
+  margin-bottom: 2px;
+}
+[data-component="amenities"] [data-type="badge"] [data-role="amenity.name"] { font-size: 14px; }
+[data-component="amenities"] [data-type="badge"] [data-role="amenity.body"] { font-size: 11.5px; }
+
+/* --- amenities-photo-cards: paired photo cards with a name/body caption ---- */
+[data-component="amenities"] [data-type="photo-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+[data-component="amenities"] [data-type="photo-card"] { display: flex; flex-direction: column; }
+[data-component="amenities"] [data-type="photo-card"] img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-surface-2, #ececee);
+}
+[data-component="amenities"] [data-type="photo-caption"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+  margin-top: 10px;
+}
+[data-component="amenities"] [data-type="photo-card"] [data-role="amenity.name"] { font-size: 15px; }
+
+/* --- amenities-distance: ledger, name + dotted leader + accent value ------- */
+[data-component="amenities"] [data-type="dist-list"] { display: flex; flex-direction: column; }
+[data-component="amenities"] [data-type="dist-row"] {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="amenities"] [data-type="dist-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="amenities"] [data-type="dist-row"] [data-role="amenity.name"] { font-size: 15px; flex-shrink: 0; }
+[data-component="amenities"] [data-type="dist-leader"] {
+  flex: 1 1 auto;
+  min-width: 18px;
+  align-self: center;
+  border-bottom: 1px dotted var(--tpl-line, #dcdce0);
+}
+[data-component="amenities"] [data-type="dist-row"] [data-role="amenity.body"] {
+  flex-shrink: 0;
+  max-width: 44%;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* --- amenities-chips: flowing pill cloud, accent dot + muted subline ------- */
+[data-component="amenities"] [data-type="chip-cloud"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+[data-component="amenities"] [data-type="chip"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+  padding: 8px 17px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: 999px;
+}
+[data-component="amenities"] [data-type="chip"]::before {
+  content: '';
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="amenities"] [data-type="chip"] [data-role="amenity.name"] { grid-column: 2; font-size: 13px; }
+[data-component="amenities"] [data-type="chip"] [data-role="amenity.body"] {
+  grid-column: 2;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 210px;
+}
+
+/* --- amenities-ledger: editorial numbered list, accent numerals, 2 columns --
+   No photos. CSS counters draw the accent index numerals (never a slot); each
+   entry is a name/body pair under a hairline rule, balanced across two columns
+   on a wide montage and collapsing to one when the section is narrow. */
+[data-component="amenities"] [data-type="ledger-list"] {
+  counter-reset: led;
+  column-count: 2;
+  column-gap: 44px;
+  margin-top: 2px;
+}
+[data-component="amenities"] [data-type="ledger-item"] {
+  counter-increment: led;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 15px;
+  align-items: baseline;
+  padding: 15px 0;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  break-inside: avoid;
+}
+[data-component="amenities"] [data-type="ledger-item"]::before {
+  content: counter(led, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="amenities"] [data-type="ledger-item"] [data-role="amenity.name"] {
+  grid-column: 2;
+  font-size: 15px;
+}
+[data-component="amenities"] [data-type="ledger-item"] [data-role="amenity.body"] {
+  grid-column: 2;
+  margin-top: 4px;
+}
+
+/* --- amenities-feature: one hero amenity with its photo + a compact list ----
+   The first amenity is featured large (photo on top, accent rule, name/body)
+   in the left column, spanning the full height of the remaining amenities,
+   which stack as compact name/body rows on the right. Photo emission order
+   matches photo-cards (photo, name, body); the list simply hides its photo. */
+[data-component="amenities"] [data-type="feature-grid"] {
+  display: grid;
+  grid-template-columns: 1.05fr 0.9fr;
+  grid-template-rows: repeat(4, auto);
+  column-gap: 30px;
+  align-items: start;
+}
+[data-component="amenities"] [data-type="feature-item"] {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* the featured amenity: full-height left column, photo fills above the caption */
+[data-component="amenities"] [data-type="feature-item"]:first-child {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  gap: 10px;
+}
+[data-component="amenities"] [data-type="feature-item"]:first-child img {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 128px;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-surface-2, #ececee);
+}
+[data-component="amenities"] [data-type="feature-item"]:first-child [data-role="amenity.name"] {
+  font-size: 19px;
+  padding-top: 11px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="amenities"] [data-type="feature-item"]:first-child [data-role="amenity.body"] {
+  margin-top: 5px;
+  font-size: 13px;
+}
+/* the remaining amenities: compact name/body rows on the right, photo hidden */
+[data-component="amenities"] [data-type="feature-item"]:not(:first-child) {
+  grid-column: 2;
+  gap: 4px;
+  padding: 16px 0;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="amenities"] [data-type="feature-item"]:not(:first-child) img { display: none; }
+[data-component="amenities"] [data-type="feature-item"]:not(:first-child) [data-role="amenity.name"] { font-size: 14.5px; }
+[data-component="amenities"] [data-type="feature-item"]:not(:first-child) [data-role="amenity.body"] { font-size: 12px; }

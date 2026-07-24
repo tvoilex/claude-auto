@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="Site Outline Device" subtitle="Savills-yellow site boundary — light + reverse" viewport="700x260" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Site Outline Device</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 24px; background: #fff; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .cell { aspect-ratio: 1.7/1; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .light { background: linear-gradient(135deg,#c8cbb9,#9aa08c); }
+  .dark  { background: var(--savills-navy); }
+  .cell img { width: 74%; }
+  .tag { position: absolute; top: 10px; left: 12px; font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--savills-yellow); color: var(--savills-navy); padding: 2px 7px; }
+  .dark .tag { }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="cell light"><span class="tag">Development Site</span><img src="../assets/savills-site-outline.svg" alt="site outline"></div>
+    <div class="cell dark"><span class="tag">Development Site</span><img src="../assets/savills-site-outline-reverse.svg" alt="site outline reverse"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,632 @@
+/* summary — narrative executive-summary layouts. Scoped to [data-component="summary"].
+   Brand comes ENTIRELY from --tpl-* tokens; the achromatic fallbacks keep every variant
+   clean with no design system attached. Layout is targeted by the block [data-type];
+   content by its instantiated [data-role]. Role EMISSION ORDER is fixed in every variant:
+   metric.value before metric.label, highlight.title before highlight.body — so a layout
+   swap zips slots by document order and never scrambles content. #fff / rgba(255,255,255,…)
+   appears ONLY as text/hairlines on the --tpl-dark band (contrast, not brand). */
+
+[data-component="summary"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.6);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="summary"] p { margin: 0; }
+
+/* --- shared type roles (present in every variant) ------------------------- */
+[data-component="summary"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="summary"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(22px, 3.2vw, 32px);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="summary"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="summary"] [data-role="copy.body"] {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--tpl-ink, #1c1c22);
+  max-width: 62ch; /* body measure held short vs the display heading */
+}
+[data-component="summary"] [data-role="copy.body"]:empty { display: none; }
+
+[data-component="summary"] [data-role="highlight.title"] {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="summary"] [data-role="highlight.body"] {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="summary"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="summary"] [data-role="metric.label"] {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- summary-executive-card: premium card + a proof-point list beside it -- */
+[data-component="summary"] [data-type="exec-wrap"] {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: start;
+}
+[data-component="summary"] [data-type="exec-card"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 28px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="exec-card"] [data-role="copy.body"] { max-width: none; }
+[data-component="summary"] [data-type="exec-hls"] { display: flex; flex-direction: column; }
+[data-component="summary"] [data-type="exec-hl"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="exec-hl"]:first-child { padding-top: 2px; }
+[data-component="summary"] [data-type="exec-hl"]:last-child { border-bottom: 0; }
+[data-component="summary"] [data-type="exec-hl"] [data-role="highlight.title"] {
+  position: relative;
+  padding-left: 16px;
+}
+[data-component="summary"] [data-type="exec-hl"] [data-role="highlight.title"]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 7px;
+  height: 7px;
+  background: var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="exec-hl"] [data-role="highlight.body"] { padding-left: 16px; }
+
+/* --- summary-kpi-strip: body anchored by an open metric strip ------------- */
+[data-component="summary"] [data-type="kpi-wrap"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="summary"] [data-type="kpi-strip"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-type="kpi-cell"] {
+  flex: 1 1 110px;
+  display: flex;
+  flex-direction: column; /* value emitted first → sits on top, no reorder */
+  gap: 6px;
+  padding: 18px 22px;
+  border-left: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="kpi-cell"]:first-child { padding-left: 0; border-left: 0; }
+[data-component="summary"] [data-type="kpi-cell"] [data-role="metric.value"] { font-size: clamp(28px, 4vw, 38px); }
+
+/* --- summary-dark-premium: reversed-out band + bordered proof cards ------- */
+[data-component="summary"] [data-type="dark-wrap"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 34px 36px;
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="dark-wrap"] [data-role="copy.eyebrow"] { color: rgba(255, 255, 255, 0.6); }
+[data-component="summary"] [data-type="dark-wrap"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  max-width: 22ch;
+}
+[data-component="summary"] [data-type="dark-wrap"] [data-role="copy.body"] {
+  color: rgba(255, 255, 255, 0.78);
+  max-width: 58ch;
+}
+[data-component="summary"] [data-type="dark-hls"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 6px;
+}
+[data-component="summary"] [data-type="dark-hl"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* the spark: brand accent keyline */
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="dark-hl"] [data-role="highlight.title"] { color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="summary"] [data-type="dark-hl"] [data-role="highlight.body"] { color: rgba(255, 255, 255, 0.66); }
+
+/* --- summary-two-column: heading on top, body in two columns beneath ------ */
+[data-component="summary"] [data-type="twocol-wrap"] { display: flex; flex-direction: column; gap: 16px; }
+[data-component="summary"] [data-type="twocol-wrap"] [data-role="copy.heading"] {
+  max-width: 20ch;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-type="twocol-wrap"] [data-role="copy.body"] {
+  max-width: none;
+  columns: 2;
+  column-gap: 34px;
+  column-rule: 1px solid var(--tpl-line, #dcdce0);
+}
+
+/* --- summary-value-drivers: 2x2 numbered proof-point grid ----------------- */
+[data-component="summary"] [data-type="drivers-wrap"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  counter-reset: driver;
+}
+[data-component="summary"] [data-type="drivers-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 4px;
+}
+[data-component="summary"] [data-type="driver-card"] {
+  counter-increment: driver;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="driver-card"] [data-role="highlight.title"]::before {
+  content: counter(driver, decimal-leading-zero);
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- summary-stat-banner: one oversized stat beside a compact body -------- */
+[data-component="summary"] [data-type="banner-wrap"] {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 30px;
+  align-items: center;
+}
+[data-component="summary"] [data-type="banner-stat"] {
+  padding: 30px 32px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 4px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="banner-stat-inner"] { display: flex; flex-direction: column; gap: 10px; }
+[data-component="summary"] [data-type="banner-stat"] [data-role="metric.value"] {
+  font-size: clamp(52px, 9vw, 84px);
+  line-height: 0.9;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-type="banner-stat"] [data-role="metric.label"] { font-size: 13px; }
+[data-component="summary"] [data-type="banner-copy"] { display: flex; flex-direction: column; gap: 10px; }
+
+/* --- summary-broker-narrative: quote-style thesis + supporting highlights - */
+[data-component="summary"] [data-type="narr-wrap"] { display: flex; flex-direction: column; gap: 16px; }
+[data-component="summary"] [data-type="narr-wrap"] [data-role="copy.heading"] {
+  font-size: clamp(15px, 1.8vw, 18px);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0;
+  max-width: 46ch;
+} /* subordinate kicker — the thesis body is the visual hero below */
+[data-component="summary"] [data-type="narr-wrap"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(21px, 3vw, 27px);
+  line-height: 1.34;
+  font-weight: 500;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  max-width: 34ch;
+  padding-left: 22px;
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-type="narr-hls"] { display: flex; gap: 26px; margin-top: 2px; }
+[data-component="summary"] [data-type="narr-hl"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+
+/* --- summary-deal-glance: heading + body + stat chips + a dense scan list -- */
+[data-component="summary"] [data-type="glance-wrap"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="summary"] [data-type="glance-wrap"] [data-role="copy.body"] { max-width: 68ch; }
+[data-component="summary"] [data-type="glance-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+[data-component="summary"] [data-type="glance-metric"] {
+  flex: 1 1 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="glance-metric"] [data-role="metric.value"] {
+  font-size: 22px;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="summary"] [data-type="glance-metric"] [data-role="metric.label"] { font-size: 10.5px; }
+[data-component="summary"] [data-type="glance-hls"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 26px;
+  margin-top: 6px;
+}
+[data-component="summary"] [data-type="glance-hl"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="glance-hl"] [data-role="highlight.title"] { font-size: 13px; }
+[data-component="summary"] [data-type="glance-hl"] [data-role="highlight.body"] { font-size: 12px; }
+
+/* --- summary-ledger: left-column argument + a hairline metric LEDGER + highlight footer.
+   Balance-sheet feel — metric values large & right-aligned tabular, labels muted on the left
+   (value is emitted first, so CSS `order` flips it right), thin rules between line items.  */
+[data-component="summary"] [data-type="ledger-wrap"] { display: flex; flex-direction: column; gap: 24px; }
+[data-component="summary"] [data-type="ledger-main"] {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 44px;
+  align-items: start;
+}
+[data-component="summary"] [data-type="ledger-copy"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="summary"] [data-type="ledger-copy"] [data-role="copy.body"] { max-width: none; }
+[data-component="summary"] [data-type="ledger-book"] { border-top: 2px solid var(--tpl-accent, #2b2b31); }
+[data-component="summary"] [data-type="ledger-row"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="ledger-row"]:last-child { border-bottom: 0; }
+[data-component="summary"] [data-type="ledger-row"] [data-role="metric.label"] {
+  order: 1; /* label reads first on the left; the value emitted before it is pushed right */
+  text-transform: none;
+  letter-spacing: 0.005em;
+  font-size: 12.5px;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="summary"] [data-type="ledger-row"] [data-role="metric.value"] {
+  order: 2;
+  text-align: right;
+  font-size: clamp(21px, 2.9vw, 29px);
+}
+[data-component="summary"] [data-type="ledger-foot"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="ledger-note"] { display: flex; flex-direction: column; gap: 4px; }
+[data-component="summary"] [data-type="ledger-note"] [data-role="highlight.title"] {
+  font-size: 13px;
+  line-height: 1.25;
+}
+[data-component="summary"] [data-type="ledger-note"] [data-role="highlight.title"]::before {
+  content: '';
+  display: block;
+  width: 22px;
+  height: 2px;
+  margin-bottom: 9px;
+  background: var(--tpl-accent, #2b2b31); /* the spark: a short accent tick heads each note */
+}
+[data-component="summary"] [data-type="ledger-note"] [data-role="highlight.body"] { font-size: 12px; }
+
+/* --- summary-manifesto: the thesis as hero. An oversized display heading dominates, the body
+   is one lead paragraph, highlights become up to 4 NUMBERED footnote columns (accent counters),
+   and a slim tabular metric strip sits between the eyebrow and the argument.                */
+[data-component="summary"] [data-type="manifesto-wrap"] {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  counter-reset: fnote;
+}
+[data-component="summary"] [data-type="manifesto-strip"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border-block: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="manifesto-metric"] {
+  flex: 1 1 0; /* even columns span the full ruled strip */
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 11px 20px;
+  border-left: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="manifesto-metric"]:first-child { padding-left: 0; border-left: 0; }
+[data-component="summary"] [data-type="manifesto-metric"] [data-role="metric.value"] {
+  font-size: 16px;
+  color: var(--tpl-accent, #2b2b31); /* the spark: accent figures ticker the top rule */
+}
+[data-component="summary"] [data-type="manifesto-metric"] [data-role="metric.label"] { font-size: 10.5px; }
+[data-component="summary"] [data-type="manifesto-wrap"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 5.2vw, 50px);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  max-width: 22ch; /* the argument runs a few big lines and dominates the block */
+}
+[data-component="summary"] [data-type="manifesto-wrap"] [data-role="copy.body"] {
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+[data-component="summary"] [data-type="manifesto-notes"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 28px;
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 2px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="manifesto-note"] {
+  counter-increment: fnote;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-left: 26px;
+}
+[data-component="summary"] [data-type="manifesto-note"]::before {
+  content: counter(fnote);
+  position: absolute;
+  left: 0;
+  top: 0.02em;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31); /* accent footnote index */
+  font-variant-numeric: tabular-nums;
+}
+[data-component="summary"] [data-type="manifesto-note"] [data-role="highlight.title"] { font-size: 13px; }
+[data-component="summary"] [data-type="manifesto-note"] [data-role="highlight.body"] { font-size: 12px; }
+
+/* --- summary-lede: the BODY is the hero — an oversized editorial lede with generous
+   leading and a single accent drop initial (the spark), carried above a compact,
+   hairline-topped metric footer whose value+label sit inline. Airy; the heading is a
+   modest kicker. (Contrast with manifesto, where the display HEADING dominates.)      */
+[data-component="summary"] [data-type="lede-wrap"] { display: flex; flex-direction: column; gap: 18px; }
+[data-component="summary"] [data-type="lede-wrap"] [data-role="copy.heading"] {
+  font-size: clamp(17px, 2.1vw, 21px);
+  line-height: 1.22;
+  font-weight: 600;
+  max-width: 32ch; /* modest kicker — the lede below carries the weight */
+}
+[data-component="summary"] [data-type="lede-wrap"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(19px, 2.6vw, 25px);
+  line-height: 1.66;
+  font-weight: 400;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  max-width: 40ch;
+}
+[data-component="summary"] [data-type="lede-wrap"] [data-role="copy.body"]::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-weight: 700;
+  font-size: 3.1em;
+  line-height: 0.7;
+  color: var(--tpl-accent, #2b2b31); /* the spark: a single accent drop initial */
+}
+[data-component="summary"] [data-type="lede-foot"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 34px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="lede-metric"] { display: flex; align-items: baseline; gap: 8px; }
+[data-component="summary"] [data-type="lede-metric"] [data-role="metric.value"] { font-size: 20px; }
+[data-component="summary"] [data-type="lede-metric"] [data-role="metric.label"] {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 11.5px;
+}
+
+/* --- summary-proof-checklist: a left prose argument beside a right column of proof
+   points, each led by a drawn accent check mark in the gutter (the spark). No card
+   fill — a plain editorial two-up. (Contrast with executive-card: filled card + a
+   bulleted list; here it's bare prose + ticked proofs.)                               */
+[data-component="summary"] [data-type="proof-wrap"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+  align-items: start;
+}
+[data-component="summary"] [data-type="proof-copy"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="summary"] [data-type="proof-copy"] [data-role="copy.body"] { max-width: none; }
+[data-component="summary"] [data-type="proof-list"] { display: flex; flex-direction: column; gap: 18px; }
+[data-component="summary"] [data-type="proof-row"] {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: start;
+}
+[data-component="summary"] [data-type="proof-row"]::before {
+  content: '';
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  width: 6px;
+  height: 11px;
+  margin: 4px 0 0 4px;
+  border-right: 2px solid var(--tpl-accent, #2b2b31);
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+  transform: rotate(45deg); /* the spark: a drawn accent check heads each proof */
+}
+[data-component="summary"] [data-type="proof-row"] [data-role="highlight.title"] { grid-column: 2; }
+[data-component="summary"] [data-type="proof-row"] [data-role="highlight.body"] { grid-column: 2; }
+
+/* --- summary-numbered: a vertical numbered ledger — heading + body, then full-width
+   rows each opened by a LARGE accent index numeral (01, 02…) with a hairline between.
+   (Contrast with value-drivers' 2x2 small-counter grid and manifesto's footnote row.) */
+[data-component="summary"] [data-type="numbered-wrap"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  counter-reset: nrow;
+}
+[data-component="summary"] [data-type="numbered-list"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* the spark: accent ledger cap + numerals */
+}
+[data-component="summary"] [data-type="numbered-row"] {
+  counter-increment: nrow;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 22px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="numbered-row"]:last-child { border-bottom: 0; }
+[data-component="summary"] [data-type="numbered-row"]::before {
+  content: counter(nrow, decimal-leading-zero);
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: start;
+  min-width: 1.7em;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(30px, 4.4vw, 42px);
+  font-weight: 700;
+  line-height: 0.86;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="summary"] [data-type="numbered-row"] [data-role="highlight.title"] {
+  grid-column: 2;
+  align-self: end;
+  font-size: 15px;
+}
+[data-component="summary"] [data-type="numbered-row"] [data-role="highlight.body"] {
+  grid-column: 2;
+  margin-top: 5px;
+  max-width: 62ch;
+}
+
+/* --- summary-sidebar-metrics: body prose as the main column with a slim right METRIC
+   RAIL — value stacked over label, each item hairline-separated down a bordered rail
+   (accent figures = the spark). (Contrast with ledger: there values are right-aligned
+   in space-between rows; here they stack in a narrow column with no highlight footer.) */
+[data-component="summary"] [data-type="rail-wrap"] {
+  display: grid;
+  grid-template-columns: 1fr 0.42fr;
+  gap: 42px;
+  align-items: start;
+}
+[data-component="summary"] [data-type="rail-main"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="summary"] [data-type="rail-main"] [data-role="copy.body"] { max-width: none; }
+[data-component="summary"] [data-type="rail-metrics"] {
+  display: flex;
+  flex-direction: column;
+  padding-left: 26px;
+  border-left: 1px solid var(--tpl-line, #dcdce0); /* the rail */
+}
+[data-component="summary"] [data-type="rail-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="rail-metric"]:first-child { padding-top: 0; }
+[data-component="summary"] [data-type="rail-metric"]:last-child { padding-bottom: 0; border-bottom: 0; }
+[data-component="summary"] [data-type="rail-metric"] [data-role="metric.value"] {
+  font-size: clamp(23px, 3vw, 30px);
+  color: var(--tpl-accent, #2b2b31); /* the spark: accent figures down the rail */
+}
+[data-component="summary"] [data-type="rail-metric"] [data-role="metric.label"] { font-size: 11px; }
+
+/* --- summary-callout: a bordered callout card — eyebrow + heading + body ringed by a
+   hairline with a thick accent LEFT strip (the spark), and highlights as a tight,
+   inline surface chip row beneath. (Contrast with stat-banner's solid surface stat
+   block; here the card is page-bg with a keyline ring and holds the argument.)         */
+[data-component="summary"] [data-type="callout-wrap"] { display: flex; flex-direction: column; }
+[data-component="summary"] [data-type="callout-card"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 30px;
+  background: var(--tpl-page-bg, #fff);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-left: 4px solid var(--tpl-accent, #2b2b31); /* the spark: accent callout strip */
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="callout-card"] [data-role="copy.body"] { max-width: 66ch; }
+[data-component="summary"] [data-type="callout-chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="summary"] [data-type="callout-chip"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 0 1 auto;
+  max-width: 220px;
+  padding: 9px 14px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="summary"] [data-type="callout-chip"] [data-role="highlight.title"] { font-size: 12.5px; }
+[data-component="summary"] [data-type="callout-chip"] [data-role="highlight.body"] { font-size: 11px; line-height: 1.42; }

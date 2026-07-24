@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Property Card" subtitle="Listing tile — photo, yellow tag, key facts" viewport="700x400" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Property Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: var(--bg-2); color: var(--savills-navy); }
+  .card { background: #fff; max-width: 360px; box-shadow: var(--shadow-2); }
+  .media { position: relative; aspect-ratio: 3/2; background-size: cover; background-position: center; }
+  .tag { position: absolute; top: 14px; left: 14px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; background: var(--savills-yellow); color: var(--savills-navy); padding: 5px 10px; }
+  .logo { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; }
+  .body { padding: 18px 20px 22px; }
+  .addr { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--savills-steel-grey); }
+  .name { font-family: var(--font-display); font-weight: 700; font-size: 22px; margin: 4px 0 14px; line-height: 1.1; }
+  .facts { display: flex; gap: 26px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+  .facts .v { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+  .facts .l { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--savills-steel-grey); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="media" style="background-image:url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=900&q=80')">
+      <span class="tag">For Lease</span>
+      <img class="logo" src="../assets/savills-logo.svg" alt="Savills">
+    </div>
+    <div class="body">
+      <div class="addr">Midtown · New York, NY</div>
+      <div class="name">Bryant Park Tower</div>
+      <div class="facts">
+        <div><div class="v tabular">64,200</div><div class="l">SF available</div></div>
+        <div><div class="v tabular">$92</div><div class="l">PSF / yr</div></div>
+        <div><div class="v tabular">2019</div><div class="l">Built</div></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

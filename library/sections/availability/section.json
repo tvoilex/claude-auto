@@ -1,0 +1,22 @@
+{
+  "type": "availability",
+  "label": "Availability",
+  "description": "Suite availability schedules preserved across visual alternatives — a dense table, suite cards, a three-way comparison, a status grid, a featured-rent layout, document term cards, floor-by-floor rows, a kanban board, a dotted-leader ledger, a featured-suite spotlight, an RSF bar chart, or a status timeline. Every variant carries suite name, area, rent, and status. Use for lease availability, rent rolls, and space schedules.",
+  "category": "data",
+  "defaultVariant": "availability-table",
+  "variantLabels": {
+    "availability-ledger": "Dotted-leader ledger",
+    "availability-spotlight": "Featured suite spotlight",
+    "availability-bars": "RSF bar chart",
+    "availability-timeline": "Status timeline"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "suite.name", "kind": "text", "cardinality": "many", "required": true, "label": "Suite" },
+    { "role": "suite.area", "kind": "text", "cardinality": "many", "required": true, "label": "Area" },
+    { "role": "suite.rent", "kind": "text", "cardinality": "many", "required": true, "label": "Rent" },
+    { "role": "suite.status", "kind": "text", "cardinality": "many", "required": true, "label": "Status" }
+  ],
+  "capacities": { "suite": 4 }
+}

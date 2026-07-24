@@ -1,0 +1,23 @@
+{
+  "name": "claude-auto",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brochure composition workspace: the section library, mock property data, design systems, and the generator-sections agent",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "catalog": "node apps/agents/generator-sections/scripts/build_catalog.mjs",
+    "smoke": "pnpm --filter @composer/generator-sections smoke",
+    "agent": "pnpm --filter @composer/generator-sections agent",
+    "typecheck": "pnpm --filter @composer/generator-sections typecheck",
+    "test": "pnpm --filter @composer/generator-sections test"
+  },
+  "dependencies": {
+    "jsdom": "^25.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

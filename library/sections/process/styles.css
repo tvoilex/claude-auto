@@ -1,0 +1,335 @@
+/* process — sequenced steps, structural + token styling floor. Scoped to
+   [data-component="process"]. Brand comes entirely from --tpl-* tokens; the
+   achromatic fallbacks keep every variant clean with no design system attached.
+   Step NUMBERS are decoration: generated with CSS counters (counter-reset on the
+   track, counter-increment on each step's ::before) — never a slot. The
+   number/node markers are the --tpl-accent spark; connecting lines are --tpl-line.
+   Role emission order is copy.eyebrow → copy.heading → (step.title → step.body)*
+   in EVERY variant, so section swaps stay lossless. */
+
+[data-component="process"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tpl-space, 24px);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* --- shared header (eyebrow + heading) ------------------------------------ */
+[data-component="process"] [data-role="copy.eyebrow"] {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="process"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="process"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="process"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="process"] [data-type="process-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 48ch;
+}
+
+/* --- shared step leaves --------------------------------------------------- */
+[data-component="process"] [data-role="step.title"] {
+  display: block;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="process"] [data-role="step.body"] {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="process"] [data-type="step-text"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* stacked variants share a header-over-track rhythm */
+[data-component="process"] [data-type="process-row"],
+[data-component="process"] [data-type="process-vertical"],
+[data-component="process"] [data-type="process-phases"],
+[data-component="process"] [data-type="process-checklist"],
+[data-component="process"] [data-type="process-chevron"],
+[data-component="process"] [data-type="process-grid"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.85);
+}
+
+/* --- process-numbered-list: left title + vertical numbered action steps --- */
+[data-component="process"] [data-type="process-numbered-list"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: calc(var(--tpl-space, 24px) * 1.5);
+  align-items: start;
+}
+[data-component="process"] [data-type="numbered-aside"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-component="process"] [data-type="numbered-aside"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 3.4vw, 34px);
+}
+[data-component="process"] [data-type="numbered-steps"] {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+}
+[data-component="process"] [data-type="numbered-step"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 15px 0;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="numbered-step"]:last-child {
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="numbered-step"]::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+/* --- process-row: four steps as a horizontal left-to-right scan path ------ */
+[data-component="process"] [data-type="row-track"] {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+[data-component="process"] [data-type="row-step"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 22px;
+  border-top: 2px solid var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="row-step"]::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 0.85;
+  color: var(--tpl-line, #dcdce0); /* oversized ghost numeral */
+  font-variant-numeric: tabular-nums;
+}
+/* the accent node riding the scan line is the spark */
+[data-component="process"] [data-type="row-step"]::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--tpl-accent, #2b2b31);
+}
+
+/* --- process-vertical: connected numbered nodes down a spine -------------- */
+[data-component="process"] [data-type="spine"] {
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+}
+[data-component="process"] [data-type="spine-step"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 24px;
+}
+[data-component="process"] [data-type="spine-step"]:last-child { padding-bottom: 0; }
+/* connecting line — behind the nodes, hidden after the last node */
+[data-component="process"] [data-type="spine-step"]::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 18px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="spine-step"]:last-child::before { display: none; }
+/* node = numbered accent disc */
+[data-component="process"] [data-type="spine-step"]::after {
+  counter-increment: step;
+  content: counter(step);
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 15px;
+  font-weight: 700;
+}
+[data-component="process"] [data-type="spine-step"] [data-type="step-text"] {
+  grid-column: 2;
+  grid-row: 1;
+  padding-top: 7px;
+}
+
+/* --- process-phases: steps grouped under phase columns -------------------- */
+[data-component="process"] [data-type="phase-track"] {
+  counter-reset: phase;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+[data-component="process"] [data-type="phase-col"] {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 15px 18px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="process"] [data-type="phase-col"]::before {
+  counter-increment: phase;
+  content: "Phase " counter(phase, decimal-leading-zero);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* --- process-checklist: completion checklist with accent check markers ---- */
+[data-component="process"] [data-type="check-list"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="process"] [data-type="check-step"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="check-step"]:first-child {
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="process"] [data-type="check-step"]::before {
+  content: "\2713"; /* ✓ — completion marker, not a number */
+  width: 24px;
+  height: 24px;
+  border-radius: var(--tpl-radius, 0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #ffffff);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* --- process-chevron: directional arrow segments through the sequence ----- */
+[data-component="process"] [data-type="chevron-track"] {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+[data-component="process"] [data-type="chevron-step"] {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+[data-component="process"] [data-type="chevron-head"] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 20px 10px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%, 13px 50%);
+}
+/* first segment: flat start cap + accent fill = the single focal move */
+[data-component="process"] [data-type="chevron-step"]:first-child [data-type="chevron-head"] {
+  padding-left: 16px;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%);
+}
+[data-component="process"] [data-type="chevron-head"]::before {
+  counter-increment: step;
+  content: counter(step);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="process"] [data-type="chevron-head"] [data-role="step.title"] { font-size: 14px; }
+[data-component="process"] [data-type="chevron-step"]:first-child [data-type="chevron-head"]::before,
+[data-component="process"] [data-type="chevron-step"]:first-child [data-type="chevron-head"] [data-role="step.title"] {
+  color: var(--tpl-accent-ink, #ffffff);
+}
+[data-component="process"] [data-type="chevron-step"] > [data-role="step.body"] { padding: 0 6px; }
+
+/* --- process-grid: numbered card grid ------------------------------------- */
+[data-component="process"] [data-type="grid-track"] {
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+[data-component="process"] [data-type="grid-step"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 15px;
+  align-items: start;
+  padding: 18px 20px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="process"] [data-type="grid-step"]::before {
+  counter-increment: step;
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 0.82;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}

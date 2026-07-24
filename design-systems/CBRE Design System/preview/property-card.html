@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Property Card" subtitle="Listing tile w/ photo, :: marker, facts" viewport="700x380" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Property Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-2); font-family: var(--font-body); color: var(--fg-1); }
+  .card { background:#fff; max-width:420px; box-shadow: var(--shadow-2); }
+  .img { aspect-ratio: 16/10; background: linear-gradient(135deg,#3a5a78 0%,#6a8aa8 100%); position:relative; overflow:hidden; }
+  .img::after { content:""; position:absolute; inset:0; background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,.45) 100%); }
+  .tag { position:absolute; top:12px; left:12px; background:var(--cbre-green); color:#fff; font-size:10px; padding:5px 10px; letter-spacing:.16em; text-transform:uppercase; z-index:2; }
+  .body { padding: 18px 18px 20px; }
+  .marker { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--cbre-black-50); }
+  .marker .l { color:var(--cbre-lime); font-weight:700; }
+  h3 { margin: 6px 0 4px; font-weight:400; font-size:22px; line-height:1.1; }
+  .addr { color:var(--cbre-black-50); font-size:13px; margin-bottom: 14px; }
+  .facts { display:flex; gap:18px; padding-top:12px; border-top:1px solid var(--border-subtle); font-size:12px; }
+  .facts span { color:var(--cbre-black-50); letter-spacing:.04em; }
+  .facts b { display:block; color:var(--fg-1); font-weight:500; font-size:14px; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="img"><div class="tag">For Lease</div></div>
+    <div class="body">
+      <div class="marker"><span class="l">::</span> CLASS A OFFICE</div>
+      <h3>Beltway 8 Corporate Centre</h3>
+      <div class="addr">Houston, TX 77042</div>
+      <div class="facts">
+        <span>SF<b>62,356</b></span><span>FLOORS<b>4</b></span><span>YEAR<b>1998</b></span><span>OCC.<b>95%</b></span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

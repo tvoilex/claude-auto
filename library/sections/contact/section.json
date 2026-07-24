@@ -1,0 +1,25 @@
+{
+  "type": "contact",
+  "label": "Broker Contact",
+  "description": "Listing-team and conversion layouts — a two-broker split, a single profile, a dark contact band, a centered tour CTA, a details grid, a footer bar, a dark pitch panel beside the broker column, or a centered contact plate. Use for broker contacts, calls to action, and closing sections.",
+  "category": "contact",
+  "defaultVariant": "contact-duo",
+  "variantLabels": {
+    "contact-panel": "Pitch Panel",
+    "contact-stamp": "Contact Plate",
+    "contact-rail": "Contact Rail",
+    "contact-cards": "Broker Cards",
+    "contact-signature": "Signature",
+    "contact-splitcta": "Split CTA"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "contact.name", "kind": "text", "cardinality": "many", "required": true, "label": "Name" },
+    { "role": "contact.title", "kind": "text", "cardinality": "many", "required": false, "label": "Title" },
+    { "role": "contact.phone", "kind": "text", "cardinality": "many", "required": false, "label": "Phone" },
+    { "role": "contact.email", "kind": "text", "cardinality": "many", "required": false, "label": "Email" },
+    { "role": "cta.label", "kind": "text", "cardinality": "one", "required": false, "label": "CTA label" },
+    { "role": "cta.line", "kind": "text", "cardinality": "one", "required": false, "label": "CTA line" }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="The Cropped C" subtitle="Signature graphic device — dominant + watermark" viewport="700x260" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — The Cropped C</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-1); font-family: var(--font-body); color: var(--fg-1); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items:stretch; }
+  .tile { position:relative; aspect-ratio: 1.5 / 1; overflow:hidden; display:flex; align-items:center; padding:16px; box-sizing:border-box; }
+  .white { background:#fff; border:1px solid var(--border-subtle); }
+  .green { background:var(--cbre-green); }
+  .photo { background:linear-gradient(135deg,#2c3e50,#4a6a86); }
+  .tile img { position:absolute; height:150%; }
+  .green img { right:-18%; top:-25%; }
+  .white img { right:-14%; top:-20%; }
+  .photo img { right:-18%; top:-25%; }
+  .cap { position:relative; z-index:2; font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+  .green .cap, .photo .cap { color:#fff; }
+  .white .cap { color:var(--cbre-black-50); }
+  .lbl { text-align:center; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cbre-black-50); margin-top:6px; }
+  .col { display:flex; flex-direction:column; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="col"><div class="tile white"><img src="../assets/cropped-c.svg" alt=""><span class="cap">Dominant · green</span></div><div class="lbl">Dominant on white</div></div>
+    <div class="col"><div class="tile green"><img src="../assets/cropped-c-reverse.svg" alt=""><span class="cap">Watermark</span></div><div class="lbl">Subtle on green</div></div>
+    <div class="col"><div class="tile photo"><img src="../assets/cropped-c.svg" alt=""><span class="cap">Over photo</span></div><div class="lbl">Corner crop over image</div></div>
+  </div>
+</body>
+</html>

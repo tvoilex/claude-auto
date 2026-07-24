@@ -1,0 +1,257 @@
+/* ============================================================
+   CBRE Design System — Colors & Type
+   Source of truth: uploads/CBRE-Brand-Style-Guide.pdf
+   ("CB Richard Ellis Brand Style Guide", August 2011)
+   All hex/PMS/CMYK/RGB values below are transcribed verbatim
+   from the guide's Color Palette pages (pp. 9). Greys with a
+   "derived" note are UI conveniences, not printed brand colors.
+   ============================================================ */
+
+/* ---------- WEB FONTS ---------- */
+/* The brand's primary face is Futura (Futura BT — Light/Book/Medium/
+   Heavy/Bold/Extra Black + Condensed cuts, per p.10). Futura is a
+   licensed face and does not ship free, so for screen rendering we
+   substitute Jost (a geometric Futura-alike) from Google Fonts and
+   keep the licensed names first in every stack. Replace with licensed
+   Futura when available. Arial + Times New Roman are the guide's own
+   stated fallbacks and are system fonts. */
+@import url('https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700&display=swap');
+
+:root {
+  /* ---------- BRAND COLORS — PRIMARY ---------- */
+  --cbre-green:        #006A4D;   /* PMS 342 · CMYK 100/0/69/43 · RGB 0/106/77 — corporate primary */
+  --cbre-green-50:     #66A796;   /* PMS 342 @ 50% · RGB 102/167/150 */
+  --cbre-lime:         #69BE28;   /* PMS 368 · CMYK 65/0/100/0 · RGB 105/190/40 — accent, used sparingly */
+  --cbre-lime-50:      #B2DE94;   /* PMS 368 @ 50% · RGB 172/222/148 */
+
+  /* ---------- BRAND COLORS — NEUTRALS ---------- */
+  --cbre-black:        #00011F;   /* Rich Black · CMYK 100/35/0/100 · RGB 0/1/31 (not pure #000) */
+  --cbre-black-50:     #818A8F;   /* Rich Black @ 50% · RGB 129/138/143 — the brand's mid grey */
+  --cbre-white:        #FFFFFF;
+
+  /* Practical UI greys (derived — not printed in the guide) */
+  --cbre-grey-95:      #F5F5F5;
+  --cbre-grey-90:      #EAEAEA;
+  --cbre-grey-80:      #CFCFCF;
+  --cbre-grey-60:      #9A9A9A;
+  --cbre-grey-40:      #5C5C5C;
+  --cbre-grey-20:      #2A2A2A;
+
+  /* ---------- BRAND COLORS — ACCENTS (tables & graphs only, p.9) ---------- */
+  /* "four additional colors ... that can be used in tables and graphs." */
+  --cbre-orange:       #DD8E18;   /* CMYK 0/44/100/24 · RGB 221/142/14 */
+  --cbre-orange-50:    #EEC083;   /* RGB 238/192/131 */
+  --cbre-blue:         #005596;   /* CMYK 100/58/0/21 · RGB 0/85/150 */
+  --cbre-blue-50:      #7392C0;   /* RGB 115/146/192 */
+  --cbre-red:          #CE152C;   /* CMYK 0/100/85/15 · RGB 206/21/44 */
+  --cbre-purple:       #65146F;   /* CMYK 59/100/0/28 · RGB 101/20/111 */
+  --cbre-purple-50:    #9D7AA8;   /* RGB 157/122/168 */
+
+  /* ---------- SEMANTIC TOKENS ---------- */
+  --fg-1:              var(--cbre-black);
+  --fg-2:              var(--cbre-grey-40);
+  --fg-3:              var(--cbre-black-50);
+  --fg-inverse:        var(--cbre-white);
+
+  --bg-1:              var(--cbre-white);
+  --bg-2:              var(--cbre-grey-95);
+  --bg-3:              var(--cbre-grey-90);
+  --bg-dark:           var(--cbre-black);
+  --bg-brand:          var(--cbre-green);
+
+  --accent-primary:    var(--cbre-green);
+  --accent-secondary:  var(--cbre-lime);
+  --accent-rule:       var(--cbre-lime);   /* thin lime rules per the guide */
+
+  --border-subtle:     var(--cbre-grey-90);
+  --border-strong:     var(--cbre-black);
+
+  /* ---------- TYPOGRAPHY ---------- */
+  /* Primary: Futura BT (substituted with Jost on web) */
+  --font-display:      'Jost', 'Futura', 'Futura BT', 'Century Gothic', sans-serif;
+  --font-body:         'Jost', 'Futura', 'Futura BT', 'Century Gothic', sans-serif;
+  /* Secondary fallbacks the guide itself names (p.10) */
+  --font-arial:        Arial, Helvetica, sans-serif;   /* electronic / PowerPoint */
+  --font-times:        'Times New Roman', Times, serif; /* long-form correspondence */
+
+  /* Weights map to Futura's named cuts */
+  --w-light:    300;   /* Futura Light */
+  --w-book:     400;   /* Futura Book */
+  --w-medium:   500;   /* Futura Medium */
+  --w-heavy:    700;   /* Futura Heavy */
+  --w-bold:     700;   /* Futura Bold */
+  --w-black:    800;   /* Futura Extra Black */
+
+  /* Type scale — print-derived (guide: body 8.5–12pt, titles 20pt, PPT >=24pt) */
+  --fs-micro:   11px;  /* ~8pt address/legal blocks */
+  --fs-caption: 12px;
+  --fs-small:   13px;
+  --fs-body:    15px;  /* ~11pt body copy */
+  --fs-lead:    18px;
+  --fs-h4:      20px;  /* ~20pt template title */
+  --fs-h3:      26px;
+  --fs-h2:      36px;
+  --fs-h1:      52px;
+  --fs-display: 72px;  /* OM cover / hero property names */
+
+  --lh-tight:   1.05;
+  --lh-snug:    1.2;
+  --lh-body:    1.45;
+  --lh-loose:   1.7;
+
+  /* Letter-spacing — wide-tracked all-caps is the brand's signature gesture
+     ("C O M M E R C I A L   R E A L   E S T A T E   S E R V I C E S") */
+  --tracking-wide:    0.18em;
+  --tracking-medium:  0.08em;
+  --tracking-tight:  -0.01em;
+
+  /* ---------- SPACING (geometric rhythm) ---------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 128px;
+
+  /* ---------- RADII ---------- */
+  /* The guide forbids containment fields and the brand is rectilinear:
+     square corners are the default. */
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-2: 4px;
+
+  /* ---------- ELEVATION (print-influenced, subtle) ---------- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-3: 0 8px 24px rgba(0, 0, 0, 0.10);
+  --shadow-print: 0 12px 32px rgba(0, 0, 0, 0.18);
+
+  /* ---------- LAYOUT ---------- */
+  --container-max: 1280px;
+  --gutter:        24px;
+}
+
+/* ============================================================
+   SEMANTIC TYPE STYLES
+   Discipline rule from the guide: "Limit the size of fonts to
+   only three different point sizes per piece."
+   ============================================================ */
+
+html { color: var(--fg-1); background: var(--bg-1); }
+
+body {
+  font-family: var(--font-body);
+  font-weight: var(--w-book);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--fg-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display — OM covers, hero property names */
+.display, h1.display {
+  font-family: var(--font-display);
+  font-weight: var(--w-light);
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-1);
+}
+
+h1, .h1 {
+  font-family: var(--font-display);
+  font-weight: var(--w-book);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+h2, .h2 {
+  font-family: var(--font-display);
+  font-weight: var(--w-book);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-snug);
+}
+
+h3, .h3 {
+  font-family: var(--font-display);
+  font-weight: var(--w-medium);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+}
+
+h4, .h4 {
+  font-family: var(--font-display);
+  font-weight: var(--w-medium);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-snug);
+}
+
+p { margin: 0 0 var(--sp-3); }
+
+.lead {
+  font-size: var(--fs-lead);
+  font-weight: var(--w-light);
+  line-height: var(--lh-body);
+}
+
+.small  { font-size: var(--fs-small); }
+.micro  { font-size: var(--fs-micro); color: var(--fg-2); }
+
+/* The signature CBRE wide-tracked all-caps label —
+   used on tombstones, OM dividers, signage straps. */
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: var(--w-book);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+.eyebrow--brand { color: var(--cbre-green); }
+.eyebrow--lime  { color: var(--cbre-lime); }
+
+/* The ":: TITLE" section marker the Capital Markets templates use. */
+.section-marker::before {
+  content: ":: ";
+  color: var(--cbre-lime);
+  font-weight: var(--w-bold);
+}
+
+/* The thin rules the brand uses to separate sections. */
+.lime-rule {
+  border: 0;
+  border-top: 2px solid var(--cbre-lime);
+  margin: var(--sp-5) 0;
+}
+.green-rule {
+  border: 0;
+  border-top: 2px solid var(--cbre-green);
+  margin: var(--sp-5) 0;
+}
+
+/* Fine print — confidentiality blocks, the standard reliability disclaimer. */
+.fineprint {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--fg-3);
+  letter-spacing: 0.01em;
+}
+
+/* Tabular figures — property facts, rent rolls, financials. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Anchor */
+a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a:hover { color: var(--accent-secondary); }

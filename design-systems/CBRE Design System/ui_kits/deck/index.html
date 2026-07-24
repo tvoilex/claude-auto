@@ -1,0 +1,198 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Deck" name="Pitch Deck Template" subtitle="8-slide 1920×1080 investment-advisory deck" viewport="1600x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Pitch Deck Template</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<script src="deck-stage.js"></script>
+<style>
+  html, body { margin:0; background:#000; font-family:'Jost',sans-serif; color:#00011F; }
+  section { background:#fff; display:flex; flex-direction:column; }
+  .pad { padding: 80px 96px; box-sizing:border-box; height:100%; display:flex; flex-direction:column; }
+  .kicker { font-size:18px; letter-spacing:.30em; text-transform:uppercase; color:#006A4D; font-weight:500; }
+  .title { font-size:120px; font-weight:300; line-height:.98; letter-spacing:-.01em; margin: 24px 0 0; color:#00011F; }
+  .subtitle { font-size:28px; color:#5C5C5C; margin-top:16px; max-width: 1200px; line-height:1.4; }
+  .rule { width:120px; height:4px; background:#69BE28; margin-top:28px; }
+  .foot { margin-top:auto; display:flex; justify-content:space-between; align-items:center; color:#818A8F; font-size:14px; letter-spacing:.18em; text-transform:uppercase; }
+  .foot img { height:28px; }
+
+  /* Title slide */
+  .title-slide { background:#00011F; color:#fff; position:relative; overflow:hidden; }
+  .title-slide .bg-c { position:absolute; right:-160px; top:-160px; width:1200px; opacity:.9; }
+  .title-slide .pad { position:relative; z-index:1; }
+  .title-slide .kicker { color:#69BE28; }
+  .title-slide .title { color:#fff; font-size:140px; }
+  .title-slide .subtitle { color:rgba(255,255,255,.72); }
+
+  /* Section slide */
+  .section-slide { background:#006A4D; color:#fff; }
+  .section-slide .kicker { color:#69BE28; }
+  .section-slide .title { color:#fff; font-size:180px; }
+  .section-slide .num { font-size:320px; color:rgba(255,255,255,.1); font-weight:300; line-height:.8; position:absolute; right:80px; bottom:40px; }
+
+  /* Two-column */
+  .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:72px; flex:1; align-items:start; margin-top:36px; }
+  .two-col h3 { font-size:32px; font-weight:400; margin:0 0 16px; }
+  .two-col p { font-size:22px; line-height:1.5; color:#5C5C5C; max-width:700px; }
+  .callout { background:#F5F5F5; border-left:6px solid #69BE28; padding:36px 40px; }
+  .callout .big { font-size:96px; font-weight:300; color:#006A4D; line-height:1; letter-spacing:-.01em; }
+  .callout .lbl { font-size:18px; letter-spacing:.16em; text-transform:uppercase; color:#818A8F; margin-top:12px; }
+
+  /* Stats slide */
+  .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:48px; margin-top:60px; flex:1; align-items:center; }
+  .stat { border-top:4px solid #006A4D; padding-top:24px; }
+  .stat .v { font-size:96px; font-weight:300; letter-spacing:-.01em; line-height:1; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:20px; letter-spacing:.12em; text-transform:uppercase; color:#818A8F; margin-top:8px; }
+  .stat .n { font-size:16px; color:#5C5C5C; margin-top:12px; line-height:1.4; }
+
+  /* Photo full-bleed */
+  .full { position:relative; background:#000; }
+  .full .photo { position:absolute; inset:0; background-size:cover; background-position:center; filter:brightness(.55); }
+  .full .pad { position:relative; z-index:1; color:#fff; justify-content:flex-end; }
+  .full .title { color:#fff; font-size:140px; }
+  .full .subtitle { color:rgba(255,255,255,.85); }
+
+  /* Quote */
+  .quote { background:#F5F5F5; justify-content:center; align-items:center; text-align:center; }
+  .quote .q { font-size:72px; line-height:1.2; font-weight:300; max-width:1400px; letter-spacing:-.005em; color:#00011F; }
+  .quote .q::before { content:'\201C'; color:#69BE28; font-size:120px; line-height:0; vertical-align:-24px; margin-right:12px; }
+  .quote .attr { font-size:22px; letter-spacing:.12em; text-transform:uppercase; color:#818A8F; margin-top:48px; }
+
+  /* Closing */
+  .close { background:#00011F; color:#fff; align-items:center; justify-content:center; text-align:center; }
+  .close .kicker { color:#69BE28; }
+  .close .big { font-size:180px; font-weight:300; line-height:1; margin:24px 0; }
+  .close .contact { margin-top:60px; display:flex; gap:80px; }
+  .close .contact div { text-align:left; }
+  .close .contact .name { font-size:28px; font-weight:500; }
+  .close .contact .role { font-size:16px; color:rgba(255,255,255,.6); letter-spacing:.12em; text-transform:uppercase; margin-top:4px; }
+  .close .contact .ph { font-size:20px; color:#69BE28; margin-top:10px; font-variant-numeric:tabular-nums; }
+  .close img.logo { height:48px; margin-top:60px; }
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- 1. Title -->
+  <section class="title-slide">
+    <img class="bg-c" src="../../assets/cropped-c-reverse.svg" alt="">
+    <div class="pad">
+      <div class="kicker">Capital Markets · Investment Advisory</div>
+      <h1 class="title">Saint&nbsp;Charles<br>Plaza</h1>
+      <div class="subtitle">A Class A Office Repositioning in Thousand Oaks, CA · Confidential Offering</div>
+      <div class="foot">
+        <span>CBRE · Prepared for Pacific Coast Capital</span>
+        <img src="../../assets/cbre-logo-reverse.svg" alt="CBRE">
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Section opener -->
+  <section class="section-slide">
+    <div class="pad" style="position:relative">
+      <div class="kicker">Section One</div>
+      <h1 class="title">Executive<br>Summary</h1>
+      <div class="rule"></div>
+      <div class="num">01</div>
+    </div>
+  </section>
+
+  <!-- 3. Two-column overview -->
+  <section>
+    <div class="pad">
+      <div class="kicker">The Opportunity</div>
+      <h1 class="title" style="font-size:80px">Institutional-quality repositioning at an accretive basis</h1>
+      <div class="two-col">
+        <div>
+          <h3>Irreplaceable Location</h3>
+          <p>Positioned along the 101 Corridor with immediate access to Westlake Village's executive housing base and a diverse regional employer pool across healthcare, biotech, and financial services.</p>
+          <h3 style="margin-top:40px">Durable Cash Flow</h3>
+          <p>92% leased to credit-weighted tenancy with a 6.2-year WALT and staggered rollover that supports underwritten mark-to-market through the hold period.</p>
+        </div>
+        <div class="callout">
+          <div class="big">$467</div>
+          <div class="lbl">Asking Price PSF</div>
+          <div class="big" style="margin-top:36px">5.85%</div>
+          <div class="lbl">Going-In Cap Rate</div>
+        </div>
+      </div>
+      <div class="foot">
+        <span>CBRE · Confidential</span><span>02 / 08</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Stats slide -->
+  <section>
+    <div class="pad">
+      <div class="kicker">At a Glance</div>
+      <h1 class="title" style="font-size:80px">The asset in numbers</h1>
+      <div class="stats">
+        <div class="stat"><div class="v">187k</div><div class="l">Net Rentable SF</div><div class="n">Across 12 floors of Class A office plus ground-floor amenity.</div></div>
+        <div class="stat"><div class="v">92%</div><div class="l">Leased</div><div class="n">Credit-weighted tenancy, 6.2-year WALT.</div></div>
+        <div class="stat"><div class="v">3.5:1</div><div class="l">Parking Ratio</div><div class="n">Structured parking on-site plus surface overflow.</div></div>
+        <div class="stat"><div class="v">2003</div><div class="l">Year Built</div><div class="n">Renovated 2019 with a $14M capital program.</div></div>
+      </div>
+      <div class="foot"><span>CBRE · Confidential</span><span>03 / 08</span></div>
+    </div>
+  </section>
+
+  <!-- 5. Full-bleed photo -->
+  <section class="full">
+    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497366216548-37526070297c?w=2400')"></div>
+    <div class="pad">
+      <div class="kicker" style="color:#69BE28">The Building</div>
+      <h1 class="title">Light-filled floorplates<br>designed for the next tenant.</h1>
+    </div>
+  </section>
+
+  <!-- 6. Quote -->
+  <section class="quote">
+    <div class="pad" style="justify-content:center; align-items:center">
+      <div class="q">The Conejo Valley has emerged as one of Southern California's most durable office submarkets — and Saint Charles Plaza is the trophy.</div>
+      <div class="attr">— CBRE Research, Q4 Market Outlook</div>
+    </div>
+  </section>
+
+  <!-- 7. Section opener -->
+  <section class="section-slide">
+    <div class="pad" style="position:relative">
+      <div class="kicker">Section Two</div>
+      <h1 class="title">Transaction<br>Team</h1>
+      <div class="rule"></div>
+      <div class="num">02</div>
+    </div>
+  </section>
+
+  <!-- 8. Closing / contacts -->
+  <section class="close">
+    <div class="pad" style="align-items:center; justify-content:center; text-align:center">
+      <div class="kicker">Thank You</div>
+      <div class="big">Let's talk.</div>
+      <div class="contact">
+        <div>
+          <div class="name">William Hedman</div>
+          <div class="role">Senior Managing Director</div>
+          <div class="ph">+1 212 555 0142</div>
+        </div>
+        <div>
+          <div class="name">Diane Park</div>
+          <div class="role">Vice President, Capital Markets</div>
+          <div class="ph">+1 312 555 0103</div>
+        </div>
+        <div>
+          <div class="name">Marcus Chen</div>
+          <div class="role">Director, Institutional Group</div>
+          <div class="ph">+1 415 555 0188</div>
+        </div>
+      </div>
+      <img src="../../assets/cbre-logo-reverse.svg" class="logo" alt="CBRE">
+    </div>
+  </section>
+
+</deck-stage>
+
+</body>
+</html>

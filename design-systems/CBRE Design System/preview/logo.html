@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="Logo" subtitle="Wordmark on white / green / black" viewport="700x210" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Logo</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-1); font-family: var(--font-body); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items:stretch; }
+  .tile { aspect-ratio: 1.4 / 1; display:flex; align-items:center; justify-content:center; padding:18px; }
+  .white { background:#fff; border:1px solid var(--border-subtle); }
+  .green { background:var(--cbre-green); }
+  .black { background:var(--cbre-black); }
+  .lbl { text-align:center; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cbre-black-50); margin-top:6px; }
+  .col { display:flex; flex-direction:column; }
+  img { max-width:80%; max-height:60px; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="col"><div class="tile white"><img src="../assets/cbre-logo.svg" alt="CBRE"></div><div class="lbl">Primary on white</div></div>
+    <div class="col"><div class="tile green"><img src="../assets/cbre-logo-reverse.svg" alt="CBRE"></div><div class="lbl">Reverse on green</div></div>
+    <div class="col"><div class="tile black"><img src="../assets/cbre-logo-reverse.svg" alt="CBRE"></div><div class="lbl">Reverse on black</div></div>
+  </div>
+</body>
+</html>

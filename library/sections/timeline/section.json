@@ -1,0 +1,24 @@
+{
+  "type": "timeline",
+  "label": "Timeline / Milestones",
+  "description": "A dated history preserved across visual alternatives — a connected horizontal baseline, a vertical spine with nodes, award-style medallions, one large year callout with supporting dates, bold decade/era bands, a compact ticker strip, or a then-vs-now comparison. Use for project history, track record, phased delivery, and milestone timelines.",
+  "category": "content",
+  "defaultVariant": "timeline-horizontal",
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "milestone.year", "kind": "text", "cardinality": "many", "required": true, "label": "Year" },
+    { "role": "milestone.label", "kind": "text", "cardinality": "many", "required": true, "label": "Milestone" },
+    { "role": "milestone.body", "kind": "text", "cardinality": "many", "required": false, "label": "Detail" }
+  ],
+  "capacities": { "milestone": 4 },
+  "variantLabels": {
+    "timeline-horizontal": "Horizontal baseline",
+    "timeline-vertical-spine": "Vertical spine",
+    "timeline-awards": "Award medallions",
+    "timeline-split": "Year callout + list",
+    "timeline-decade-bands": "Decade / era bands",
+    "timeline-ticker": "Ticker strip",
+    "timeline-then-now": "Then vs now"
+  }
+}

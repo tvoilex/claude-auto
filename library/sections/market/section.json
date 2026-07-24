@@ -1,0 +1,28 @@
+{
+  "type": "market",
+  "label": "Market Overview",
+  "description": "Submarket statistics, demographics, and competitive context for offering memorandums and brochures — a headline submarket KPI dashboard, a demographics panel of labeled indicators, a competitive comp-set ledger, a broker market narrative beside a supporting stat rail, and a major-employers grid. Every variant carries an eyebrow, heading, and its data family (KPIs, ledger rows, or highlight cards). Use for market overviews, submarket context, and demographic pages.",
+  "category": "data",
+  "defaultVariant": "market-kpi",
+  "variantLabels": {
+    "market-kpi": "Submarket KPI Dashboard",
+    "market-demographics": "Demographics Panel",
+    "market-comps": "Comp-Set Ledger",
+    "market-narrative": "Narrative + Stat Rail",
+    "market-employers": "Major Employers Grid"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": false, "label": "Market narrative" },
+    { "role": "copy.quote", "kind": "richtext", "cardinality": "one", "required": false, "label": "Research pull quote" },
+    { "role": "metric.value", "kind": "text", "cardinality": "many", "required": false, "label": "KPI value" },
+    { "role": "metric.label", "kind": "text", "cardinality": "many", "required": false, "label": "KPI label" },
+    { "role": "highlight.title", "kind": "text", "cardinality": "many", "required": false, "label": "Highlight / employer title" },
+    { "role": "highlight.body", "kind": "richtext", "cardinality": "many", "required": false, "label": "Highlight / employer detail" },
+    { "role": "line.label", "kind": "text", "cardinality": "many", "required": false, "label": "Comp / indicator label" },
+    { "role": "line.value", "kind": "text", "cardinality": "many", "required": false, "label": "Comp / indicator value" },
+    { "role": "line.note", "kind": "text", "cardinality": "many", "required": false, "label": "Comp / indicator note" }
+  ],
+  "capacities": { "metric": 4, "highlight": 4, "line": 6 }
+}

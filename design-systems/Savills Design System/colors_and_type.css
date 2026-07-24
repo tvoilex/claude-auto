@@ -1,0 +1,317 @@
+/* ============================================================
+   Savills Design System — Colors & Type
+   Source: Savills North America Brand Guidelines, April 2022
+   ============================================================ */
+
+/* ---------- WEB FONTS ---------- */
+/* Gotham is licensed and only subset-embedded in the source PDF, so it cannot be
+   redistributed; we substitute Montserrat (a Gotham-alike geometric sans) on Google
+   Fonts and lead the stack with the licensed name so a machine that HAS Gotham uses it.
+   The serif accent is FreightText Pro in print — the guide itself names Domine as the
+   digital serif, and Domine is free on Google Fonts, so we ship Domine outright. */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500&family=Domine:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---------- BRAND COLORS — PRIMARY ---------- */
+  --savills-yellow:      #FFDF00;   /* PMS 108C — signature primary */
+  --savills-yellow-50:   #FFEF80;   /* 50% tint */
+  --savills-red:         #CE181E;   /* PMS 7626C — primary */
+  --savills-red-50:      #E78C8F;   /* 50% tint */
+  --savills-navy:        #25273A;   /* PMS 289C — primary ink / dark surface (digital-optimized) */
+  --savills-navy-80:     #4A4C5C;   /* 80% */
+  --savills-navy-60:     #6E707D;   /* 60% */
+
+  /* ---------- BRAND COLORS — LOGO (artwork only, distinct values) ---------- */
+  --savills-logo-yellow: #FFE843;   /* PMS 113C — logo square only */
+  --savills-logo-red:    #C90C0F;   /* PMS 1797C — logo wordmark only */
+
+  /* ---------- BRAND COLORS — SECONDARY ---------- */
+  --savills-steel-blue:  #6A769F;   /* digital-optimized */
+  --savills-steel-blue-50:#B5BBCF;
+  --savills-cream:       #EEE8E3;   /* neutral background tone — NEVER used for text */
+  --savills-cream-soft:  #F7F4F1;   /* lighter cream wash for large panels */
+  --savills-steel-grey:  #79828C;   /* digital-optimized */
+  --savills-steel-grey-50:#BCC1C6;
+
+  /* ---------- BRAND COLORS — ACCENTS (charts, tables, graphs, maps — one at a time) ---------- */
+  --savills-green:       #6C9173;
+  --savills-teal:        #6499A2;
+  --savills-purple:      #6B2E50;
+  --savills-orange:      #DD5713;
+  --savills-pink:        #B55896;
+
+  /* ---------- BRAND COLORS — NEUTRALS ---------- */
+  --savills-white:       #FFFFFF;
+  /* Practical cool-grey ramp for UI (derived toward the navy) */
+  --savills-grey-95:     #F4F5F7;
+  --savills-grey-90:     #E6E8EC;
+  --savills-grey-70:     #C2C6CE;
+  --savills-grey-50:     #8E95A0;
+  --savills-grey-30:     #565C69;
+
+  /* ---------- SEMANTIC TOKENS ---------- */
+  --fg-1:              var(--savills-navy);       /* primary ink */
+  --fg-2:              var(--savills-grey-30);    /* secondary text */
+  --fg-3:              var(--savills-steel-grey); /* tertiary / captions */
+  --fg-inverse:        var(--savills-white);
+
+  --bg-1:              var(--savills-white);
+  --bg-2:              var(--savills-cream);      /* the brand's neutral panel tone */
+  --bg-3:              var(--savills-grey-90);
+  --bg-cream-soft:     var(--savills-cream-soft);
+  --bg-dark:           var(--savills-navy);
+  --bg-yellow:         var(--savills-yellow);     /* full-bleed section covers */
+
+  --accent-primary:    var(--savills-yellow);     /* the signature pop — fills, markers, rules */
+  --accent-secondary:  var(--savills-red);        /* text-bearing accent — links, small rules */
+  --accent-rule:       var(--savills-yellow);
+  --accent-blue:       var(--savills-steel-blue);  /* section eyebrows / labels */
+
+  --border-subtle:     var(--savills-grey-90);
+  --border-strong:     var(--savills-navy);
+
+  /* ---------- TYPOGRAPHY ---------- */
+  /* Primary: Gotham (substituted with Montserrat on web) */
+  --font-sans:         'Gotham', 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --font-display:      'Gotham', 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  --font-body:         'Gotham', 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+  /* Accent: FreightText Pro (print) / Domine (the guide's own digital serif) */
+  --font-serif:        'FreightText Pro', 'Domine', Georgia, 'Times New Roman', serif;
+  /* Substitute faces the guide mandates for email / MS Office */
+  --font-arial:        Arial, Helvetica, sans-serif;
+  --font-palatino:     'Palatino Linotype', Palatino, Georgia, serif;
+
+  /* Weights map to Gotham naming */
+  --w-thin:    200;   /* Gotham Thin */
+  --w-light:   300;   /* Gotham Light */
+  --w-book:    400;   /* Gotham Book — body */
+  --w-medium:  500;   /* Gotham Medium — preferred URL / label weight */
+  --w-bold:    700;   /* Gotham Bold — headlines, signage */
+  --w-black:   800;   /* Gotham Black — large-format only */
+  --w-ultra:   900;   /* Gotham Ultra */
+
+  /* Type scale — print-derived (8pt Gotham / 9pt serif body minimums) */
+  --fs-micro:   11px;
+  --fs-caption: 12px;
+  --fs-small:   13px;
+  --fs-body:    15px;
+  --fs-lead:    19px;
+  --fs-h4:      20px;
+  --fs-h3:      26px;
+  --fs-h2:      36px;
+  --fs-h1:      52px;
+  --fs-display: 76px;
+
+  --lh-tight:   1.02;
+  --lh-snug:    1.18;
+  --lh-body:    1.5;
+  --lh-loose:   1.7;
+
+  /* Letter spacing — the brand leans on wide-tracked all-caps labels */
+  --tracking-wide:    0.18em;
+  --tracking-medium:  0.08em;
+  --tracking-tight:  -0.01em;
+
+  /* ---------- SPACING ---------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 128px;
+
+  /* ---------- RADII ---------- */
+  /* Savills is rectilinear — the logo is a hard square, keylines are sharp. 0 by default. */
+  --radius-0: 0;
+  --radius-1: 2px;
+  --radius-2: 4px;
+
+  /* ---------- ELEVATION ---------- */
+  /* Print-influenced, restrained. */
+  --shadow-1: 0 1px 2px rgba(37, 39, 58, 0.08);
+  --shadow-2: 0 2px 8px rgba(37, 39, 58, 0.10);
+  --shadow-3: 0 8px 24px rgba(37, 39, 58, 0.12);
+  --shadow-print: 0 12px 32px rgba(37, 39, 58, 0.20);
+
+  /* ---------- LAYOUT ---------- */
+  --container-max: 1280px;
+  --gutter:        24px;
+}
+
+/* ============================================================
+   SEMANTIC TYPE STYLES
+   Gotham is the primary voice; the serif is the accent — used for
+   intros, pull-quotes and long-form body, never in all-caps.
+   ============================================================ */
+
+html { color: var(--fg-1); background: var(--bg-1); }
+
+body {
+  font-family: var(--font-body);
+  font-weight: var(--w-book);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--fg-1);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Display — the big Gotham Bold caps of cover pages and section openers */
+.display, h1.display {
+  font-family: var(--font-display);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--fg-1);
+}
+
+h1, .h1 {
+  font-family: var(--font-display);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+h2, .h2 {
+  font-family: var(--font-display);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-snug);
+}
+
+h3, .h3 {
+  font-family: var(--font-display);
+  font-weight: var(--w-medium);
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+}
+
+h4, .h4 {
+  font-family: var(--font-display);
+  font-weight: var(--w-medium);
+  font-size: var(--fs-h4);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+p { margin: 0 0 var(--sp-3); }
+
+/* Lead — the serif introductory statement (FreightText Pro / Domine) */
+.lead {
+  font-family: var(--font-serif);
+  font-size: var(--fs-lead);
+  font-weight: var(--w-book);
+  line-height: var(--lh-body);
+  color: var(--fg-1);
+}
+.lead-sans { font-family: var(--font-sans); font-weight: var(--w-light); }
+
+.serif  { font-family: var(--font-serif); }
+.small  { font-size: var(--fs-small); }
+.micro  { font-size: var(--fs-micro); color: var(--fg-2); }
+
+/* Serif pull-quote with a Savills-yellow opening mark */
+.quote {
+  font-family: var(--font-serif);
+  font-weight: var(--w-book);
+  font-size: 30px;
+  line-height: 1.3;
+  color: var(--fg-1);
+  letter-spacing: -0.005em;
+}
+.quote::before {
+  content: '\201C';
+  color: var(--savills-yellow);
+  font-weight: 700;
+  margin-right: 0.06em;
+}
+
+/* The signature wide-tracked all-caps label — section eyebrows,
+   used across the guide (steel-blue by default). */
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: var(--w-medium);
+  font-size: var(--fs-caption);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--accent-blue);
+}
+.eyebrow--red    { color: var(--savills-red); }
+.eyebrow--navy   { color: var(--savills-navy); }
+.eyebrow--grey   { color: var(--savills-steel-grey); }
+.eyebrow--yellow { color: var(--savills-yellow); }
+
+/* Yellow highlight marker — the brand's way of emphasising a word or stat label. */
+.highlight {
+  background: var(--savills-yellow);
+  color: var(--fg-1);
+  padding: 0.02em 0.2em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Headline with a short yellow bar beneath it (the ad/signboard gesture). */
+.title-underline { position: relative; padding-bottom: var(--sp-4); }
+.title-underline::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 64px; height: 5px;
+  background: var(--accent-primary);
+}
+.title-underline-red::after { background: var(--savills-red); }
+
+/* Brand rules / dividers */
+.rule-yellow { border: 0; border-top: 4px solid var(--savills-yellow); margin: var(--sp-5) 0; }
+.rule-red    { border: 0; border-top: 2px solid var(--savills-red);    margin: var(--sp-5) 0; }
+.rule-navy   { border: 0; border-top: 1px solid var(--savills-navy);   margin: var(--sp-5) 0; }
+.rule-hair   { border: 0; border-top: 1px solid var(--border-subtle);  margin: var(--sp-5) 0; }
+
+/* "PLEASE NOTE:" box — cream panel with a thick colored left rule. */
+.note-box {
+  background: var(--bg-2);
+  border-left: 6px solid var(--accent-primary);
+  padding: var(--sp-4) var(--sp-5);
+}
+.note-box--red  { border-left-color: var(--savills-red); }
+.note-box--navy { border-left-color: var(--savills-navy); }
+.note-box .note-label {
+  font-family: var(--font-display);
+  font-weight: var(--w-bold);
+  font-size: var(--fs-micro);
+  letter-spacing: var(--tracking-medium);
+  text-transform: uppercase;
+  color: var(--fg-1);
+  margin-bottom: var(--sp-2);
+}
+
+/* Running header — "**Savills** Brand Guidelines" */
+.runhead { font-size: var(--fs-caption); letter-spacing: 0.02em; color: var(--fg-2); }
+.runhead b { font-weight: var(--w-bold); color: var(--fg-1); }
+
+/* Fine print — disclaimers, confidentiality blocks */
+.fineprint {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--fg-3);
+  letter-spacing: 0.01em;
+}
+
+/* Tabular — property facts, financials */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Anchor — red carries the accent where yellow lacks contrast */
+a {
+  color: var(--savills-red);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a:hover { color: var(--savills-navy); }

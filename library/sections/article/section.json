@@ -1,0 +1,26 @@
+{
+  "type": "article",
+  "label": "Article / Long-form",
+  "description": "Editorial long-form and memo layouts for narrative copy — a formal memo, a two-column feature, a pull-quote memo, a body-with-facts-sidebar, a callout-interrupted read, an op-ed, or a boxed-abstract lead. Use for investment narratives, executive summaries, opinion pieces, and any prose-heavy page.",
+  "category": "content",
+  "defaultVariant": "article-document",
+  "variantLabels": {
+    "article-document": "Formal memo",
+    "article-two-column": "Two-column feature",
+    "article-quote-memo": "Pull-quote memo",
+    "article-sidebar": "Body + fact sidebar",
+    "article-callout-body": "Callout interrupt",
+    "article-oped": "Op-ed",
+    "article-abstract": "Boxed abstract"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": true, "label": "Heading" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": true, "label": "Body" },
+    { "role": "copy.quote", "kind": "richtext", "cardinality": "one", "required": false, "label": "Pull quote" },
+    { "role": "copy.byline", "kind": "text", "cardinality": "one", "required": false, "label": "Byline" },
+    { "role": "fact.label", "kind": "text", "cardinality": "many", "required": false, "label": "Fact label" },
+    { "role": "fact.value", "kind": "text", "cardinality": "many", "required": false, "label": "Fact value" }
+  ],
+  "capacities": { "fact": 4 }
+}

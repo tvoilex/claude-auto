@@ -1,0 +1,4221 @@
+/* story — narrative openers / editorial intros. Scoped to [data-component="story"].
+   Brand comes entirely from --tpl-* tokens; the achromatic fallbacks keep every
+   variant clean with no design system attached. Each variant makes ONE focal move
+   (a number, a centered image, a giant numeral, a quote, a stat strip, a cinematic
+   photo, a display heading) and uses --tpl-accent only as a spark. The section
+   number in image-number / big-number is decoration — a static styled element, not
+   a slot. figure{margin:0}; photos crop with object-fit:cover in aspect-ratio boxes.
+   copy.heading + copy.body appear in every variant. */
+
+[data-component="story"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.55);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, -apple-system, sans-serif);
+}
+[data-component="story"] figure { margin: 0; }
+[data-component="story"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+}
+
+/* shared copy roles ------------------------------------------------------- */
+[data-component="story"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="story"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(22px, 3.4vw, 33px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="story"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="story"] [data-role="copy.body"] {
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--tpl-ink, #1c1c22);
+  max-width: 62ch;
+}
+[data-component="story"] [data-role="copy.body"] p { margin: 0 0 0.7em; }
+[data-component="story"] [data-role="copy.body"] p:last-child { margin-bottom: 0; }
+[data-component="story"] [data-role="copy.body"]:empty { display: none; }
+
+/* decorative section numeral (NOT a slot) --------------------------------- */
+[data-component="story"] [data-type="story-index"],
+[data-component="story"] [data-type="bignum-index"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 0.85;
+  letter-spacing: -0.03em;
+}
+
+/* --- story-image-number: portrait photo + oversized numeral, heading/body */
+[data-component="story"] [data-type="split-shell"] {
+  display: grid;
+  grid-template-columns: 0.82fr 1fr;
+  gap: clamp(22px, 4vw, 46px);
+  align-items: center;
+}
+[data-component="story"] [data-type="split-figure"] { aspect-ratio: 3 / 4; }
+[data-component="story"] [data-type="split-lead"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-component="story"] [data-type="story-index"] {
+  font-size: clamp(46px, 7vw, 72px);
+  margin-bottom: -2px;
+}
+
+/* --- story-centered-image: centered heading + image + protected body ----- */
+[data-component="story"] [data-type="centered-shell"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+[data-component="story"] [data-type="centered-shell"] [data-role="copy.heading"] {
+  max-width: 22ch;
+}
+[data-component="story"] [data-type="centered-figure"] {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+[data-component="story"] [data-type="centered-body"] {
+  max-width: 58ch;
+  padding: 22px 30px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="centered-body"] [data-role="copy.body"] {
+  max-width: none;
+}
+
+/* --- story-big-number: giant numeral + copy, two secondary photos -------- */
+[data-component="story"] [data-type="bignum-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vw, 30px);
+}
+[data-component="story"] [data-type="bignum-head"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(18px, 3vw, 34px);
+  align-items: center;
+}
+[data-component="story"] [data-type="bignum-index"] {
+  font-size: clamp(88px, 15vw, 168px);
+  letter-spacing: -0.05em;
+}
+[data-component="story"] [data-type="bignum-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-component="story"] [data-type="bignum-media"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+[data-component="story"] [data-type="bignum-photo"] { aspect-ratio: 3 / 2; }
+
+/* --- story-quote-opener: oversized quote + short body context ------------ */
+[data-component="story"] [data-type="quote-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+[data-component="story"] [data-type="quote-kicker"] {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+  line-height: 1.3;
+}
+[data-component="story"] [data-type="quote-lead"] {
+  position: relative;
+  margin: 0;
+  padding-top: 26px;
+}
+[data-component="story"] [data-type="quote-lead"]::before {
+  content: "\201C";
+  position: absolute;
+  top: -0.24em;
+  left: -0.02em;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, serif));
+  font-size: clamp(72px, 12vw, 130px);
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  opacity: 0.28;
+  pointer-events: none;
+}
+[data-component="story"] [data-type="quote-lead"] [data-role="copy.quote"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(23px, 3.6vw, 38px);
+  line-height: 1.24;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  max-width: 24ch;
+}
+[data-component="story"] [data-type="quote-context"] {
+  max-width: 54ch;
+  color: var(--tpl-muted, #6b6b76);
+  border-left: 2px solid var(--tpl-line, #dcdce0);
+  padding-left: 16px;
+}
+
+/* --- story-pullstat: heading/body + metric strip (value over label) ------ */
+[data-component="story"] [data-type="pullstat-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+[data-component="story"] [data-type="pullstat-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-component="story"] [data-type="stat-strip"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="stat-cell"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 22px 16px 0;
+}
+[data-component="story"] [data-type="stat-cell"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(30px, 4.4vw, 44px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="stat-cell"] [data-role="metric.label"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- story-cinematic: full-bleed photo + protected light copy zone ------- */
+[data-component="story"] [data-type="cine-frame"] {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="story"] [data-type="cine-frame"] > img {
+  position: absolute;
+  inset: 0;
+}
+[data-component="story"] [data-type="cine-copy"] {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(24px, 5vw, 44px) clamp(24px, 5vw, 44px) clamp(22px, 4vw, 36px);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.45) 45%, rgba(0, 0, 0, 0) 100%);
+}
+[data-component="story"] [data-type="cine-copy"] [data-role="copy.eyebrow"] {
+  color: #ffffff; /* text on a photo scrim — accent tokens can't guarantee contrast on dark */
+  opacity: 0.78;
+}
+[data-component="story"] [data-type="cine-copy"] [data-role="copy.heading"] {
+  color: #ffffff;
+  max-width: 20ch;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.45);
+}
+[data-component="story"] [data-type="cine-copy"] [data-role="copy.body"] {
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 54ch;
+}
+
+/* --- story-magazine-deck: eyebrow + display heading + standfirst --------- */
+[data-component="story"] [data-type="deck-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="deck-shell"] [data-role="copy.heading"] {
+  font-size: clamp(32px, 5.4vw, 56px);
+  line-height: 1.02;
+  font-weight: 700;
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="deck-standfirst"] {
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.55;
+  color: var(--tpl-muted, #6b6b76);
+  max-width: 56ch;
+}
+[data-component="story"] [data-type="deck-standfirst"]::first-letter {
+  float: left;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 3em;
+  line-height: 0.78;
+  font-weight: 700;
+  padding: 0.04em 0.1em 0 0;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* --- story-overlap: photo-dominant frame + elevated copy card overlapping its
+   lower corner, with an oversized ghost tick for editorial tension ---------- */
+[data-component="story"] [data-type="overlap-shell"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="story"] [data-type="overlap-figure"] {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+[data-component="story"] [data-type="overlap-card"] {
+  position: relative;
+  z-index: 1;
+  width: min(78%, 460px);
+  /* pull the card up over the photo's lower-left corner (print-safe, no abs pos) */
+  margin: clamp(-96px, -9vw, -60px) auto 0 0;
+  padding: clamp(22px, 3vw, 30px) clamp(24px, 3.2vw, 34px) clamp(20px, 2.6vw, 26px);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background: var(--tpl-page-bg, #ffffff);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 20px 46px -20px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+[data-component="story"] [data-type="overlap-ghost"] {
+  position: absolute;
+  top: -0.34em;
+  right: 8px;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(84px, 13vw, 132px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  opacity: 0.13;
+  pointer-events: none;
+  user-select: none;
+}
+[data-component="story"] [data-type="overlap-card"] [data-role="copy.heading"] {
+  font-size: clamp(21px, 2.9vw, 27px);
+}
+[data-component="story"] [data-type="overlap-card"] [data-role="copy.body"] {
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: none;
+}
+[data-component="story"] [data-type="overlap-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 2.6vw, 30px);
+  margin-top: 5px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="story"] [data-type="overlap-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+[data-component="story"] [data-type="overlap-metric"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(20px, 2.6vw, 25px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="overlap-metric"] [data-role="metric.label"] {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- story-dropcap: editorial lead-in — tracked eyebrow, big display heading,
+   body with an accent drop-initial wrapping a floated inset photo + a right-rail
+   pull-quote aside, closed by a thin baseline metric strip ------------------- */
+[data-component="story"] [data-type="dropcap-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vw, 24px);
+}
+[data-component="story"] [data-type="dropcap-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="story"] [data-type="dropcap-head"] [data-role="copy.eyebrow"] {
+  letter-spacing: 0.24em;
+}
+[data-component="story"] [data-type="dropcap-head"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 5vw, 50px);
+  line-height: 1.04;
+  font-weight: 700;
+  max-width: 20ch;
+}
+/* dropcap-flow is a block-level flex item (its own formatting context), so the
+   body's line boxes wrap around the floated aside instead of clearing it. */
+[data-component="story"] [data-type="dropcap-aside"] {
+  float: right;
+  width: min(42%, 290px);
+  margin: 4px 0 18px 30px;
+}
+[data-component="story"] [data-type="dropcap-figure"] {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+[data-component="story"] [data-type="dropcap-quote"] {
+  margin: 16px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="dropcap-quote"]:has([data-role="copy.quote"]:empty) { display: none; }
+[data-component="story"] [data-type="dropcap-quote"] [data-role="copy.quote"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, serif));
+  font-size: clamp(15px, 1.7vw, 18px);
+  line-height: 1.36;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+}
+[data-component="story"] [data-type="dropcap-flow"] [data-role="copy.body"] {
+  max-width: none;
+  font-size: 15px;
+  line-height: 1.68;
+}
+[data-component="story"] [data-type="dropcap-flow"] [data-role="copy.body"]::first-letter {
+  float: left;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 3.5em;
+  line-height: 0.7;
+  font-weight: 700;
+  padding: 0.06em 0.12em 0 0;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="dropcap-strip"] {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(24px, 5vw, 56px);
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="story"] [data-type="dropcap-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="story"] [data-type="dropcap-metric"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tpl-heading, var(--tpl-ink, #111116));
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="dropcap-metric"] [data-role="metric.label"] {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+
+/* ═══════════ Imported layouts (Composer-Sections delivery, July 2026) ═══════════ */
+
+/* =========================================================================
+   Story library — BASE styles (inherited by every variant).
+   Scoped to [data-component="story"]. Variants add ONLY their own layout in
+   variants/<id>.css using unique data-types. Brand values come from --tpl-*
+   tokens (injected by the builder); never hardcode brand colors.
+   ========================================================================= */
+/* ---- type roles ---------------------------------------------------------- */
+/* Eyebrow uses the accent as a GRAPHIC rule, not text color → always AA on light. */
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="copy.eyebrow"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.4vw, 12px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-heading, #18181b);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="copy.eyebrow"]::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: var(--tpl-accent, #2b2b31);
+  flex: none;
+}
+/* Oversized narrative / chapter number — the signature Story element. */
+[data-component="story"] :is([data-type="bignum-mark"], [data-type="bnb-mark"], [data-type="bnc-mark"], [data-type="chcard-mark"], [data-type="chb-mark"], [data-type="chc-mark"], [data-type="chdiv-mark"], [data-type="chdivb-mark"], [data-type="chdivc-mark"], [data-type="num-mark"], [data-type="inb-mark"], [data-type="inc-mark"]) {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(56px, 15vw, 132px);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="copy.heading"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  font-size: clamp(24px, 4.6vw, 50px);
+  color: var(--tpl-heading, #18181b);
+  margin: 0;
+  text-wrap: balance;
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="copy.body"] {
+  font-size: clamp(11px, 1.6vw, 15px);
+  line-height: 1.55;
+  color: var(--tpl-ink, #3f3f46);
+  margin: 0;
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="copy.byline"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.3vw, 12px);
+  letter-spacing: 0.04em;
+  color: var(--tpl-muted, #71717a);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="highlight.title"] {
+  font-size: clamp(11px, 1.55vw, 14px);
+  line-height: 1.4;
+  color: var(--tpl-ink, #3f3f46);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="media.caption"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 600;
+  font-size: clamp(8px, 1.15vw, 11px);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--tpl-muted, #71717a);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(20px, 3.4vw, 34px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, #18181b);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) [data-role="metric.label"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 600;
+  font-size: clamp(8px, 1.1vw, 10px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #71717a);
+}
+/* ---- brand logo ---------------------------------------------------------- */
+/* ---- media default ------------------------------------------------------- */
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) figure { margin: 0; }
+/* ---- ON-DARK utility (copy over a dark surface / photo scrim) ------------- */
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="copy.heading"] { color: #fff; }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="copy.body"] { color: rgba(255,255,255,0.85); }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="media.caption"] { color: rgba(255,255,255,0.74); }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="copy.eyebrow"] { color: #fff; }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="copy.byline"] { color: rgba(255,255,255,0.7); }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="highlight.title"] { color: rgba(255,255,255,0.85); }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="metric.value"] { color: #fff; }
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .on-dark [data-role="metric.label"] { color: rgba(255,255,255,0.66); }
+/* ---- accent primitives (optional helpers) -------------------------------- */
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .accent-rule {
+  width: 46px; height: 4px; background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .accent-rule-2 {
+  width: 46px; height: 4px; background: var(--tpl-accent-2, #2b2b31);
+}
+/* frosted caption / copy plate over a photo (transparency idiom) */
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .cap-plate {
+  background: linear-gradient(0deg, rgba(12,15,19,0.80), rgba(12,15,19,0.42));
+  color: #fff;
+  padding: clamp(9px, 1.6vw, 15px);
+}
+[data-component="story"] :is([data-type="story-big-number"], [data-type="story-bignum-b"], [data-type="story-bignum-c"], [data-type="story-brand-band"], [data-type="story-brand-band-b"], [data-type="story-brand-band-c"], [data-type="story-centered"], [data-type="story-cen-b"], [data-type="story-cen-c"], [data-type="story-chcard"], [data-type="story-chcard-b"], [data-type="story-chcard-c"], [data-type="story-chdiv"], [data-type="story-chdivb"], [data-type="story-chdivc"], [data-type="story-checklist"], [data-type="story-checklist-b"], [data-type="story-checklist-c"], [data-type="story-cine"], [data-type="story-cineb"], [data-type="story-cinec"], [data-type="story-image-number"], [data-type="story-imgnum-b"], [data-type="story-imgnum-c"], [data-type="story-letter"], [data-type="story-letter-b"], [data-type="story-letter-c"], [data-type="story-magazine-deck"], [data-type="story-magazine-deck-b"], [data-type="story-magazine-deck-c"], [data-type="story-essay"], [data-type="story-essayb"], [data-type="story-essayc"], [data-type="story-pullstat"], [data-type="story-pullstat-b"], [data-type="story-pullstat-c"], [data-type="story-question"], [data-type="story-question-b"], [data-type="story-question-c"], [data-type="story-quote-opener"], [data-type="story-quote-opener-b"], [data-type="story-quote-opener-c"], [data-type="story-split-manifesto"], [data-type="story-split-manifesto-b"], [data-type="story-split-manifesto-c"], [data-type="story-stat-anchor"], [data-type="story-stat-anchor-b"], [data-type="story-stat-anchor-c"], [data-type="story-timeline-teaser"], [data-type="story-timeline-teaser-b"], [data-type="story-timeline-teaser-c"], [data-type="story-tript"], [data-type="story-triptych-b"], [data-type="story-triptych-c"], [data-type="story-two-voice"], [data-type="story-two-voice-b"], [data-type="story-two-voice-c"], [data-type="story-vertical-rail"], [data-type="story-vertical-rail-b"], [data-type="story-vertical-rail-c"]) .cap-plate [data-role="media.caption"] { color: rgba(255,255,255,0.88); }
+
+/* ---- story-big-number-a ---- */
+/* story-big-number (portrait 3:4) — a number-led opener: a huge blue chapter numeral
+   fills the upper zone, a short narrative sits beside an orange support keyline, and two
+   small secondary photos anchor the base. Blue leads (the numeral + the eyebrow mark);
+   orange supports (the vertical keyline beside the narrative). The numeral is a large
+   graphic on the light page, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-big-number"] {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: clamp(10px, 2.4vw, 16px);
+  padding: clamp(22px, 5vw, 30px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="nbignum-head"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* huge numeral filling the upper zone */
+[data-component="story"] [data-type="bignum-mark"] {
+  align-self: start;
+  font-size: clamp(120px, 40vw, 196px);
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  color: var(--tpl-accent, #2b2b31);
+}
+/* narrative seated against an orange support keyline */
+[data-component="story"] [data-type="bignum-lead"] {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(12px, 2.8vw, 18px);
+}
+[data-component="story"] [data-type="bignum-keyline"] {
+  width: 4px;
+  flex: none;
+  align-self: stretch;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="bignum-lead"] [data-role="copy.body"] { max-width: 42ch; }
+/* two small secondary photos at the base */
+[data-component="story"] [data-type="bignum-photos"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.8vw, 12px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="bignum-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- story-big-number-b ---- */
+/* story-big-number-b (portrait 3:4) — COPY-LED vertical split. The huge blue numeral opens a
+   wide left column that is dominated by a generous narrative seated on a blue keyline; two
+   small secondary photos stack as a slim right rail — a side rail instead of A's full-width
+   bottom photo band. Blue leads (the numeral + the keyline + the eyebrow mark); orange
+   supports (a short underline beneath the numeral + the caption tick). The numeral is a large
+   graphic on the light column, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-bignum-b"] {
+  display: grid;
+  grid-template-columns: 1.32fr 0.78fr;
+  gap: clamp(14px, 3vw, 22px);
+  padding: clamp(20px, 4.4vw, 30px);
+  background: var(--tpl-page-bg, #fff);
+}
+/* left: number + narrative mass */
+[data-component="story"] [data-type="bnb-main"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 2.2vw, 16px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="bnb-head"] {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.2vw, 16px);
+}
+[data-component="story"] [data-type="bnb-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(112px, 34vw, 168px);
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+  margin-top: clamp(2px, 1.4vw, 8px);
+}
+/* orange support underline beneath the numeral */
+[data-component="story"] [data-type="bnb-underline"] { width: clamp(52px, 14vw, 84px); }
+/* narrative seated on a blue keyline (blue leads) */
+[data-component="story"] [data-type="bnb-lead"] {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(12px, 2.6vw, 18px);
+  margin-top: clamp(2px, 1vw, 6px);
+}
+[data-component="story"] [data-type="bnb-key"] {
+  width: 4px;
+  flex: none;
+  align-self: stretch;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="bnb-lead"] [data-role="copy.body"] { max-width: 40ch; }
+/* right: slim two-photo rail */
+[data-component="story"] [data-type="bnb-rail"] {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(10px, 2vw, 14px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="bnb-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="bnb-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* orange support tick before the caption */
+[data-component="story"] [data-type="bnb-cap"]::before {
+  content: "";
+  width: 7px; height: 7px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-big-number-c ---- */
+/* story-big-number-c (portrait 3:4) — IMAGE-LED. A dominant photograph carries the upper
+   sheet under a frosted caption; the huge blue numeral then leads a compact lower zone,
+   set beside the eyebrow and a short narrative on an orange keyline — the photo is the hero
+   band, the numeral the anchor, inverting A's number-on-top / photos-at-base order. Blue
+   leads (the numeral + the eyebrow mark); orange supports (the keyline + the caption tick).
+   The numeral is a large graphic on the light lower zone, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-bignum-c"] {
+  display: grid;
+  grid-template-rows: 1.15fr auto;
+  gap: clamp(14px, 3vw, 22px);
+  padding: clamp(20px, 4.4vw, 30px);
+  background: var(--tpl-page-bg, #fff);
+}
+/* dominant photo band */
+[data-component="story"] [data-type="bnc-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="bnc-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* orange support tick before the caption */
+[data-component="story"] [data-type="bnc-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* lower zone: huge numeral leads a compact narrative */
+[data-component="story"] [data-type="bnc-lower"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(14px, 3vw, 22px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="bnc-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(84px, 26vw, 132px);
+  line-height: 0.76;
+  letter-spacing: -0.045em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="bnc-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.7vw, 12px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="bnc-head"] {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 2vw, 14px);
+  flex-wrap: wrap;
+}
+/* narrative seated on an orange keyline (support) */
+[data-component="story"] [data-type="bnc-body"] {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(10px, 2.2vw, 15px);
+}
+[data-component="story"] [data-type="bnc-key"] {
+  width: 4px;
+  flex: none;
+  align-self: stretch;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="bnc-body"] [data-role="copy.body"] { max-width: 42ch; }
+
+/* ---- story-brand-band ---- */
+/* story-brand-band (portrait 3:4) — a branded identification band (white logo + eyebrow on
+   a DEEPENED-blue band, white text passes AA) sits above the opening narrative on the light
+   page. Blue LEADS (the deepened-accent band + the rule under the headline); orange SUPPORTS
+   (the keyline under the band + the eyebrow's mark). */
+[data-component="story"] [data-type="story-brand-band"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="bb-band"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.8vw, 18px);
+  padding: clamp(26px, 6vw, 40px);
+  /* deepened blue — white ink clears AA (raw bright accent would not) */
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+  border-bottom: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange keyline (support) */
+}
+/* recolour the eyebrow's built-in mark to orange so it reads on the blue band (support) */
+[data-component="story"] [data-type="bb-band"] [data-role="copy.eyebrow"]::before {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="bb-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.6vw, 17px);
+  padding: clamp(26px, 6vw, 40px);
+}
+[data-component="story"] [data-type="bb-body"] [data-role="copy.body"] { max-width: 46ch; }
+[data-component="story"] [data-type="bb-body"] [data-role="copy.byline"] { margin-top: clamp(2px, 1vw, 6px); }
+
+/* ---- story-brand-band-b ---- */
+/* story-brand-band-b (portrait 3:4) — OPTION B. Distinct from A (a horizontal identification
+   band across the TOP): here the band becomes a full-height VERTICAL identity RAIL on the
+   left (white logo at top, mono eyebrow pinned to the foot, deep negative space between) with
+   the opening narrative in the right column. Blue LEADS (the deepened-blue rail, white ink
+   clears AA + the rule under the headline); orange SUPPORTS (the rail's inner keyline + the
+   eyebrow mark). */
+[data-component="story"] [data-type="story-brand-band-b"] {
+  display: grid;
+  grid-template-columns: clamp(128px, 34%, 168px) 1fr;
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="bbb-rail"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 2.8vw, 18px);
+  padding: clamp(24px, 5vw, 34px) clamp(18px, 3.6vw, 24px);
+  /* deepened blue — white ink clears AA (raw bright accent would not) */
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+  border-right: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange keyline (support) */
+  min-width: 0;
+}
+/* eyebrow pinned to the foot of the rail */
+[data-component="story"] [data-type="bbb-rail"] [data-role="copy.eyebrow"] { margin-top: auto; }
+[data-component="story"] [data-type="bbb-rail"] [data-role="copy.eyebrow"]::before {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="bbb-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.6vw, 17px);
+  padding: clamp(26px, 6vw, 42px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="bbb-body"] [data-role="copy.heading"] { max-width: 16ch; }
+[data-component="story"] [data-type="bbb-body"] [data-role="copy.body"] { max-width: 40ch; }
+[data-component="story"] [data-type="bbb-body"] [data-role="copy.byline"] { margin-top: clamp(2px, 1vw, 6px); }
+
+/* ---- story-brand-band-c ---- */
+/* story-brand-band-c (portrait 3:4) — OPTION C. Distinct from A (band leads at the TOP, small
+   narrative below) and B (vertical left rail): here the reading order INVERTS — a dominant
+   editorial narrative fills the sheet and a deepened-blue identity band grounds the FOOT as a
+   masthead sign-off (logo left, eyebrow right). Blue LEADS (the deepened-blue footer band +
+   the rule under the headline); orange SUPPORTS (the band's top keyline + the eyebrow mark). */
+[data-component="story"] [data-type="story-brand-band-c"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="bbc-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(13px, 2.8vw, 18px);
+  padding: clamp(30px, 6.5vw, 46px);
+  min-height: 0;
+}
+/* narrative-dominant headline */
+[data-component="story"] [data-type="bbc-body"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 6vw, 44px);
+  max-width: 16ch;
+}
+[data-component="story"] [data-type="bbc-body"] [data-role="copy.body"] { max-width: 46ch; }
+[data-component="story"] [data-type="bbc-body"] [data-role="copy.byline"] { margin-top: clamp(2px, 1vw, 6px); }
+/* grounded identity band (masthead footer) */
+[data-component="story"] [data-type="bbc-band"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 3.6vw, 26px) clamp(24px, 5.5vw, 38px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+  border-top: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange keyline (support) */
+}
+[data-component="story"] [data-type="bbc-band"] [data-role="copy.eyebrow"] { text-align: right; }
+[data-component="story"] [data-type="bbc-band"] [data-role="copy.eyebrow"]::before {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-centered-image-a ---- */
+/* story-centered-image (portrait 3:4) — symmetry done well: a centered identity + headline
+   crowned by a blue rule, a centered feature image carrying the weight, and a protected
+   text block on a quiet surface below, opened by an orange rule. Blue leads (the rule under
+   the headline + the eyebrow mark); orange supports (the rule opening the text block). */
+[data-component="story"] [data-type="story-centered"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 3.2vw, 22px);
+  padding: clamp(24px, 5.4vw, 36px);
+  text-align: center;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="cen-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(9px, 2vw, 14px);
+}
+[data-component="story"] [data-type="cen-logo"] { margin-inline: auto; }
+[data-component="story"] [data-type="cen-head"] [data-role="copy.heading"] { max-width: 22ch; }
+/* centered feature image */
+[data-component="story"] [data-type="cen-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* protected text block on a quiet surface */
+[data-component="story"] [data-type="cen-block"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.8vw, 12px);
+  padding: clamp(16px, 3.4vw, 24px) clamp(14px, 3vw, 22px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="story"] [data-type="cen-block"] [data-role="copy.body"] { max-width: 44ch; }
+
+/* ---- story-centered-image-b ---- */
+/* story-centered-image-b (portrait 3:4) — symmetry, IMAGE-LED. The centred identity + headline
+   crown a large feature image that runs nearly full sheet; the protected text block rides the
+   image as a centred frosted plate (the transparency idiom) rather than A's separate grey
+   surface below. Blue leads (the rule under the headline + the eyebrow mark); orange supports
+   (the rule opening the plate). A darkened plate scrim keeps the white copy AA over the photo. */
+[data-component="story"] [data-type="story-cen-b"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(14px, 3vw, 20px);
+  padding: clamp(22px, 5vw, 34px);
+  text-align: center;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="cnb-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(9px, 2vw, 13px);
+}
+[data-component="story"] [data-type="cnb-logo"] { margin-inline: auto; }
+[data-component="story"] [data-type="cnb-head"] [data-role="copy.heading"] { max-width: 20ch; }
+/* large centred feature image carrying the protected plate */
+[data-component="story"] [data-type="cnb-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* protected text block as a centred frosted plate at the image foot */
+[data-component="story"] [data-type="cnb-plate"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.7vw, 12px);
+  padding: clamp(16px, 3.4vw, 26px) clamp(18px, 4vw, 30px);
+  /* deepen the base cap-plate scrim so multi-line white body stays AA over the photo */
+  background: linear-gradient(0deg, rgba(9, 12, 16, 0.92) 0%, rgba(9, 12, 16, 0.64) 100%);
+}
+[data-component="story"] [data-type="cnb-plate"] .accent-rule-2 { margin-inline: auto; }
+[data-component="story"] [data-type="cnb-plate"] [data-role="copy.body"] { max-width: 40ch; }
+
+/* ---- story-centered-image-c ---- */
+/* story-centered-image-c (portrait 3:4) — symmetry, COPY / BRAND-led. The centred identity +
+   headline crown a centred feature image, and the protected text block lands on a deepened-blue
+   footer band with on-dark copy (a branded plinth) instead of A's light-grey surface. Blue
+   leads (the rule under the headline + the eyebrow mark + the deep-blue band itself); orange
+   supports (the rule opening the band). The band is a deepened accent, so the white copy is AA;
+   no heading ever sits on a raw bright fill. */
+[data-component="story"] [data-type="story-cen-c"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 3.2vw, 22px);
+  padding: clamp(22px, 5vw, 34px);
+  text-align: center;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="cnc-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(9px, 2vw, 13px);
+}
+[data-component="story"] [data-type="cnc-logo"] { margin-inline: auto; }
+[data-component="story"] [data-type="cnc-head"] [data-role="copy.heading"] { max-width: 20ch; }
+/* centred feature image */
+[data-component="story"] [data-type="cnc-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* protected text on a deepened-blue branded band (AA for white copy) */
+[data-component="story"] [data-type="cnc-band"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.7vw, 12px);
+  padding: clamp(18px, 3.8vw, 28px) clamp(18px, 4vw, 30px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 50%, #052230);
+}
+[data-component="story"] [data-type="cnc-key"] { margin-inline: auto; }
+[data-component="story"] [data-type="cnc-band"] [data-role="copy.body"] { max-width: 44ch; }
+
+/* ---- story-chapter-card ---- */
+/* story-chapter-card (portrait 3:4) — a floating numbered card over a quiet full-bleed
+   photo backdrop. The photo sits absolute behind a soft veil that keeps it calm; a white
+   card, inset from every edge so its shadow reads cleanly, carries the blue chapter numeral,
+   heading (dark ink on white — AA), and body. Blue leads (the top keyline + the numeral +
+   the eyebrow mark); orange supports (the rule under the numeral). */
+[data-component="story"] [data-type="story-chcard"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chcard-bg"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chcard-veil"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 20, 26, 0.26) 0%, rgba(15, 20, 26, 0.54) 100%);
+}
+/* floating card — inset from L/R/bottom so the shadow isn't clipped */
+[data-component="story"] [data-type="chcard-card"] {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vw, 13px);
+  padding: clamp(20px, 4.6vw, 30px);
+  background: var(--tpl-page-bg, #fff);
+  border-top: 4px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 20px 46px -14px rgba(9, 14, 22, 0.58);
+}
+[data-component="story"] [data-type="chcard-top"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+[data-component="story"] [data-type="chcard-mark"] {
+  font-size: clamp(64px, 17vw, 104px);
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="chcard-card"] [data-role="copy.body"] { max-width: 44ch; }
+
+/* ---- story-chapter-card-b ---- */
+/* story-chapter-card-b (portrait 3:4) — OPTION B. Distinct from A (a single white card
+   anchored to the FOOT with the numeral in blue on white): here a TWO-TONE card floats
+   vertically CENTERED over the quiet photo — a deepened-blue panel carries the oversized white
+   chapter numeral + eyebrow, a white panel carries the heading + body. Blue LEADS (the
+   deepened-blue numeral panel, white ink clears AA); orange SUPPORTS (the rule under the
+   heading + the eyebrow mark). Card inset from the edges so its shadow reads cleanly. */
+[data-component="story"] [data-type="story-chcard-b"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chb-bg"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chb-veil"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 20, 26, 0.30) 0%, rgba(15, 20, 26, 0.50) 100%);
+}
+/* full-inset stage centres the card without transforms */
+[data-component="story"] [data-type="chb-stage"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7%;
+}
+[data-component="story"] [data-type="chb-card"] {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  box-shadow: 0 22px 48px -16px rgba(9, 14, 22, 0.60);
+}
+/* deepened-blue numeral panel (lead) */
+[data-component="story"] [data-type="chb-num"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, 1.8vw, 12px);
+  padding: clamp(16px, 3.6vw, 24px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+}
+[data-component="story"] [data-type="chb-num"] [data-type="chb-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(52px, 14vw, 92px);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="chb-num"] [data-role="copy.eyebrow"]::before {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* white text panel */
+[data-component="story"] [data-type="chb-txt"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 2vw, 13px);
+  padding: clamp(16px, 3.6vw, 24px);
+  background: var(--tpl-page-bg, #fff);
+  min-width: 0;
+}
+[data-component="story"] [data-type="chb-txt"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 4vw, 30px);
+}
+[data-component="story"] [data-type="chb-txt"] [data-role="copy.body"] { max-width: 40ch; }
+
+/* ---- story-chapter-card-c ---- */
+/* story-chapter-card-c (portrait 3:4) — OPTION C. Distinct from A (opaque white card at the
+   FOOT) and B (two-tone card, centered): here the card is a DARK FROSTED-GLASS panel anchored
+   to the TOP, letting the quiet photo carry the lower two-thirds. A bright blue chapter
+   numeral is the focal mark on the dark glass. Blue LEADS (the card's blue top keyline + the
+   blue numeral); orange SUPPORTS (the rule under the numeral). Card inset a few % so its
+   shadow reads cleanly. */
+[data-component="story"] [data-type="story-chcard-c"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chc-bg"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chc-veil"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 14, 20, 0.34) 0%, rgba(10, 14, 20, 0.20) 42%, rgba(10, 14, 20, 0.30) 100%);
+}
+/* dark frosted-glass card, top-anchored, inset a few % */
+[data-component="story"] [data-type="chc-card"] {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vw, 13px);
+  padding: clamp(20px, 4.6vw, 30px);
+  background: rgba(16, 22, 30, 0.62);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  border-top: 4px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.62);
+}
+[data-component="story"] [data-type="chc-top"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+/* bright blue focal numeral on the dark glass (lead) */
+[data-component="story"] [data-type="chc-card"] [data-type="chc-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(58px, 15vw, 96px);
+  line-height: 0.82;
+  letter-spacing: -0.035em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="story"] [data-type="chc-card"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 4.4vw, 32px);
+}
+[data-component="story"] [data-type="chc-card"] [data-role="copy.body"] { max-width: 44ch; }
+
+/* ---- story-chapter-divider ---- */
+/* story-chapter-divider (album 3:2) — a full-bleed photo divider that names the chapter.
+   The photo sits absolute behind a left-weighted scrim; a bottom-anchored on-dark stack
+   carries a big blue chapter numeral, an orange support keyline, the eyebrow, and the
+   chapter heading. Blue leads (the numeral + the eyebrow mark); orange supports (the
+   keyline). The scrim guarantees AA for the white heading over the image. */
+[data-component="story"] [data-type="story-chdiv"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chdiv-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chdiv-scrim"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 14, 20, 0.88) 0%,
+    rgba(10, 14, 20, 0.66) 44%,
+    rgba(10, 14, 20, 0.22) 100%
+  );
+}
+[data-component="story"] [data-type="chdiv-copy"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: clamp(9px, 1.7vw, 15px);
+  padding: clamp(26px, 5vw, 46px);
+}
+[data-component="story"] [data-type="chdiv-mark"] {
+  font-size: clamp(78px, 16vw, 140px);
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="chdiv-key"] {
+  width: 64px;
+  height: 4px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="chdiv-copy"] [data-role="copy.heading"] { max-width: 24ch; }
+
+/* ---- story-chapter-divider-b ---- */
+/* story-chapter-divider-B (album 3:2) — a centred "chapter title-page" divider.
+   The photo fills the sheet behind an even vignette scrim; an inset hairline frame holds a
+   symmetric, deliberate stack: logo + eyebrow at the top, then the big blue chapter numeral
+   as the hero centrepiece over a blue-leading / orange-supporting split rule, then the
+   heading — all centred. Distinct from option A (bottom-left, asymmetric): this is a framed,
+   centre-stage cover. Blue leads (the numeral + the wider rule segment + the eyebrow mark),
+   orange supports (the short rule segment). The scrim guarantees AA for the white copy. */
+[data-component="story"] [data-type="story-chdivb"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chdivb-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chdivb-scrim"] {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 120% at 50% 48%, rgba(8, 12, 18, 0.50) 0%, rgba(8, 12, 18, 0.70) 66%, rgba(8, 12, 18, 0.84) 100%),
+    linear-gradient(180deg, rgba(8, 12, 18, 0.34) 0%, rgba(8, 12, 18, 0.16) 40%, rgba(8, 12, 18, 0.52) 100%);
+}
+/* inset hairline frame — the title-page device */
+[data-component="story"] [data-type="chdivb-frame"] {
+  position: absolute;
+  inset: clamp(15px, 3.4vw, 28px);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(16px, 3.2vw, 30px);
+  text-align: center;
+}
+[data-component="story"] [data-type="chdivb-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 12px);
+}
+[data-component="story"] [data-type="chdivb-hero"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 18px);
+}
+[data-component="story"] [data-type="chdivb-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(64px, 13.5vw, 116px);
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+/* blue-leading / orange-supporting split rule */
+[data-component="story"] [data-type="chdivb-rule"] {
+  width: clamp(56px, 9vw, 78px);
+  height: 4px;
+  flex: none;
+  background: linear-gradient(90deg,
+    var(--tpl-accent, #2b2b31) 0 66%,
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 66% 100%);
+}
+[data-component="story"] [data-type="chdivb-hero"] [data-role="copy.heading"] {
+  max-width: 22ch;
+}
+[data-component="story"] [data-type="chdivb-foot"] { min-height: 0; }
+
+/* ---- story-chapter-divider-c ---- */
+/* story-chapter-divider-C (album 3:2) — a diagonal chapter divider. The photo fills the
+   sheet behind a corner-weighted scrim (dark top-left and bottom-right, brighter through the
+   middle). The chapter title (eyebrow + orange key + heading) anchors the TOP-LEFT while an
+   oversized blue numeral anchors the BOTTOM-RIGHT — a strong diagonal reading path, distinct
+   from A (all bottom-left) and B (centred title-page). Blue leads (the numeral + eyebrow
+   mark); orange supports (the short key rule). The scrim guarantees AA for the white heading. */
+[data-component="story"] [data-type="story-chdivc"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="chdivc-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="chdivc-scrim"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    152deg,
+    rgba(8, 12, 18, 0.86) 0%,
+    rgba(8, 12, 18, 0.44) 34%,
+    rgba(8, 12, 18, 0.18) 56%,
+    rgba(8, 12, 18, 0.74) 100%
+  );
+}
+[data-component="story"] [data-type="chdivc-top"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(62%, 46ch);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.7vw, 15px);
+  padding: clamp(26px, 5vw, 46px);
+}
+[data-component="story"] [data-type="chdivc-key"] {
+  width: 52px;
+  height: 4px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="chdivc-top"] [data-role="copy.heading"] {
+  max-width: 20ch;
+}
+/* oversized blue numeral anchored bottom-right. line-height is kept near 1 and the bottom
+   offset generous so the Fraunces glyph ink (which paints beyond a tight line box) stays
+   inside the root — the forced root overflow:hidden counts ink overflow as clipping. */
+[data-component="story"] [data-type="chdivc-mark"] {
+  position: absolute;
+  right: clamp(24px, 4.6vw, 46px);
+  bottom: clamp(28px, 5.4vw, 46px);
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(88px, 19vw, 158px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- story-checklist ---- */
+/* story-checklist (portrait 3:4) — a narrative lead over a verified checklist. Blue LEADS
+   (a blue check badge + white CSS checkmark on every item); orange SUPPORTS (a vertical
+   orange rail framing the list + the short rule under the headline). Both check glyph and
+   rail are drawn in CSS — no images. */
+[data-component="story"] [data-type="story-checklist"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: clamp(16px, 3.4vw, 24px);
+  padding: clamp(24px, 5.5vw, 36px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="ck-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.9vw, 13px);
+}
+[data-component="story"] [data-type="ck-lead"] [data-role="copy.body"] { max-width: 42ch; }
+[data-component="story"] [data-type="ck-list"] {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 clamp(16px, 3.6vw, 22px);
+  display: flex;
+  flex-direction: column;
+  align-self: center;   /* list sizes to content and centres in the 1fr track */
+  gap: clamp(12px, 2.6vw, 18px);
+  min-height: 0;
+  position: relative;
+}
+/* orange rail framing the checklist (support keyline) */
+[data-component="story"] [data-type="ck-list"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="ck-item"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: clamp(11px, 2.4vw, 15px);
+  position: relative;
+}
+/* blue check badge */
+[data-component="story"] [data-type="ck-item"]::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--tpl-accent, #2b2b31);
+}
+/* white checkmark drawn with a rotated border */
+[data-component="story"] [data-type="ck-item"]::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+[data-component="story"] [data-type="ck-item"] [data-role="highlight.title"] {
+  align-self: center;
+}
+
+/* ---- story-checklist-b ---- */
+/* story-checklist-b (portrait 3:4) — OPTION B. Distinct from A (single column with an
+   orange rail + blue rounded-square badges): here the verified items become a 2-COLUMN grid
+   of filled SURFACE ROWS beneath the lead. Blue LEADS (a circular blue check badge on every
+   row); orange SUPPORTS (a thin orange keyline on the left edge of each row). Pure CSS glyphs
+   — no images. */
+[data-component="story"] [data-type="story-checklist-b"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: clamp(16px, 3.4vw, 24px);
+  padding: clamp(24px, 5.5vw, 34px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="ckb-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vw, 12px);
+}
+[data-component="story"] [data-type="ckb-lead"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 4.3vw, 32px);
+  max-width: 22ch;
+}
+[data-component="story"] [data-type="ckb-lead"] [data-role="copy.body"] { max-width: 48ch; }
+/* verified checklist — 2-up grid of surface rows */
+[data-component="story"] [data-type="ckb-grid"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 2.2vw, 14px);
+  align-content: center;   /* grid sizes to content and centres in the 1fr track */
+  min-height: 0;
+}
+[data-component="story"] [data-type="ckb-item"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(9px, 2vw, 12px);
+  padding: clamp(10px, 2.2vw, 14px) clamp(11px, 2.4vw, 15px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange support keyline */
+  min-width: 0;
+}
+/* blue circular check badge (lead) with a white CSS checkmark */
+[data-component="story"] [data-type="ckb-tick"] {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  flex: none;
+}
+[data-component="story"] [data-type="ckb-tick"]::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 4px;
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+[data-component="story"] [data-type="ckb-item"] [data-role="highlight.title"] { min-width: 0; }
+
+/* ---- story-checklist-c ---- */
+/* story-checklist-c (portrait 3:4) — OPTION C. Distinct from A (stacked, lead over list) and
+   B (stacked, 2-up surface rows): here the composition splits HORIZONTALLY — narrative lead
+   in the left column, the verified checklist in the right column, parted by a tall blue
+   divider. Blue LEADS (the vertical divider + a bare blue checkmark on every item); orange
+   SUPPORTS (the short rule under the headline). Pure CSS glyphs — no images. */
+[data-component="story"] [data-type="story-checklist-c"] {
+  display: grid;
+  grid-template-columns: 1.15fr auto 0.95fr;
+  height: 100%;
+  gap: clamp(15px, 3.2vw, 22px);
+  padding: clamp(24px, 5.5vw, 34px);
+  align-items: center;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="ckc-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.9vw, 13px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="ckc-lead"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 4vw, 30px);
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="ckc-lead"] [data-role="copy.body"] { max-width: 40ch; }
+/* tall blue divider (lead) */
+[data-component="story"] [data-type="ckc-rule"] {
+  align-self: stretch;
+  width: 2px;
+  margin: clamp(6px, 2vw, 14px) 0;
+  background: var(--tpl-accent, #2b2b31);
+}
+/* right-hand checklist */
+[data-component="story"] [data-type="ckc-list"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11px, 2.4vw, 15px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="ckc-item"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: clamp(10px, 2.2vw, 13px);
+  padding-bottom: clamp(9px, 2vw, 13px);
+  border-bottom: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="ckc-item"]:last-child { border-bottom: 0; padding-bottom: 0; }
+/* bare blue checkmark glyph (lead) — no badge, distinct from A/B */
+[data-component="story"] [data-type="ckc-tick"] {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  flex: none;
+}
+[data-component="story"] [data-type="ckc-tick"]::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 7px;
+  height: 12px;
+  border: solid var(--tpl-accent, #2b2b31);
+  border-width: 0 2.6px 2.6px 0;
+  transform: rotate(45deg);
+}
+[data-component="story"] [data-type="ckc-item"] [data-role="highlight.title"] { min-width: 0; align-self: center; }
+
+/* ---- story-cinematic-a ---- */
+/* story-cinematic (album 3:2) — a dark, high-impact full-photo opener. The image fills the
+   sheet under a bottom-weighted scrim; a bottom-anchored on-dark zone holds the eyebrow, a
+   large display heading, and a supporting paragraph, with generous negative space up top.
+   Blue leads (the rule under the eyebrow + the eyebrow mark); orange supports (the vertical
+   keyline beside the body). The scrim guarantees AA for the white copy over the image. */
+[data-component="story"] [data-type="story-cine"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="cine-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="cine-scrim"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(8, 12, 18, 0.18) 0%,
+    rgba(8, 12, 18, 0.34) 42%,
+    rgba(8, 12, 18, 0.88) 100%
+  );
+}
+[data-component="story"] [data-type="ncine-copy"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.9vw, 16px);
+  padding: clamp(28px, 5vw, 48px);
+}
+[data-component="story"] [data-type="ncine-copy"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 5.4vw, 58px);
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="cine-foot"] {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(12px, 2vw, 18px);
+  max-width: 58ch;
+}
+[data-component="story"] [data-type="cine-key"] {
+  width: 4px;
+  flex: none;
+  align-self: stretch;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="cine-foot"] [data-role="copy.body"] { max-width: 52ch; }
+
+/* ---- story-cinematic-b ---- */
+/* story-cinematic-B (album 3:2) — a centred, movie-poster opener. The photo fills the sheet
+   under a radial vignette (darker through the centre, brighter at the corners) so a centred
+   copy zone stays high-impact while the image shows at the edges. The protected stack —
+   eyebrow, a large display heading, a split accent rule, and a short body — is centred on both
+   axes. Distinct from A (bottom-left anchored). Blue leads (the wider rule segment + the
+   eyebrow mark); orange supports (the short rule segment). The vignette guarantees AA. */
+[data-component="story"] [data-type="story-cineb"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="cineb-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="cineb-scrim"] {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(122% 112% at 50% 48%, rgba(8, 12, 18, 0.84) 0%, rgba(8, 12, 18, 0.64) 46%, rgba(8, 12, 18, 0.46) 100%),
+    linear-gradient(180deg, rgba(8, 12, 18, 0.26) 0%, rgba(8, 12, 18, 0.16) 46%, rgba(8, 12, 18, 0.42) 100%);
+}
+[data-component="story"] [data-type="cineb-copy"] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(12px, 2vw, 18px);
+  padding: clamp(30px, 6vw, 56px);
+}
+[data-component="story"] [data-type="cineb-copy"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 5.6vw, 56px);
+  max-width: 20ch;
+}
+/* blue-leading / orange-supporting split rule */
+[data-component="story"] [data-type="cineb-rule"] {
+  width: clamp(56px, 9vw, 78px);
+  height: 4px;
+  flex: none;
+  background: linear-gradient(90deg,
+    var(--tpl-accent, #2b2b31) 0 66%,
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 66% 100%);
+}
+[data-component="story"] [data-type="cineb-copy"] [data-role="copy.body"] {
+  max-width: 46ch;
+}
+
+/* ---- story-cinematic-c ---- */
+/* story-cinematic-C (album 3:2) — a left-column cinematic still. The photo fills the sheet
+   under a left-weighted scrim (a vertical protected column on the left, the right side open to
+   the image). The copy zone — eyebrow, a large display heading, a split accent rule, and a
+   short body — is vertically centred in that left column. Distinct from A (bottom-anchored
+   band across the foot) and B (centred on both axes): this reads as a left-third protected
+   frame. Blue leads (the wider rule segment + the eyebrow mark); orange supports (the short
+   rule segment). The scrim guarantees AA for the white copy. */
+[data-component="story"] [data-type="story-cinec"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="cinec-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="cinec-scrim"] {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(8, 12, 18, 0.90) 0%,
+    rgba(8, 12, 18, 0.74) 38%,
+    rgba(8, 12, 18, 0.38) 68%,
+    rgba(8, 12, 18, 0.14) 100%
+  );
+}
+[data-component="story"] [data-type="cinec-copy"] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(54%, 46ch);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(11px, 1.9vw, 16px);
+  padding: clamp(28px, 5vw, 48px);
+}
+[data-component="story"] [data-type="cinec-copy"] [data-role="copy.heading"] {
+  font-size: clamp(29px, 5vw, 52px);
+  max-width: 15ch;
+}
+/* blue-leading / orange-supporting split rule */
+[data-component="story"] [data-type="cinec-rule"] {
+  width: clamp(56px, 9vw, 76px);
+  height: 4px;
+  flex: none;
+  background: linear-gradient(90deg,
+    var(--tpl-accent, #2b2b31) 0 66%,
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 66% 100%);
+}
+[data-component="story"] [data-type="cinec-copy"] [data-role="copy.body"] {
+  max-width: 40ch;
+}
+
+/* ---- story-image-number-a ---- */
+/* story-image-number (portrait 3:4) — a narrative opener: a copy block up top (logo /
+   eyebrow / headline / body) with an oversized blue section number set top-right and
+   overlapping down toward a supporting photo that fills the lower half. Blue leads (the
+   number + eyebrow mark); orange supports (the accent rule under the headline + caption
+   tick). The number is a large graphic on the light page, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-image-number"] {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 3vw, 18px);
+  padding: clamp(18px, 4.2vw, 30px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="num-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vw, 12px);
+  padding-right: 34%;   /* clears the oversized number top-right */
+}
+[data-component="story"] [data-type="num-copy"] [data-role="copy.body"] { max-width: 42ch; }
+[data-component="story"] [data-type="num-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="num-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* orange support tick before the caption */
+[data-component="story"] [data-type="num-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* oversized blue section number, top-right, overlapping toward the photo */
+[data-component="story"] [data-type="num-mark"] {
+  position: absolute;
+  top: clamp(12px, 3vw, 22px);
+  right: clamp(16px, 4vw, 28px);
+  z-index: 2;
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(76px, 24vw, 150px);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- story-image-number-b ---- */
+/* story-image-number-b (portrait 3:4) — IMAGE-LED vertical split. A tall supporting photo
+   owns the left column (frosted caption at its foot); the intro copy stands in the right
+   column with the oversized blue chapter number set as its own graphic line above the
+   headline — a clean seam instead of A's copy-over-photo overlap. Blue leads (the number +
+   the eyebrow mark); orange supports (the rule under the headline + the caption tick). The
+   number is a large graphic on the light column, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-imgnum-b"] {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: clamp(14px, 3vw, 22px);
+  padding: clamp(16px, 3.6vw, 26px);
+  background: var(--tpl-page-bg, #fff);
+}
+/* left: dominant photo column */
+[data-component="story"] [data-type="inb-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="inb-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* orange support tick before the caption */
+[data-component="story"] [data-type="inb-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* right: intro copy, vertically centred so it breathes against the tall photo */
+[data-component="story"] [data-type="inb-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, 1.7vw, 12px);
+  min-width: 0;
+  padding: clamp(4px, 1.4vw, 10px) 0;
+}
+/* oversized blue number as its own graphic line above the headline */
+[data-component="story"] [data-type="inb-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(64px, 20vw, 104px);
+  line-height: 0.8;
+  letter-spacing: -0.035em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+  margin-top: clamp(2px, 1vw, 6px);
+}
+[data-component="story"] [data-type="inb-copy"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 3.8vw, 34px);
+}
+[data-component="story"] [data-type="inb-copy"] [data-role="copy.body"] { max-width: 34ch; }
+
+/* ---- story-image-number-c ---- */
+/* story-image-number-c (portrait 3:4) — NUMBER-LED, layered lower zone. The intro copy sits
+   quietly up top; below it a stage layers a giant blue chapter number, anchored bottom-left,
+   BEHIND a tall supporting photo panel on the right — the number reads as the hero backdrop
+   rather than A's small top-right overlay. Blue leads (the giant number + the eyebrow mark);
+   orange supports (the rule under the headline + the caption tick). The number is a large
+   graphic on the light stage, so accent-on-white is fine. */
+[data-component="story"] [data-type="story-imgnum-c"] {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 2.8vw, 20px);
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="inc-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.6vw, 11px);
+  padding-right: 6%;
+}
+[data-component="story"] [data-type="inc-copy"] [data-role="copy.body"] { max-width: 44ch; }
+/* stage: number (behind) + photo panel (front) share the lower zone */
+[data-component="story"] [data-type="inc-stage"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* giant blue chapter number, anchored bottom-left, behind the photo */
+[data-component="story"] [data-type="inc-mark"] {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(100px, 31vw, 168px);
+  line-height: 1.16;   /* contains the Fraunces glyph so it can't spill past bottom:0 */
+  letter-spacing: -0.045em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+/* tall supporting photo panel to the right, in front of the number */
+[data-component="story"] [data-type="inc-media"] {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 52%;
+  z-index: 2;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="inc-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* orange support tick before the caption */
+[data-component="story"] [data-type="inc-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-letter ---- */
+/* story-letter (portrait 3:4) — a personal letter on faint warm paper. A small logo and a
+   blue lead rule open it, a salutation (eyebrow) and a quiet generously-leaded body follow,
+   and a hairline separates a signature block underlined in orange. Warm and unhurried.
+   Blue leads (top rule + eyebrow mark); orange supports (signature underline + warm tint). */
+[data-component="story"] [data-type="story-letter"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(16px, 3vw, 26px);
+  padding: clamp(26px, 6vw, 44px);
+  background: color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 5%, #fff);
+}
+[data-component="story"] [data-type="letter-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.4vw, 18px);
+}
+[data-component="story"] [data-type="letter-head"] .accent-rule {
+  width: 40px; height: 3px;
+}
+[data-component="story"] [data-type="letter-body"] {
+  display: flex;
+  flex-direction: column;
+  align-content: start;
+  gap: clamp(12px, 2.4vw, 18px);
+}
+[data-component="story"] [data-type="letter-body"] [data-role="copy.body"] {
+  font-size: clamp(12px, 3vw, 15px);
+  line-height: 1.72;
+  color: var(--tpl-ink, #27272a);
+  max-width: 42ch;
+}
+[data-component="story"] [data-type="letter-sign"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vw, 12px);
+  padding-top: clamp(14px, 2.4vw, 20px);
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="letter-sign"] .accent-rule-2 {
+  width: 34px; height: 3px;
+}
+
+/* ---- story-letter-b ---- */
+/* story-letter-b (portrait 3:4) — the letter as a framed sheet. A lighter cream leaf, hairline-
+   bordered and inset from a deeper warm page, opens with a letterhead (logo + blue rule), a
+   salutation, a quietly-leaded body, then a right-aligned signature underscored in orange. Warm
+   and formal. Blue LEADS (the letterhead rule); orange SUPPORTS (signature underline + warm page).
+   The sheet is inset a few % by the root padding, so its border never meets the clipped edge. */
+[data-component="story"] [data-type="story-letter-b"] {
+  display: grid;
+  padding: clamp(16px, 4vw, 26px);
+  background: color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 12%, #faf7f2);
+}
+[data-component="story"] [data-type="lb-sheet"] {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: clamp(14px, 3vw, 22px);
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(22px, 5vw, 34px);
+  background: color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 3%, #fff);
+  border: 1px solid color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 30%, var(--tpl-line, #e4e4e7));
+}
+[data-component="story"] [data-type="lb-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.4vw, 18px);
+}
+[data-component="story"] [data-type="lb-head"] .accent-rule {
+  width: 44px; height: 3px;
+}
+[data-component="story"] [data-type="lb-sheet"] [data-role="copy.body"] {
+  align-self: start;
+  font-size: clamp(12px, 3vw, 15px);
+  line-height: 1.72;
+  color: var(--tpl-ink, #27272a);
+  max-width: 40ch;
+}
+[data-component="story"] [data-type="lb-sign"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;      /* signature settles to the right */
+  gap: clamp(7px, 1.4vw, 11px);
+  text-align: right;
+}
+[data-component="story"] [data-type="lb-sign"] .accent-rule-2 {
+  width: 32px; height: 3px;
+}
+
+/* ---- story-letter-c ---- */
+/* story-letter-c (portrait 3:4) — a wide-letterhead correspondence. A full-bleed warm header band
+   carries the logo and salutation over a hairline; the body opens beneath a short blue rule with
+   generous air below; the signature settles at the lower-right above an orange rule. Warm and
+   unhurried. Blue LEADS (the body rule); orange SUPPORTS (signature rule + the warm band). */
+[data-component="story"] [data-type="story-letter-c"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(18px, 4vw, 28px);
+  background: color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 4%, #fff);
+}
+[data-component="story"] [data-type="lc-band"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(18px, 4vw, 26px) clamp(24px, 6vw, 38px);
+  background: color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 14%, #fff);
+  border-bottom: 1px solid color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 34%, var(--tpl-line, #e4e4e7));
+}
+[data-component="story"] [data-type="lc-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(14px, 3vw, 20px);
+  min-height: 0;
+  padding: 0 clamp(24px, 6vw, 38px);
+}
+[data-component="story"] [data-type="lc-body"] .accent-rule {
+  width: 44px; height: 3px;
+}
+[data-component="story"] [data-type="lc-body"] [data-role="copy.body"] {
+  font-size: clamp(12px, 3vw, 15px);
+  line-height: 1.74;
+  color: var(--tpl-ink, #27272a);
+  max-width: 42ch;
+}
+[data-component="story"] [data-type="lc-sign"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: clamp(7px, 1.4vw, 11px);
+  padding: 0 clamp(24px, 6vw, 38px) clamp(22px, 5vw, 32px);
+  text-align: right;
+}
+[data-component="story"] [data-type="lc-sign"] .accent-rule-2 {
+  width: 34px; height: 3px;
+}
+
+/* ---- story-magazine-deck-a ---- */
+/* story-magazine-deck (album 3:2) — classic magazine open. A masthead (logo + eyebrow), a
+   big display headline, a thin blue lead rule riding a full-width hairline, a standfirst deck
+   with an orange support keyline, and one supporting photo band. Text-forward and spacious.
+   Blue leads (eyebrow mark + accent rule); orange supports (deck keyline + caption tick). */
+[data-component="story"] [data-type="story-magazine-deck"] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(12px, 2.4vw, 20px);
+  padding: clamp(20px, 3.6vw, 32px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="deck-head"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-component="story"] [data-type="deck-lead"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8vw, 15px);
+}
+[data-component="story"] [data-type="deck-lead"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 5vw, 44px);
+  max-width: 19ch;
+}
+[data-component="story"] [data-type="deck-rule"] {
+  position: relative;
+  height: 4px;
+}
+[data-component="story"] [data-type="deck-rule"]::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 1.5px;
+  height: 1px;
+  background: var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="deck-rule"] .accent-rule {
+  position: relative;   /* blue lead segment rides on the hairline */
+}
+[data-component="story"] [data-type="deck-lead"] [data-role="copy.body"] {
+  font-size: clamp(12px, 1.8vw, 16px);
+  line-height: 1.5;
+  color: var(--tpl-ink, #27272a);
+  max-width: 64ch;
+  border-left: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  padding-left: clamp(12px, 1.6vw, 16px);
+}
+[data-component="story"] [data-type="deck-band"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="deck-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="deck-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-magazine-deck-b ---- */
+/* story-magazine-deck-b (album 3:2) — magazine "cover" open: a top masthead, a BIG display
+   headline spanning the full width, then a lower zone that splits into a standfirst deck on
+   the left (blue lead rule) and a supporting photo block on the right. Distinct from option A
+   (which stacks the copy over a full-width photo band): here the headline dominates the top
+   and the photo is a lower-right block. Blue leads (eyebrow mark + deck rule); orange supports
+   (caption tick). Text-forward, spacious. */
+[data-component="story"] [data-type="story-magazine-deck-b"] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(12px, 2.4vw, 20px);
+  padding: clamp(20px, 3.6vw, 32px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="mdb-head"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-component="story"] [data-type="story-magazine-deck-b"] > [data-role="copy.heading"] {
+  font-size: clamp(28px, 5.4vw, 46px);
+  line-height: 1.02;
+  max-width: 22ch;
+}
+[data-component="story"] [data-type="mdb-lower"] {
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: clamp(18px, 3vw, 30px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="mdb-deck"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* deck settles to the photo baseline */
+  gap: clamp(10px, 1.8vw, 15px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="mdb-deck"] [data-role="copy.body"] {
+  font-size: clamp(12px, 1.7vw, 15px);
+  line-height: 1.55;
+  color: var(--tpl-ink, #27272a);
+  max-width: 42ch;
+}
+[data-component="story"] [data-type="mdb-media"] {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="mdb-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="mdb-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange support tick */
+}
+
+/* ---- story-magazine-deck-c ---- */
+/* story-magazine-deck-c (album 3:2) — magazine feature open with a full-height image rail on
+   the LEFT and a vertically-centred editorial column on the right (masthead, big display
+   headline, a thin blue lead rule riding a hairline, standfirst deck). Distinct from A (copy
+   over a bottom photo band) and from B (headline across the top with a lower-right photo):
+   here the photo is a tall side rail and the copy is centred beside it. Blue leads (eyebrow
+   mark + lead rule); orange supports (caption tick). */
+[data-component="story"] [data-type="story-magazine-deck-c"] {
+  display: grid;
+  grid-template-columns: 0.82fr 1.18fr;
+  min-height: 0;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="mdc-media"] {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="mdc-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="mdc-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange support tick */
+}
+[data-component="story"] [data-type="mdc-copy"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 18px);
+  padding: clamp(22px, 3.8vw, 42px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="mdc-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="mdc-copy"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 4.6vw, 42px);
+  line-height: 1.04;
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="mdc-rule"] {
+  position: relative;
+  height: 4px;
+}
+[data-component="story"] [data-type="mdc-rule"]::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 1.5px;
+  height: 1px;
+  background: var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="mdc-rule"] .accent-rule {
+  position: relative;   /* blue lead segment rides the hairline */
+}
+[data-component="story"] [data-type="mdc-copy"] [data-role="copy.body"] {
+  font-size: clamp(12px, 1.7vw, 15px);
+  line-height: 1.6;
+  color: var(--tpl-ink, #27272a);
+  max-width: 44ch;
+}
+
+/* ---- story-photo-essay ---- */
+/* story-photo-essay (album 3:2) — photo-led editorial: one large photograph fills the sheet
+   and carries a frosted plate down its left edge holding the narrative (body) and byline.
+   The plate fades to the right so the image breathes. Blue leads (the rule above the body +
+   the eyebrow mark); orange supports (the tick before the byline). */
+[data-component="story"] [data-type="story-essay"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+}
+[data-component="story"] [data-type="essay-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* frosted narrative plate down the left edge */
+[data-component="story"] [data-type="essay-plate"] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: clamp(248px, 42%, 336px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: clamp(10px, 1.8vw, 15px);
+  padding: clamp(24px, 3.8vw, 40px);
+  background: linear-gradient(
+    90deg,
+    rgba(10, 14, 20, 0.84) 0%,
+    rgba(10, 14, 20, 0.68) 72%,
+    rgba(10, 14, 20, 0.28) 100%
+  );
+}
+[data-component="story"] [data-type="essay-plate"] [data-role="copy.body"] { max-width: 34ch; }
+[data-component="story"] [data-type="essay-byline"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-component="story"] [data-type="essay-byline"]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-photo-essay-b ---- */
+/* story-photo-essay-B (album 3:2) — photo-led with a cinematic bottom lower-third. One large
+   photograph fills the sheet; a full-width frosted plate rides the BOTTOM edge (fading up so
+   the image breathes above it) and carries the narrative in two columns: an identity/attribution
+   rail on the left and the body paragraph on the right. Distinct from A (a full-height frosted
+   column down the left). Blue leads (the accent rule above the body + the eyebrow mark); orange
+   supports (the tick before the byline). */
+[data-component="story"] [data-type="story-essayb"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+}
+[data-component="story"] [data-type="essayb-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* full-width frosted lower-third band */
+[data-component="story"] [data-type="essayb-plate"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 33%) 1fr;
+  align-items: end;
+  gap: clamp(20px, 4vw, 44px);
+  padding: clamp(20px, 3.4vw, 36px) clamp(24px, 3.8vw, 40px);
+  background: linear-gradient(
+    0deg,
+    rgba(10, 14, 20, 0.92) 0%,
+    rgba(10, 14, 20, 0.78) 46%,
+    rgba(10, 14, 20, 0.30) 82%,
+    rgba(10, 14, 20, 0) 100%
+  );
+}
+[data-component="story"] [data-type="essayb-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.6vw, 14px);
+}
+[data-component="story"] [data-type="essayb-byline"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-component="story"] [data-type="essayb-byline"]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="essayb-body"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.5vw, 14px);
+}
+[data-component="story"] [data-type="essayb-body"] [data-role="copy.body"] {
+  max-width: 52ch;
+}
+
+/* ---- story-photo-essay-c ---- */
+/* story-photo-essay-C (album 3:2) — photo-led with a floating narrative card. One large
+   photograph fills the sheet and breathes on the top and left while a compact frosted plate
+   floats INSET at the bottom-right corner, carrying the eyebrow, the body narrative and the
+   byline. Distinct from A (full-height left column) and B (full-width bottom band): here the
+   plate is a contained card, inset a few % so its edges and soft shadow are never clipped by
+   the root. Blue leads (the card's left keyline + the eyebrow mark); orange supports (the tick
+   before the byline). */
+[data-component="story"] [data-type="story-essayc"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+}
+[data-component="story"] [data-type="essayc-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* floating frosted card, inset from the bottom-right corner */
+[data-component="story"] [data-type="essayc-plate"] {
+  position: absolute;
+  right: clamp(24px, 4vw, 40px);
+  bottom: clamp(24px, 4.4vw, 40px);
+  width: clamp(244px, 46%, 328px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 1.7vw, 15px);
+  padding: clamp(20px, 3vw, 30px);
+  background: rgba(10, 14, 20, 0.84);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+[data-component="story"] [data-type="essayc-plate"] [data-role="copy.body"] {
+  max-width: 40ch;
+}
+[data-component="story"] [data-type="essayc-byline"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-component="story"] [data-type="essayc-byline"]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-pullstat-a ---- */
+/* story-pullstat (album 3:2) — a short narrative up top, reinforced by a bold 4-up metric
+   strip along the base for fast executive scanning. Blue LEADS (the strip's top rule + the
+   four big values + the rule under the headline); orange SUPPORTS (a short underline anchoring
+   each value). Text sits on the light page / dark ink — no heading on a raw accent fill. */
+[data-component="story"] [data-type="story-pullstat"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  gap: clamp(18px, 3vw, 26px);
+  padding: clamp(24px, 4.4vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="pull-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="pull-copy"] [data-role="copy.heading"] { max-width: 22ch; }
+[data-component="story"] [data-type="pull-copy"] [data-role="copy.body"] { max-width: 60ch; }
+[data-component="story"] [data-type="pull-strip"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 3px solid var(--tpl-accent, #2b2b31); /* blue lead rule caps the strip */
+  padding-top: clamp(13px, 2.2vw, 20px);
+}
+[data-component="story"] [data-type="pull-cell"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.4vw, 12px);
+  min-width: 0;
+  padding: 0 clamp(12px, 1.8vw, 20px);
+  border-left: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="pull-cell"]:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+[data-component="story"] [data-type="pull-cell"] [data-role="metric.value"] {
+  color: var(--tpl-accent, #2b2b31); /* blue leads — bold, scannable values */
+  font-size: clamp(24px, 3.9vw, 42px);
+  padding-bottom: clamp(6px, 1vw, 9px);
+  border-bottom: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange underline (support) */
+}
+
+/* ---- story-pullstat-b ---- */
+/* story-pullstat-b (album 3:2) — the short narrative reads first at LEFT; the four metrics
+   reinforce it as a vertical rail at RIGHT on a light surface panel, threaded by a blue spine.
+   Distinct from option A, which runs the four metrics as a horizontal strip along the base
+   with the copy above. Blue LEADS (the rail's spine + the four values + the rule under the
+   headline); orange SUPPORTS (a short underline anchoring each value). Values/labels inherit
+   the base metric roles; copy stays on the light page. */
+[data-component="story"] [data-type="story-pullstat-b"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(20px, 3.6vw, 40px);
+  height: 100%;
+  padding: clamp(24px, 4.4vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="psb-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="psb-copy"] [data-role="copy.heading"] { max-width: 20ch; }
+[data-component="story"] [data-type="psb-copy"] [data-role="copy.body"] { max-width: 42ch; }
+/* the vertical metric rail — a light panel with a blue leading spine */
+[data-component="story"] [data-type="psb-rail"] {
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(14px, 2.4vw, 22px) clamp(16px, 2.8vw, 26px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);   /* blue leads */
+}
+[data-component="story"] [data-type="psb-cell"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(4px, 0.9vw, 7px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(8px, 1.4vw, 12px) 0;
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="story"] [data-type="psb-cell"]:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+[data-component="story"] [data-type="psb-cell"]:last-child { padding-bottom: 0; }
+[data-component="story"] [data-type="psb-cell"] [data-role="metric.value"] {
+  color: var(--tpl-accent, #2b2b31);                   /* blue leads — bold, scannable values */
+  font-size: clamp(24px, 3.6vw, 34px);
+  padding-bottom: clamp(4px, 0.8vw, 7px);
+  border-bottom: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));  /* orange underline (support) */
+}
+
+/* ---- story-pullstat-c ---- */
+/* story-pullstat-c (album 3:2) — the short narrative reads across the top on the light page,
+   reinforced by a BOLD full-bleed 4-up metric band that anchors the base on a deepened-blue
+   field (white values). Distinct from option A (a light strip with a blue top rule) and B
+   (a vertical rail beside the copy). Blue LEADS (the deep-blue band is the accent, deepened
+   for AA white text); orange SUPPORTS (thin dividers separating the four cells). Copy stays
+   on the light page; metric.value/label inherit the base roles and flip white via .on-dark. */
+[data-component="story"] [data-type="story-pullstat-c"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="psc-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-height: 0;
+  padding: clamp(24px, 4.4vw, 44px) clamp(24px, 4.4vw, 44px) clamp(20px, 3.4vw, 32px);
+}
+[data-component="story"] [data-type="psc-copy"] [data-role="copy.heading"] { max-width: 24ch; }
+[data-component="story"] [data-type="psc-copy"] [data-role="copy.body"] { max-width: 62ch; }
+/* the bold, full-bleed metric band — deepened accent, white values */
+[data-component="story"] [data-type="psc-strip"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 34%, #05202b);   /* blue leads */
+  padding: clamp(18px, 3vw, 30px) clamp(20px, 3.4vw, 38px);
+  gap: 0;
+}
+[data-component="story"] [data-type="psc-cell"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(6px, 1.1vw, 10px);
+  min-width: 0;
+  padding: 0 clamp(12px, 2vw, 22px);
+  border-left: 1px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange divider (support) */
+}
+[data-component="story"] [data-type="psc-cell"]:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+[data-component="story"] [data-type="psc-cell"] [data-role="metric.value"] {
+  font-size: clamp(26px, 4.2vw, 44px);
+}
+
+/* ---- story-question ---- */
+/* story-question (portrait 3:4) — a provocative question opener. An oversized blue "?" mark
+   and a large headline sit up top, deliberate negative space follows, then one tight answer
+   paragraph is pinned to the foot behind an orange lead tick. Quiet and spacious.
+   Blue leads (? mark + eyebrow mark); orange supports (answer tick). */
+[data-component="story"] [data-type="story-question"] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(14px, 3vw, 22px);
+  padding: clamp(24px, 6vw, 40px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="q-head"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-component="story"] [data-type="q-ask"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.6vw, 12px);
+}
+[data-component="story"] [data-type="q-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(72px, 22vw, 116px);
+  line-height: 0.72;
+  letter-spacing: -0.03em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="q-ask"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 8vw, 42px);
+  line-height: 1.08;
+  max-width: 16ch;
+}
+[data-component="story"] [data-type="q-answer"] {
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vw, 12px);
+  max-width: 34ch;
+}
+[data-component="story"] [data-type="q-answer"] .accent-rule-2 {
+  width: 32px; height: 3px;
+}
+
+/* ---- story-question-b ---- */
+/* story-question-b (portrait 3:4) — a bold reversed take on the question opener. The provocative
+   headline sits on a deepened-blue panel (white ink, AA — never a raw bright fill) with the
+   identity row up top and generous air above the question; one tight answer paragraph settles on
+   the white page below behind an orange lead rule. Blue LEADS (the panel); orange SUPPORTS
+   (the answer rule + the eyebrow mark that pops on the panel). */
+[data-component="story"] [data-type="story-question-b"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="qb-panel"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(20px, 6vw, 44px);
+  min-height: 0;
+  overflow: hidden;
+  padding: clamp(24px, 6vw, 40px);
+  /* deepened accent so white text clears AA (raw --tpl-accent would fail) */
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+}
+[data-component="story"] [data-type="qb-id"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* on the blue panel, flip the eyebrow mark to orange so it reads (support pop) */
+[data-component="story"] [data-type="qb-id"] [data-role="copy.eyebrow"]::before {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="qb-panel"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 8vw, 42px);
+  line-height: 1.08;
+  max-width: 15ch;
+}
+[data-component="story"] [data-type="qb-answer"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.8vw, 14px);
+  padding: clamp(20px, 5vw, 32px) clamp(24px, 6vw, 40px);
+}
+[data-component="story"] [data-type="qb-answer"] .accent-rule-2 {
+  width: 40px; height: 3px;
+}
+[data-component="story"] [data-type="qb-answer"] [data-role="copy.body"] {
+  max-width: 38ch;
+}
+
+/* ---- story-question-c ---- */
+/* story-question-c (portrait 3:4) — a quiet, bottom-weighted question. A small identity row sits
+   at the top over a wide field of negative space, then the large question headline anchors the
+   lower third above a blue lead rule, and one tight answer paragraph is keyed by a small orange
+   tick. No glyph — the composition is the space itself. Blue LEADS (headline rule + eyebrow mark);
+   orange SUPPORTS (answer tick). */
+[data-component="story"] [data-type="story-question-c"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(16px, 4vw, 26px);
+  padding: clamp(26px, 6vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="qc-id"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-component="story"] [data-type="qc-ask"] {
+  align-self: end;            /* anchor the whole cluster to the foot; space collects above */
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 3vw, 22px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="qc-ask"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 8.4vw, 44px);
+  line-height: 1.06;
+  max-width: 14ch;
+}
+[data-component="story"] [data-type="qc-ask"] .accent-rule {
+  width: 54px; height: 4px;
+}
+[data-component="story"] [data-type="qc-answer"] {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 2vw, 14px);
+}
+[data-component="story"] [data-type="qc-tick"] {
+  width: 10px; height: 10px; flex: none;
+  margin-top: 5px;           /* optical align to the first answer line */
+}
+[data-component="story"] [data-type="qc-answer"] [data-role="copy.body"] {
+  max-width: 32ch;
+}
+
+/* ---- story-quote-opener-a ---- */
+/* story-quote-opener (album 3:2) — an oversized broker quote leads. A blue quotation mark
+   opens it, a masthead (logo + eyebrow) sits above, and an orange signature rule anchors the
+   attribution. A portrait photo fills the right column. Blue leads (quote mark + eyebrow
+   mark); orange supports (signature rule). */
+[data-component="story"] [data-type="story-quote-opener"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="quote-copy"] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 2.4vw, 20px);
+  padding: clamp(22px, 3.6vw, 36px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="quote-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="quote-body"] {
+  margin: 0;
+  align-self: center;
+}
+[data-component="story"] [data-type="quote-body"]::before {
+  content: "\201C";
+  display: block;
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(46px, 7vw, 78px);
+  line-height: 0.6;
+  color: var(--tpl-accent, #2b2b31);
+  margin-bottom: clamp(4px, 1vw, 10px);
+}
+[data-component="story"] [data-type="quote-body"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 600;
+  font-size: clamp(16px, 3vw, 23px);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, #18181b);
+  max-width: 30ch;
+}
+[data-component="story"] [data-type="quote-attr"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+[data-component="story"] [data-type="quote-attr"] .accent-rule-2 {
+  width: 34px; height: 3px;
+}
+[data-component="story"] [data-type="quote-media"] {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---- story-quote-opener-b ---- */
+/* story-quote-opener-b (album 3:2) — a cinematic, photo-led broker quote. The photograph
+   fills the sheet under a bottom-weighted scrim; the masthead floats top-left and the quote +
+   attribution are bottom-anchored on the darkest part of the scrim (on-dark → white ink).
+   Distinct from option A (a light side-by-side, copy left / photo right): here the quote is
+   overlaid on a full-bleed image. Blue leads (the oversized quote mark + eyebrow mark); orange
+   supports (the signature rule). The scrim guarantees AA for the white copy. */
+[data-component="story"] [data-type="story-quote-opener-b"] {
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="story"] [data-type="qob-media"] {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="qob-media"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 12, 16, 0.42) 0%,
+    rgba(9, 12, 16, 0.52) 40%,
+    rgba(9, 12, 16, 0.88) 100%
+  );
+}
+[data-component="story"] [data-type="qob-copy"] {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.4vw, 22px);
+  padding: clamp(24px, 4vw, 42px);
+}
+[data-component="story"] [data-type="qob-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: auto;   /* masthead top, quote pinned to the dark bottom */
+}
+[data-component="story"] [data-type="qob-lower"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vw, 18px);
+}
+[data-component="story"] [data-type="qob-body"] {
+  margin: 0;
+}
+[data-component="story"] [data-type="qob-body"]::before {
+  content: "\201C";
+  display: block;
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(52px, 8vw, 84px);
+  line-height: 0.55;
+  color: var(--tpl-accent, #2b2b31);   /* blue quote mark leads */
+  margin-bottom: clamp(4px, 1vw, 10px);
+}
+[data-component="story"] [data-type="qob-body"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 600;
+  font-size: clamp(16px, 2.9vw, 24px);
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  color: #fff;
+  max-width: 42ch;
+}
+[data-component="story"] [data-type="qob-attr"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-component="story"] [data-type="qob-attr"] .accent-rule-2 {
+  width: 34px; height: 3px; flex: none;
+}
+
+/* ---- story-quote-opener-c ---- */
+/* story-quote-opener-c (album 3:2) — a stacked "pull-quote page": a supporting photo band
+   runs across the top carrying a frosted masthead plate (logo + eyebrow), and the broker quote
+   sits on the light page below, led by an oversized blue quotation mark, with an orange
+   signature rule + byline at the base. Distinct from A (side-by-side columns) and B (dark
+   full-bleed overlay): here the photo is a top band and the quote reads down the page in
+   generous space. Blue leads (the quote mark + eyebrow mark); orange supports (signature rule). */
+[data-component="story"] [data-type="story-quote-opener-c"] {
+  display: grid;
+  grid-template-rows: 0.78fr 1.22fr;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="qoc-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="qoc-plate"] {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="qoc-copy"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2.2vw, 20px);
+  padding: clamp(20px, 3.4vw, 34px) clamp(22px, 3.8vw, 42px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="qoc-body"] {
+  margin: 0;
+}
+[data-component="story"] [data-type="qoc-body"]::before {
+  content: "\201C";
+  display: block;
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(50px, 8vw, 82px);
+  line-height: 0.5;
+  color: var(--tpl-accent, #2b2b31);   /* blue quote mark leads */
+  margin-bottom: clamp(2px, 1vw, 8px);
+}
+[data-component="story"] [data-type="qoc-body"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 600;
+  font-size: clamp(14px, 2.2vw, 20px);
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+  color: var(--tpl-heading, #18181b);
+  max-width: 52ch;
+}
+[data-component="story"] [data-type="qoc-attr"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-component="story"] [data-type="qoc-attr"] .accent-rule-2 {
+  width: 34px; height: 3px; flex: none;
+}
+
+/* ---- story-split-manifesto ---- */
+/* story-split-manifesto (album 3:2) — a large declarative statement on the left, a measured
+   supporting paragraph on the right, divided by a strong blue keyline with an orange support
+   node at its head. Text-forward, no photo, both sides vertically centered for a spacious
+   split. Blue leads (keyline + eyebrow mark); orange supports (node + byline rule). */
+[data-component="story"] [data-type="story-split-manifesto"] {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 4vw, 44px);
+  padding: clamp(24px, 4vw, 40px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="mani-statement"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 18px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="mani-statement"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 5vw, 46px);
+  line-height: 1.06;
+}
+[data-component="story"] [data-type="mani-support"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 22px);
+  padding-left: clamp(20px, 3vw, 32px);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+  min-width: 0;
+}
+/* orange support node at the head of the strong blue keyline */
+[data-component="story"] [data-type="mani-support"]::before {
+  content: "";
+  position: absolute;
+  left: -6px; top: 0;
+  width: 9px; height: 9px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="mani-support"] [data-role="copy.body"] {
+  max-width: 40ch;
+  line-height: 1.62;
+}
+[data-component="story"] [data-type="mani-sign"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-component="story"] [data-type="mani-sign"] .accent-rule-2 {
+  width: 28px; height: 3px; flex: none;
+}
+
+/* ---- story-split-manifesto-b ---- */
+/* story-split-manifesto-b (album 3:2) — a HORIZONTAL manifesto split: the large declarative
+   statement occupies the top band, a strong full-width blue rule (with an orange node at its
+   head) divides the sheet, and the measured supporting paragraph + signature sit in the bottom
+   band. Distinct from option A (a vertical left/right split with a blue keyline divider): here
+   the split runs top-to-bottom across the full width. Blue leads (the strong rule + eyebrow
+   mark); orange supports (the node + the byline rule). Text-forward, no photo, spacious. */
+[data-component="story"] [data-type="story-split-manifesto-b"] {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  gap: clamp(16px, 2.8vw, 26px);
+  padding: clamp(24px, 4vw, 40px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="smb-statement"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* statement settles onto the rule */
+  gap: clamp(12px, 2vw, 18px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="smb-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="story-split-manifesto-b"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 5.4vw, 48px);
+  line-height: 1.05;
+  max-width: 26ch;
+}
+/* strong horizontal blue rule; orange support node at its left head */
+[data-component="story"] [data-type="smb-rule"] {
+  position: relative;
+  height: 5px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="smb-node"] {
+  position: absolute;
+  left: 0; top: -3px;
+  width: 11px; height: 11px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="smb-support"] {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: clamp(18px, 3vw, 34px);
+  align-items: start;
+  min-height: 0;
+}
+[data-component="story"] [data-type="smb-support"] [data-role="copy.body"] {
+  max-width: 52ch;
+  line-height: 1.62;
+}
+[data-component="story"] [data-type="smb-sign"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-self: end;
+  text-align: right;
+}
+[data-component="story"] [data-type="smb-sign"] .accent-rule-2 {
+  width: 34px; height: 3px;
+  margin-left: auto;
+}
+
+/* ---- story-split-manifesto-c ---- */
+/* story-split-manifesto-c (album 3:2) — an ASYMMETRIC "underlined statement" split: the big
+   declarative statement sits top-left in a tight measure, closed by a strong blue underline
+   rule (orange tick at its end), and the measured supporting paragraph + signature are offset
+   to the lower-right, creating a diagonal reading path through generous negative space.
+   Distinct from A (a centred vertical left/right split) and B (a symmetric horizontal split):
+   here the rule is a signature underline and the two blocks are diagonally offset. Blue leads
+   (the underline rule + eyebrow mark); orange supports (the tick + the byline rule). No photo. */
+[data-component="story"] [data-type="story-split-manifesto-c"] {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(14px, 2.6vw, 22px);
+  padding: clamp(24px, 4vw, 40px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="smc-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="smc-statement"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(12px, 2vw, 18px);
+  max-width: 30ch;
+}
+[data-component="story"] [data-type="story-split-manifesto-c"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 5.4vw, 50px);
+  line-height: 1.05;
+}
+/* strong blue underline closing the statement; orange support tick at its right end */
+[data-component="story"] [data-type="smc-rule"] {
+  position: relative;
+  align-self: stretch;
+  height: 5px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="smc-tick"] {
+  position: absolute;
+  right: 0; top: -3px;
+  width: 11px; height: 11px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="smc-support"] {
+  align-self: end;
+  justify-self: end;
+  max-width: 44ch;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vw, 18px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="smc-support"] [data-role="copy.body"] {
+  line-height: 1.62;
+}
+[data-component="story"] [data-type="smc-sign"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+[data-component="story"] [data-type="smc-sign"] .accent-rule-2 {
+  width: 34px; height: 3px; flex: none;
+}
+
+/* ---- story-stat-anchor ---- */
+/* story-stat-anchor (album 3:2) — one dominant statistic anchors the opening argument on
+   a light stat panel at left, tight copy (logo/eyebrow/headline/body) at right. Blue LEADS
+   (the giant stat + the rule under the headline); orange SUPPORTS (the keyline divider that
+   splits stat from argument). The large stat is a graphic in accent color on a light surface
+   (fine — AA is for text set on raw accent fills, not oversized graphic numerals). */
+[data-component="story"] [data-type="story-stat-anchor"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="anchor-stat"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 16px);
+  min-width: 0;
+  padding: clamp(22px, 4vw, 40px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-right: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange keyline divider (support) */
+}
+[data-component="story"] [data-type="anchor-stat"] [data-role="metric.value"] {
+  font-size: clamp(56px, 10.5vw, 96px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--tpl-accent, #2b2b31); /* blue leads — the dominant statistic */
+}
+[data-component="story"] [data-type="anchor-stat"] [data-role="metric.label"] {
+  max-width: 22ch;
+  font-size: clamp(10px, 1.35vw, 13px);
+}
+[data-component="story"] [data-type="anchor-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-width: 0;
+  padding: clamp(24px, 4.4vw, 46px);
+}
+[data-component="story"] [data-type="anchor-copy"] [data-role="copy.body"] { max-width: 46ch; }
+
+/* ---- story-stat-anchor-b ---- */
+/* story-stat-anchor-b (album 3:2) — the dominant statistic anchors the argument from a
+   deepened-blue panel at RIGHT (huge white numeral), with the tight copy reading first on the
+   light side at LEFT. Distinct from option A, which sets the stat on a LIGHT surface at left
+   with the copy at right. Blue LEADS (the deep-blue anchor panel is the accent, deepened for
+   AA white text); orange SUPPORTS (a short rule marking the stat) — plus the blue rule under
+   the headline. metric.value/label inherit the base roles and flip white via .on-dark. */
+[data-component="story"] [data-type="story-stat-anchor-b"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  height: 100%;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="sab-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-width: 0;
+  padding: clamp(24px, 4.6vw, 48px);
+}
+[data-component="story"] [data-type="sab-copy"] [data-role="copy.body"] { max-width: 42ch; }
+/* deepened-accent anchor panel — the statistic reads white on a dark blue field */
+[data-component="story"] [data-type="sab-stat"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.2vw, 20px);
+  min-width: 0;
+  padding: clamp(24px, 4.4vw, 44px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 34%, #05202b);  /* blue leads */
+}
+[data-component="story"] [data-type="sab-stat"] .accent-rule-2 { width: 40px; height: 4px; }
+/* orange support */
+[data-component="story"] [data-type="sab-stat"] [data-role="metric.value"] {
+  font-size: clamp(60px, 12vw, 108px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+[data-component="story"] [data-type="sab-stat"] [data-role="metric.label"] {
+  max-width: 20ch;
+  font-size: clamp(10px, 1.35vw, 13px);
+}
+
+/* ---- story-stat-anchor-c ---- */
+/* story-stat-anchor-c (album 3:2) — a vertical take: the argument (identity / eyebrow /
+   headline / body) reads across the top, and ONE dominant statistic anchors the whole sheet
+   as a full-width band along the base — a giant blue numeral with its label set beside it,
+   capped by a blue rule. Distinct from option A (stat in a side panel) and B (stat on a dark
+   right panel). Blue LEADS (the giant numeral + the rule capping the band); orange SUPPORTS
+   (the tick before the label). The oversized numeral is a graphic on the light page. */
+[data-component="story"] [data-type="story-stat-anchor-c"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(16px, 3vw, 26px);
+  height: 100%;
+  padding: clamp(24px, 4.6vw, 44px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="sac-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="sac-copy"] [data-role="copy.heading"] { max-width: 24ch; }
+[data-component="story"] [data-type="sac-copy"] [data-role="copy.body"] { max-width: 56ch; }
+/* the anchoring stat band — blue rule cap, giant blue value at left, label beside it */
+[data-component="story"] [data-type="sac-anchor"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 30px);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);   /* blue leads */
+  padding-top: clamp(12px, 2.2vw, 20px);
+}
+[data-component="story"] [data-type="sac-anchor"] [data-role="metric.value"] {
+  color: var(--tpl-accent, #2b2b31);                  /* blue leads — the dominant statistic */
+  font-size: clamp(56px, 11vw, 96px);
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+}
+[data-component="story"] [data-type="sac-tag"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+[data-component="story"] [data-type="sac-tag"] [data-role="metric.label"] {
+  max-width: 22ch;
+  font-size: clamp(10px, 1.5vw, 14px);
+}
+/* orange support tick before the label */
+[data-component="story"] [data-type="sac-tick"] {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-timeline-teaser ---- */
+/* story-timeline-teaser (album 3:2) — intro copy up top, a compact horizontal milestone
+   strip below: four metrics as nodes threaded on a continuous blue axis line. Blue LEADS
+   (the axis + three nodes + the rule under the headline); orange SUPPORTS (the final node,
+   marked as the milestone that has landed). Values/labels are dark ink on the light page. */
+[data-component="story"] [data-type="story-timeline-teaser"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100%;
+  gap: clamp(18px, 3vw, 26px);
+  padding: clamp(24px, 4.4vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="tl-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="tl-copy"] [data-role="copy.heading"] { max-width: 22ch; }
+[data-component="story"] [data-type="tl-copy"] [data-role="copy.body"] { max-width: 60ch; }
+[data-component="story"] [data-type="tl-track"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0 clamp(4px, 1vw, 10px);
+}
+[data-component="story"] [data-type="tl-node"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(8px, 1.4vw, 12px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="tl-node"] [data-role="metric.value"] {
+  font-size: clamp(20px, 3vw, 32px);
+}
+/* the axis segment — a full-width blue line with a centered blue node dot; segments abut
+   across the 4 equal columns to read as one continuous line */
+[data-component="story"] [data-type="tl-axis"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 16px;
+}
+[data-component="story"] [data-type="tl-axis"]::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="tl-axis"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent, #2b2b31);
+}
+/* trim the axis line at the ends so it starts and stops at the outer nodes */
+[data-component="story"] [data-type="tl-node"]:first-child [data-type="tl-axis"]::before { left: 50%; }
+[data-component="story"] [data-type="tl-node"]:last-child [data-type="tl-axis"]::before { right: 50%; }
+/* the final milestone — orange marker (support) */
+[data-component="story"] [data-type="tl-node"]:last-child [data-type="tl-axis"]::after {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-timeline-teaser-b ---- */
+/* story-timeline-teaser-b (album 3:2) — the timeline runs VERTICALLY: intro copy reads at
+   LEFT, four milestones descend a continuous blue axis at RIGHT, each a blue node with its
+   value + label set beside it. Distinct from option A, which lays the milestones on a
+   horizontal axis beneath the copy. Blue LEADS (the vertical axis + three nodes + the rule
+   under the headline); orange SUPPORTS (the final node, the milestone that has landed).
+   Values/labels inherit the base metric roles; copy stays on the light page. */
+[data-component="story"] [data-type="story-timeline-teaser-b"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(20px, 3.8vw, 44px);
+  height: 100%;
+  padding: clamp(24px, 4.4vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="ttb-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="ttb-copy"] [data-role="copy.heading"] { max-width: 18ch; }
+[data-component="story"] [data-type="ttb-copy"] [data-role="copy.body"] { max-width: 40ch; }
+/* the vertical axis track — a continuous blue line threading four nodes */
+[data-component="story"] [data-type="ttb-track"] {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="ttb-track"]::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 12.5%;
+  height: 75%;
+  width: 2px;
+  background: var(--tpl-accent, #2b2b31);          /* blue leads — continuous axis */
+}
+[data-component="story"] [data-type="ttb-node"] {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 18px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="ttb-dot"] {
+  justify-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);          /* blue node */
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent, #2b2b31);
+}
+/* the final milestone — orange marker (support) */
+[data-component="story"] [data-type="ttb-node"]:last-child [data-type="ttb-dot"] {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="ttb-text"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(3px, 0.7vw, 6px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="ttb-text"] [data-role="metric.value"] {
+  font-size: clamp(22px, 3.2vw, 32px);
+}
+
+/* ---- story-timeline-teaser-c ---- */
+/* story-timeline-teaser-c (album 3:2) — intro copy across the top, then a compact horizontal
+   milestone strip where four surface cards hang from a continuous blue connector line, each
+   pinned by a blue node dot. Distinct from option A (bare nodes with value-above/label-below
+   on a centered line) and from B (a vertical axis beside the copy). Blue LEADS (the connector
+   line + three node dots + the rule under the headline); orange SUPPORTS (the final node — the
+   milestone that has landed). Values/labels inherit the base metric roles; cards fill the strip. */
+[data-component="story"] [data-type="story-timeline-teaser-c"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(16px, 3vw, 26px);
+  height: 100%;
+  padding: clamp(24px, 4.4vw, 42px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="ttc-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 14px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="ttc-copy"] [data-role="copy.heading"] { max-width: 24ch; }
+[data-component="story"] [data-type="ttc-copy"] [data-role="copy.body"] { max-width: 60ch; }
+/* the horizontal connector track threading four milestone cards */
+[data-component="story"] [data-type="ttc-track"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 2vw, 20px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="ttc-track"]::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background: var(--tpl-accent, #2b2b31);          /* blue leads — the connector line */
+}
+[data-component="story"] [data-type="ttc-node"] {
+  display: grid;
+  grid-template-rows: 16px minmax(0, 1fr);
+  gap: clamp(9px, 1.6vw, 14px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="ttc-dot"] {
+  justify-self: center;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);          /* blue node */
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent, #2b2b31);
+}
+/* the final milestone — orange marker (support) */
+[data-component="story"] [data-type="ttc-node"]:last-child [data-type="ttc-dot"] {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff), 0 0 0 5px var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="ttc-card"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(5px, 1vw, 9px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(12px, 2.2vw, 20px) clamp(11px, 1.9vw, 18px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 2px solid var(--tpl-accent, #2b2b31);   /* blue cap ties card to the line */
+}
+[data-component="story"] [data-type="ttc-card"] [data-role="metric.value"] {
+  font-size: clamp(22px, 3.2vw, 32px);
+}
+
+/* ---- story-triptych ---- */
+/* story-triptych (album 3:2) — three aligned photographs across the top, a concise narrative
+   lead (heading + body) beneath, the two unified by a full-width baseline rule. Blue leads
+   (the baseline rule + the eyebrow mark); orange supports (the leading segment that caps the
+   rule). Photos fill their grid cells; the lead sizes to content and the photo row absorbs
+   the slack. */
+[data-component="story"] [data-type="story-tript"] {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  gap: clamp(12px, 2.4vw, 18px);
+  padding: clamp(22px, 4.4vw, 32px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="tript-row"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: clamp(8px, 1.6vw, 12px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="tript-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* full-width baseline rule tying photos to copy — blue lead, orange leading cap */
+[data-component="story"] [data-type="tript-base"] {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="tript-base"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: clamp(56px, 12%, 120px);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="tript-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.7vw, 13px);
+}
+[data-component="story"] [data-type="tript-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="story"] [data-type="tript-lead"] [data-role="copy.heading"] { max-width: 30ch; }
+[data-component="story"] [data-type="tript-lead"] [data-role="copy.body"] { max-width: 74ch; }
+
+/* ---- story-triptych-b ---- */
+/* story-triptych-b (album 3:2) — a side-by-side triptych: the narrative lead reads as a
+   left column, three aligned photographs stack as a right rail, and a single full-width
+   baseline rule seats both columns on a shared line. Distinct from option A, which bands the
+   three photos across the top with the copy below. Blue LEADS (the full-width baseline rule +
+   the eyebrow mark); orange SUPPORTS (the leading cap that starts the baseline). Photos fill
+   their stacked cells; the lead sizes to content within its column. */
+[data-component="story"] [data-type="story-triptych-b"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(13px, 2.6vw, 20px);
+  padding: clamp(24px, 4.6vw, 36px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="triptb-main"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(20px, 4vw, 40px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="triptb-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.8vw, 15px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="triptb-head"] {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+[data-component="story"] [data-type="triptb-lead"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 3.9vw, 40px);
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="triptb-lead"] [data-role="copy.body"] { max-width: 42ch; }
+/* three aligned photos as a right-hand vertical rail */
+[data-component="story"] [data-type="triptb-stack"] {
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: clamp(8px, 1.5vw, 12px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="triptb-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* full-width baseline rule tying the copy column and the photo rail together */
+[data-component="story"] [data-type="triptb-base"] {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);         /* blue leads */
+}
+[data-component="story"] [data-type="triptb-base"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: clamp(48px, 10%, 104px);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));        /* orange leading cap (support) */
+}
+
+/* ---- story-triptych-c ---- */
+/* story-triptych-c (album 3:2) — an editorial "contact sheet" triptych: a split header band
+   (identity + headline at left, standfirst at right) sits above a full-width baseline rule,
+   then three aligned photographs run across the base, each with its own caption. Distinct from
+   option A (single copy block below the photos, no captions) and from B (side-by-side rail).
+   Blue LEADS (the full-width baseline rule + the eyebrow mark); orange SUPPORTS (the baseline's
+   leading cap + a tick before each caption). Photos fill the bottom row; the header sizes to
+   content. */
+[data-component="story"] [data-type="story-triptych-c"] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(12px, 2.4vw, 18px);
+  padding: clamp(24px, 4.6vw, 36px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="triptc-head"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(18px, 3.6vw, 40px);
+}
+[data-component="story"] [data-type="triptc-title"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.5vw, 12px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="triptc-title"] [data-role="copy.heading"] {
+  font-size: clamp(23px, 3.7vw, 40px);
+  max-width: 20ch;
+  margin-top: 2px;
+}
+[data-component="story"] [data-type="triptc-head"] [data-role="copy.body"] { max-width: 44ch; }
+/* full-width baseline rule between header and photo band */
+[data-component="story"] [data-type="triptc-base"] {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);          /* blue leads */
+}
+[data-component="story"] [data-type="triptc-base"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: clamp(48px, 10%, 104px);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));         /* orange leading cap (support) */
+}
+/* three aligned photos across the base, each with a caption */
+[data-component="story"] [data-type="triptc-row"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: clamp(8px, 1.6vw, 14px);
+  min-height: 0;
+}
+[data-component="story"] [data-type="triptc-cell"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.1vw, 9px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="triptc-frame"] {
+  position: relative;
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="triptc-cap"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+/* orange support tick before each caption */
+[data-component="story"] [data-type="triptc-cap"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-two-voice ---- */
+/* story-two-voice (portrait 3:4) — two short perspectives side by side (e.g. ownership vs
+   market), split by a center divider, each headed by a small mono column label. The two
+   voices are colour-coded: voice A reads in blue (LEAD — divider + label underline + dot
+   bullets), voice B in orange (SUPPORT — label underline + square-tick bullets), with an
+   orange marker pinned at the centre of the blue divider. */
+[data-component="story"] [data-type="story-two-voice"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: clamp(16px, 3.4vw, 22px);
+  padding: clamp(24px, 5.5vw, 36px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="tv-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.9vw, 13px);
+}
+[data-component="story"] [data-type="tv-head"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 4.4vw, 30px);
+  max-width: 20ch;
+}
+[data-component="story"] [data-type="tv-cols"] {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(13px, 2.8vw, 18px);
+  min-height: 0;
+  align-content: center;
+}
+[data-component="story"] [data-type="tv-col-a"],
+[data-component="story"] [data-type="tv-col-b"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11px, 2.4vw, 15px);
+  min-width: 0;
+}
+/* center divider — blue leads */
+[data-component="story"] [data-type="tv-rule"] {
+  position: relative;
+  align-self: stretch;
+  width: 2px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="tv-rule"]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); /* orange centre marker (support) */
+}
+/* column labels — blue underline for voice A, orange for voice B */
+[data-component="story"] [data-type="tv-label"] {
+  align-self: flex-start;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="tv-col-b"] [data-type="tv-label"] {
+  border-bottom-color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="tv-points"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 2vw, 13px);
+}
+[data-component="story"] [data-type="tv-points"] li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px;
+  align-items: start;
+}
+/* voice A — blue dot bullets (lead) */
+[data-component="story"] [data-type="tv-col-a"] [data-type="tv-points"] li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+}
+/* voice B — orange square-tick bullets (support) */
+[data-component="story"] [data-type="tv-col-b"] [data-type="tv-points"] li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 1px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-two-voice-b ---- */
+/* story-two-voice-b (portrait 3:4) — OPTION B. Distinct from A (airy columns, hairline
+   divider, underlined mono labels, dot/square bullets): here each voice is seated in its own
+   filled SURFACE CARD, headed by a solid contrast-safe LABEL CHIP, split by a bold blue
+   center divider. Blue LEADS (the center divider + voice-A's deepened-blue chip, white ink
+   clears AA + blue dash bullets); orange SUPPORTS (voice-B's orange chip, dark ink clears AA
+   + orange dash bullets). */
+[data-component="story"] [data-type="story-two-voice-b"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: clamp(16px, 3.4vw, 22px);
+  padding: clamp(24px, 5.5vw, 34px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="tvb-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.9vw, 13px);
+}
+[data-component="story"] [data-type="tvb-head"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 4.4vw, 30px);
+  max-width: 20ch;
+}
+[data-component="story"] [data-type="tvb-cols"] {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(12px, 2.6vw, 16px);
+  min-height: 0;
+  align-content: center;
+}
+[data-component="story"] [data-type="tvb-col-a"],
+[data-component="story"] [data-type="tvb-col-b"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(11px, 2.4vw, 15px);
+  padding: clamp(14px, 3vw, 20px);
+  background: var(--tpl-surface, #f4f4f5);
+  min-width: 0;
+}
+/* solid center divider — blue leads */
+[data-component="story"] [data-type="tvb-rule"] {
+  align-self: stretch;
+  width: 3px;
+  background: var(--tpl-accent, #2b2b31);
+}
+/* label chips — contrast-safe on their accents */
+[data-component="story"] [data-type="tvb-chip"] {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 11px;
+  text-transform: uppercase;
+}
+[data-component="story"] [data-type="tvb-col-a"] [data-type="tvb-chip"] {
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 55%, #04222f);
+  color: #fff;
+}
+[data-component="story"] [data-type="tvb-col-b"] [data-type="tvb-chip"] {
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  color: var(--tpl-accent-2-ink, var(--tpl-accent-ink, #ffffff));
+}
+[data-component="story"] [data-type="tvb-points"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 2vw, 13px);
+}
+[data-component="story"] [data-type="tvb-points"] li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  min-width: 0;
+}
+/* dash bullets — voice A blue (lead), voice B orange (support) */
+[data-component="story"] [data-type="tvb-col-a"] [data-type="tvb-points"] li::before {
+  content: "";
+  width: 12px;
+  height: 2px;
+  margin-top: 8px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="tvb-col-b"] [data-type="tvb-points"] li::before {
+  content: "";
+  width: 12px;
+  height: 2px;
+  margin-top: 8px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-two-voice-c ---- */
+/* story-two-voice-c (portrait 3:4) — OPTION C. Distinct from A (underlined labels + colored
+   bullets) and B (surface cards + solid chips): here each perspective opens with an oversized
+   editorial QUOTATION MARK, its points reading as clean hairline-separated lines under a mono
+   label, split by a dashed center divider. Blue LEADS (a blue rule under the headline + the
+   voice-A quote mark + the divider); orange SUPPORTS (the voice-B quote mark). */
+[data-component="story"] [data-type="story-two-voice-c"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  gap: clamp(16px, 3.4vw, 22px);
+  padding: clamp(24px, 5.5vw, 34px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="tvc-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.9vw, 13px);
+}
+[data-component="story"] [data-type="tvc-head"] [data-role="copy.heading"] {
+  font-size: clamp(22px, 4.4vw, 30px);
+  max-width: 20ch;
+}
+[data-component="story"] [data-type="tvc-cols"] {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: clamp(14px, 3vw, 20px);
+  min-height: 0;
+  align-content: center;
+}
+[data-component="story"] [data-type="tvc-col-a"],
+[data-component="story"] [data-type="tvc-col-b"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8vw, 12px);
+  min-width: 0;
+}
+/* oversized editorial quote marks — blue leads, orange supports */
+[data-component="story"] [data-type="tvc-quote"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(44px, 11vw, 70px);
+  line-height: 0.5;
+  height: clamp(26px, 6vw, 40px);
+}
+[data-component="story"] [data-type="tvc-quote"]::before { content: "\201C"; }
+[data-component="story"] [data-type="tvc-col-a"] [data-type="tvc-quote"] { color: var(--tpl-accent, #2b2b31); }
+[data-component="story"] [data-type="tvc-col-b"] [data-type="tvc-quote"] { color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); }
+[data-component="story"] [data-type="tvc-label"] { align-self: flex-start; }
+/* dashed center divider (blue lead) */
+[data-component="story"] [data-type="tvc-rule"] {
+  align-self: stretch;
+  width: 2px;
+  background: linear-gradient(var(--tpl-accent, #2b2b31) 0 60%, transparent 0) 0 0 / 2px 11px repeat-y;
+}
+[data-component="story"] [data-type="tvc-points"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+[data-component="story"] [data-type="tvc-points"] li {
+  padding: clamp(7px, 1.6vw, 10px) 0;
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+  min-width: 0;
+}
+[data-component="story"] [data-type="tvc-points"] li:first-child { border-top: 0; padding-top: 0; }
+
+/* ---- story-vertical-rail ---- */
+/* story-vertical-rail (portrait 3:4) — a strong blue vertical rail spine carries a rotated
+   eyebrow (its built-in blue mark reads at the top) with an orange support tick at the foot;
+   the main column stacks the intro copy above a supporting photo panel captioned behind an
+   orange tick. Blue leads (rail spine + eyebrow mark); orange supports (rail tick + caption tick). */
+[data-component="story"] [data-type="story-vertical-rail"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(16px, 3.4vw, 24px);
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="rail-label"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 3vw, 20px);
+  padding-right: clamp(12px, 2.4vw, 18px);
+  border-right: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="rail-label"] [data-role="copy.eyebrow"] {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.22em;
+}
+[data-component="story"] [data-type="rail-tick"] {
+  width: 3px;
+  height: 30px;
+  margin-top: auto;   /* anchor the orange support tick at the rail foot */
+}
+[data-component="story"] [data-type="rail-main"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(14px, 3vw, 22px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="rail-intro"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 2vw, 16px);
+}
+[data-component="story"] [data-type="rail-intro"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 7vw, 40px);
+  line-height: 1.08;
+  max-width: 15ch;
+}
+[data-component="story"] [data-type="rail-intro"] [data-role="copy.body"] {
+  max-width: 36ch;
+}
+[data-component="story"] [data-type="rail-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="rail-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="rail-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- story-vertical-rail-b ---- */
+/* story-vertical-rail-b (portrait 3:4) — the rail inverted to the right edge. A tall supporting
+   photo panel holds the left, the intro copy sits in the middle, and a rotated blue rail label
+   reads up the right margin with an orange support tick at its foot. Three aligned columns.
+   Blue LEADS (the rail spine + eyebrow mark); orange SUPPORTS (rail tick + caption tick). */
+[data-component="story"] [data-type="story-vertical-rail-b"] {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.92fr) 1fr auto;
+  gap: clamp(16px, 3.4vw, 24px);
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="vrb-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="vrb-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="vrb-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="vrb-copy"] {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(10px, 2vw, 16px);
+  min-width: 0;
+}
+[data-component="story"] [data-type="vrb-copy"] [data-role="copy.heading"] {
+  font-size: clamp(23px, 5.8vw, 34px);
+  line-height: 1.1;
+  max-width: 13ch;
+}
+[data-component="story"] [data-type="vrb-copy"] [data-role="copy.body"] {
+  max-width: 30ch;
+}
+[data-component="story"] [data-type="vrb-rail"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 3vw, 20px);
+  padding-left: clamp(12px, 2.4vw, 18px);
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="vrb-rail"] [data-role="copy.eyebrow"] {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.22em;
+}
+[data-component="story"] [data-type="vrb-tick"] {
+  width: 3px; height: 30px;
+  margin-top: auto;      /* anchor the orange support tick at the rail foot */
+}
+
+/* ---- story-vertical-rail-c ---- */
+/* story-vertical-rail-c (portrait 3:4) — the rail as a right-edge spine over a stacked frame. A
+   supporting photo panel fills the top, the intro copy settles beneath it, and a rotated blue rail
+   label runs the full right margin with an orange support tick at its foot. Blue LEADS (the rail
+   spine + eyebrow mark); orange SUPPORTS (rail tick + caption tick). */
+[data-component="story"] [data-type="story-vertical-rail-c"] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: clamp(16px, 3.4vw, 24px);
+  padding: clamp(18px, 4vw, 28px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="story"] [data-type="vrc-main"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(14px, 3vw, 22px);
+  min-width: 0;
+  min-height: 0;
+}
+[data-component="story"] [data-type="vrc-media"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="story"] [data-type="vrc-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="story"] [data-type="vrc-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="story"] [data-type="vrc-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 2vw, 14px);
+}
+[data-component="story"] [data-type="vrc-copy"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 6.4vw, 38px);
+  line-height: 1.08;
+  max-width: 18ch;
+}
+[data-component="story"] [data-type="vrc-copy"] [data-role="copy.body"] {
+  max-width: 42ch;
+}
+[data-component="story"] [data-type="vrc-rail"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 3vw, 20px);
+  padding-left: clamp(12px, 2.4vw, 18px);
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="story"] [data-type="vrc-rail"] [data-role="copy.eyebrow"] {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.22em;
+}
+[data-component="story"] [data-type="vrc-tick"] {
+  width: 3px; height: 30px;
+  margin-top: auto;
+}
+
+
+/* ── Containment guards (July 2026 import) — cinematic copy zones clip inside the
+   frame instead of painting past the section bounds. */
+[data-component="story"] [data-type="story-cine"] { overflow: hidden; }
+[data-component="story"] [data-type="story-cineb"] { overflow: hidden; }
+[data-component="story"] [data-type="story-cinec"] { overflow: hidden; }
+[data-component="story"] [data-type="cinec-copy"] [data-role="copy.heading"] { font-size: clamp(24px, 4vw, 44px); }

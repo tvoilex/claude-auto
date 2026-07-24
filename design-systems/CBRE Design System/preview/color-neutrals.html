@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- @dsCard group="Colors" name="Color · Neutrals" subtitle="Rich Black, 50% grey, derived UI greys, white" viewport="700x160" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Color: Neutrals</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--bg-1); font-family: var(--font-body); }
+  .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .sw  { aspect-ratio: 1 / 1.1; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sw .name { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; }
+  .sw .hex  { font-size: 11px; font-variant-numeric: tabular-nums; }
+  .on-dark  { color: #fff; }
+  .on-light { color: var(--cbre-black); }
+  .bordered { border:1px solid var(--border-subtle); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw on-dark"  style="background:var(--cbre-black)"><span class="name">Rich Black</span><span class="hex">#00011F</span></div>
+    <div class="sw on-dark"  style="background:var(--cbre-grey-40)"><span class="name">Grey 40</span><span class="hex">#5C5C5C</span></div>
+    <div class="sw on-dark"  style="background:var(--cbre-black-50)"><span class="name">Black 50</span><span class="hex">#818A8F</span></div>
+    <div class="sw on-light" style="background:var(--cbre-grey-80)"><span class="name">Grey 80</span><span class="hex">#CFCFCF</span></div>
+    <div class="sw on-light" style="background:var(--cbre-grey-90)"><span class="name">Grey 90</span><span class="hex">#EAEAEA</span></div>
+    <div class="sw on-light bordered" style="background:var(--cbre-white)"><span class="name">White</span><span class="hex">#FFFFFF</span></div>
+  </div>
+</body>
+</html>

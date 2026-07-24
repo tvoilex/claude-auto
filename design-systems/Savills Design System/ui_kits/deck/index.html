@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Deck" name="Pitch Deck Template" subtitle="8-slide 1920×1080 pitch deck" viewport="1600x900" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Pitch Deck Template</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<script src="deck-stage.js"></script>
+<style>
+  html, body { margin:0; background:#000; font-family:var(--font-sans); color:var(--savills-navy); }
+  section { background:#fff; display:flex; flex-direction:column; }
+  .pad { padding: 88px 104px; box-sizing:border-box; height:100%; display:flex; flex-direction:column; }
+  .kicker { font-size:20px; letter-spacing:.24em; text-transform:uppercase; color:var(--savills-steel-blue); font-weight:500; }
+  .title { font-size:118px; font-weight:700; line-height:.98; letter-spacing:-.015em; margin:26px 0 0; }
+  .subtitle { font-family:var(--font-serif); font-size:30px; color:var(--savills-steel-grey); margin-top:20px; max-width:1200px; line-height:1.4; }
+  .rule { width:120px; height:6px; background:var(--savills-yellow); margin-top:30px; }
+  .foot { margin-top:auto; display:flex; justify-content:space-between; align-items:center; color:var(--savills-steel-grey); font-size:15px; letter-spacing:.16em; text-transform:uppercase; }
+  .foot img { height:34px; }
+
+  /* Title slide — navy */
+  .title-slide { background:var(--savills-navy); color:#fff; }
+  .title-slide .kicker { color:var(--savills-yellow); }
+  .title-slide .title { color:#fff; font-size:132px; }
+  .title-slide .subtitle { color:rgba(255,255,255,.75); }
+
+  /* Section opener — the signature full-bleed yellow (guide p15) */
+  .section-slide { background:var(--savills-yellow); color:var(--savills-navy); position:relative; overflow:hidden; }
+  .section-slide .kicker { color:var(--savills-navy); }
+  .section-slide .title { color:#fff; font-size:172px; }
+  .section-slide .num { font-size:300px; font-weight:700; color:rgba(37,39,58,.12); line-height:.8; position:absolute; right:80px; bottom:30px; }
+  .section-slide .rule { background:var(--savills-red); }
+
+  /* Two-column */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:76px; flex:1; align-items:start; margin-top:44px; }
+  .two-col h3 { font-size:34px; font-weight:700; margin:0 0 16px; letter-spacing:-.01em; }
+  .two-col p { font-family:var(--font-serif); font-size:23px; line-height:1.5; color:var(--savills-grey-30); max-width:720px; }
+  .callout { background:var(--savills-cream); border-left:8px solid var(--savills-yellow); padding:40px 44px; }
+  .callout .big { font-size:104px; font-weight:700; color:var(--savills-navy); line-height:1; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .callout .lbl { font-size:19px; letter-spacing:.14em; text-transform:uppercase; color:var(--savills-steel-grey); margin-top:12px; }
+
+  /* Stats */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:52px; margin-top:64px; flex:1; align-items:center; }
+  .stat { border-top:5px solid var(--savills-yellow); padding-top:26px; }
+  .stat .v { font-size:100px; font-weight:700; letter-spacing:-.02em; line-height:1; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:21px; letter-spacing:.1em; text-transform:uppercase; color:var(--savills-steel-grey); margin-top:10px; }
+  .stat .n { font-family:var(--font-serif); font-size:18px; color:var(--savills-grey-30); margin-top:14px; line-height:1.4; }
+
+  /* Full-bleed photo */
+  .full { position:relative; background:#000; }
+  .full .photo { position:absolute; inset:0; background-size:cover; background-position:center; filter:brightness(.6); }
+  .full .pad { position:relative; z-index:1; color:#fff; justify-content:flex-end; }
+  .full .kicker { color:var(--savills-yellow); }
+  .full .title { color:#fff; font-size:120px; }
+
+  /* Quote */
+  .quote-slide { background:var(--savills-cream); justify-content:center; }
+  .quote-slide .pad { justify-content:center; }
+  .quote-slide .q { font-family:var(--font-serif); font-size:74px; line-height:1.25; max-width:1440px; letter-spacing:-.005em; color:var(--savills-navy); }
+  .quote-slide .q::before { content:'\201C'; color:var(--savills-yellow); font-weight:700; margin-right:.05em; }
+  .quote-slide .attr { font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--savills-steel-grey); margin-top:52px; }
+
+  /* Closing */
+  .close { background:var(--savills-navy); color:#fff; align-items:flex-start; }
+  .close .kicker { color:var(--savills-yellow); }
+  .close .big { font-size:150px; font-weight:700; line-height:1; margin:24px 0; letter-spacing:-.02em; }
+  .close .contacts { margin-top:56px; display:flex; gap:88px; }
+  .close .contacts .name { font-size:30px; font-weight:700; }
+  .close .contacts .role { font-size:16px; color:rgba(255,255,255,.6); letter-spacing:.1em; text-transform:uppercase; margin-top:4px; }
+  .close .contacts .ph { font-size:22px; color:var(--savills-yellow); margin-top:10px; font-variant-numeric:tabular-nums; }
+  .close img.logo { width:80px; height:80px; margin-top:auto; }
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- 1 · Title -->
+  <section class="title-slide">
+    <div class="pad">
+      <div class="kicker">Capital Markets · Investment Advisory</div>
+      <h1 class="title">Saint&nbsp;Charles<br>Plaza</h1>
+      <div class="subtitle">A Class A office repositioning in Thousand Oaks, CA — confidential offering</div>
+      <div class="foot">
+        <span>Savills · Prepared for Pacific Coast Capital</span>
+        <img src="../../assets/savills-logo.svg" alt="Savills">
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Section opener (yellow) -->
+  <section class="section-slide">
+    <div class="pad" style="position:relative">
+      <div class="kicker">Section One</div>
+      <h1 class="title">Executive<br>Summary</h1>
+      <div class="rule"></div>
+      <div class="num">01</div>
+    </div>
+  </section>
+
+  <!-- 3 · Two-column overview -->
+  <section>
+    <div class="pad">
+      <div class="kicker">The Opportunity</div>
+      <h1 class="title" style="font-size:76px">Institutional quality at an accretive basis</h1>
+      <div class="two-col">
+        <div>
+          <h3>Irreplaceable location</h3>
+          <p>Positioned along the 101 Corridor with immediate access to Westlake Village's executive housing base and a diverse regional employer pool.</p>
+          <h3 style="margin-top:40px">Durable cash flow</h3>
+          <p>92 percent leased to credit-weighted tenancy with a 6.2-year WALT and staggered rollover.</p>
+        </div>
+        <div class="callout">
+          <div class="big">$467</div>
+          <div class="lbl">Asking price PSF</div>
+          <div class="big" style="margin-top:36px">5.85%</div>
+          <div class="lbl">Going-in cap rate</div>
+        </div>
+      </div>
+      <div class="foot"><span>Savills · Confidential</span><span>02 / 08</span></div>
+    </div>
+  </section>
+
+  <!-- 4 · Stats -->
+  <section>
+    <div class="pad">
+      <div class="kicker">At a Glance</div>
+      <h1 class="title" style="font-size:76px">The asset in numbers</h1>
+      <div class="stats">
+        <div class="stat"><div class="v">187k</div><div class="l">Net rentable SF</div><div class="n">Across 12 floors plus ground-floor amenity.</div></div>
+        <div class="stat"><div class="v">92%</div><div class="l">Leased</div><div class="n">Credit-weighted tenancy, 6.2-year WALT.</div></div>
+        <div class="stat"><div class="v">4.4:1</div><div class="l">Parking ratio</div><div class="n">Structured plus surface overflow.</div></div>
+        <div class="stat"><div class="v">2003</div><div class="l">Year built</div><div class="n">Refurbished 2019, $14m capital programme.</div></div>
+      </div>
+      <div class="foot"><span>Savills · Confidential</span><span>03 / 08</span></div>
+    </div>
+  </section>
+
+  <!-- 5 · Full-bleed photo -->
+  <section class="full">
+    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497366216548-37526070297c?w=2400&q=80')"></div>
+    <div class="pad">
+      <div class="kicker">The Building</div>
+      <h1 class="title">Light-filled floorplates,<br>ready for the next tenant</h1>
+    </div>
+  </section>
+
+  <!-- 6 · Quote -->
+  <section class="quote-slide">
+    <div class="pad">
+      <div class="q">The Conejo Valley has emerged as one of Southern California's most durable office submarkets — and Saint Charles Plaza is the trophy.</div>
+      <div class="attr">— Savills Research · Q4 Market Outlook</div>
+    </div>
+  </section>
+
+  <!-- 7 · Section opener (yellow) -->
+  <section class="section-slide">
+    <div class="pad" style="position:relative">
+      <div class="kicker">Section Two</div>
+      <h1 class="title">Transaction<br>Team</h1>
+      <div class="rule"></div>
+      <div class="num">02</div>
+    </div>
+  </section>
+
+  <!-- 8 · Closing / contacts -->
+  <section class="close">
+    <div class="pad">
+      <div class="kicker">Thank you</div>
+      <div class="big">Let's talk</div>
+      <div class="contacts">
+        <div>
+          <div class="name">James Harrington</div>
+          <div class="role">Executive Managing Director</div>
+          <div class="ph">+1 212 326 1000</div>
+        </div>
+        <div>
+          <div class="name">Eleanor Whitfield</div>
+          <div class="role">Senior Director</div>
+          <div class="ph">+1 212 326 1044</div>
+        </div>
+        <div>
+          <div class="name">Marcus Ochoa</div>
+          <div class="role">Director, Capital Markets</div>
+          <div class="ph">+1 212 326 1088</div>
+        </div>
+      </div>
+      <img src="../../assets/savills-logo.svg" class="logo" alt="Savills">
+    </div>
+  </section>
+
+</deck-stage>
+
+</body>
+</html>

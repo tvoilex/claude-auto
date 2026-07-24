@@ -1,0 +1,25 @@
+{
+  "type": "tenants",
+  "label": "Tenant Roster",
+  "description": "Tenancy, credit quality, and rent-roll proof exhibits for offering-memorandum readers — a full roster table with credit and expiry notes, an anchor-tenant spotlight, a tenant logo/name wall, a lease-expiry ladder by year, and a WALT gauge with supporting rows. Every variant carries an eyebrow, heading, headline KPIs, and tenant rows (name · occupied area · credit/term note). Use for tenant rosters, credit summaries, and rollover exhibits.",
+  "category": "data",
+  "defaultVariant": "tenants-credit-table",
+  "variantLabels": {
+    "tenants-credit-table": "Roster + Credit Table",
+    "tenants-anchor": "Anchor Tenant Spotlight",
+    "tenants-logo-wall": "Tenant Name Wall",
+    "tenants-expiry": "Lease Expiry Ladder",
+    "tenants-walt": "WALT Gauge"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": false, "label": "Narrative / context" },
+    { "role": "metric.value", "kind": "text", "cardinality": "many", "required": false, "label": "Headline KPI value" },
+    { "role": "metric.label", "kind": "text", "cardinality": "many", "required": false, "label": "Headline KPI label" },
+    { "role": "tenant.name", "kind": "text", "cardinality": "many", "required": false, "label": "Tenant name" },
+    { "role": "tenant.area", "kind": "text", "cardinality": "many", "required": false, "label": "Occupied area" },
+    { "role": "tenant.note", "kind": "text", "cardinality": "many", "required": false, "label": "Credit / lease term note" }
+  ],
+  "capacities": { "metric": 4, "tenant": 6 }
+}

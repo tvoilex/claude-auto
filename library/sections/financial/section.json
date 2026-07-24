@@ -1,0 +1,25 @@
+{
+  "type": "financial",
+  "label": "Financial Summary",
+  "description": "Rent-roll, income, expense, and pricing exhibits for offering memorandums — a dense rent-roll ledger, a headline pricing card with cap-rate context, a gross-to-net NOI bridge as stacked lines, an operating-expense ledger with a share callout, and a peer cap-rate comparison ladder. Every variant carries an eyebrow, heading, headline KPIs, and labeled ledger rows. Use for financial summaries, income exhibits, pricing guidance, and underwriting snapshots.",
+  "category": "data",
+  "defaultVariant": "financial-rent-roll",
+  "variantLabels": {
+    "financial-rent-roll": "Rent-Roll Ledger",
+    "financial-pricing": "Pricing Guidance Card",
+    "financial-noi-bridge": "NOI Bridge",
+    "financial-opex": "Operating Expense Ledger",
+    "financial-cap-rate": "Cap-Rate Comparison Ladder"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": false, "label": "Narrative / context" },
+    { "role": "metric.value", "kind": "text", "cardinality": "many", "required": false, "label": "Headline KPI value" },
+    { "role": "metric.label", "kind": "text", "cardinality": "many", "required": false, "label": "Headline KPI label" },
+    { "role": "line.label", "kind": "text", "cardinality": "many", "required": false, "label": "Line item label" },
+    { "role": "line.value", "kind": "text", "cardinality": "many", "required": false, "label": "Line item value" },
+    { "role": "line.note", "kind": "text", "cardinality": "many", "required": false, "label": "Line item note (RSF / % / PSF)" }
+  ],
+  "capacities": { "metric": 4, "line": 6 }
+}

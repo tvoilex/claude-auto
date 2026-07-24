@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Adviser Card" subtitle="Headshot + contact for a Savills adviser" viewport="700x200" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Adviser Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: var(--bg-2); color: var(--savills-navy); }
+  .card { background: #fff; display: grid; grid-template-columns: 120px 1fr; box-shadow: var(--shadow-2); max-width: 520px; }
+  .card .ph { background-size: cover; background-position: center; }
+  .card .body { padding: 20px 22px; }
+  .name { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+  .role { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--savills-steel-grey); margin: 3px 0 12px; }
+  .contact { font-size: 13px; line-height: 1.6; }
+  .contact b { color: var(--savills-steel-grey); font-weight: 500; }
+  .bar { height: 4px; width: 48px; background: var(--savills-yellow); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="ph" style="background-image:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80')"></div>
+    <div class="body">
+      <div class="bar"></div>
+      <div class="name">James Harrington</div>
+      <div class="role">Director · Office Agency</div>
+      <div class="contact"><b>Direct</b> +1 212 326 1000<br><b>Email</b> jharrington@savills.us</div>
+    </div>
+  </div>
+</body>
+</html>

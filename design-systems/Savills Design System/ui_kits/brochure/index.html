@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Brochure" name="Property Brochure" subtitle="Two-up 8.5×11 property flyer spread" viewport="1120x760" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Property Brochure</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#d9dce0; font-family:var(--font-sans); padding:40px 20px; }
+  .spread { max-width:1120px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .page-wrap { box-shadow:var(--shadow-print); background:#fff; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="BrochureFront.jsx"></script>
+<script type="text/babel" src="BrochureBack.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const photo = 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1400&q=80';
+const facts = [['Available','64,200 SF'],['Rent','$92 PSF'],['Ready','Q3 2026']];
+const spec = [
+  ['Net internal area','187,420 SF'],
+  ['Typical floor plate','15,600 SF'],
+  ['Floors','12'],
+  ['Built · refurbished','2003 · 2019'],
+  ['Parking ratio','4.4 : 1'],
+  ['EPC rating','A'],
+];
+const advisers = [
+  { name:'James Harrington', role:'Director, Office Agency', phone:'+1 212 326 1000' },
+  { name:'Eleanor Whitfield', role:'Associate Director', phone:'+1 212 326 1044' },
+];
+const description = [
+  'Bryant Park Tower offers occupiers a rare block of contiguous, light-filled floorplates in the heart of Midtown, moments from Grand Central and five subway lines.',
+  'Comprehensively refurbished in 2019, the building pairs a restored double-height lobby with best-in-class services and a new rooftop amenity floor.',
+];
+const disclaimer = 'Savills is a company. Particulars are produced in good faith and set out as a general guide only; they do not constitute any part of a contract. Savills, its advisers and any joint agents give notice that measurements and distances are approximate. Real estate decisions depend on accurate insights — we speak your language.';
+
+function App() {
+  return (
+    <div className="spread">
+      <div className="page-wrap">
+        <BrochureFront
+          photo={photo} tag="For Lease" address="Midtown · New York, NY"
+          name="Bryant Park Tower"
+          intro="A landmark Midtown repositioning with contiguous floors immediately available."
+          facts={facts} />
+      </div>
+      <div className="page-wrap">
+        <BrochureBack
+          heading="Best-in-class space, moments from Bryant Park"
+          description={description} spec={spec} advisers={advisers} disclaimer={disclaimer} />
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

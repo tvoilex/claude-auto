@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Form Inputs" subtitle="Text field · select · checkbox — square, hairline" viewport="700x260" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Form Inputs</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin:0; padding:26px; background:var(--bg-1); color:var(--fg-1); font-family:var(--font-body); }
+  .field { margin-bottom:16px; max-width:420px; }
+  label { display:block; font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cbre-black-50); margin-bottom:6px; }
+  input[type=text], select { width:100%; box-sizing:border-box; font-family:var(--font-body); font-size:14px;
+    padding:11px 12px; border:1px solid var(--border-subtle); border-radius:var(--radius-2); background:#fff; color:var(--fg-1); }
+  input[type=text]:focus, select:focus { outline:0; border-color:var(--cbre-green); box-shadow:0 0 0 2px rgba(0,106,77,.15); }
+  .check { display:flex; align-items:center; gap:10px; font-size:14px; }
+  .box { width:16px; height:16px; border:1px solid var(--cbre-green); background:var(--cbre-green); position:relative; }
+  .box::after { content:""; position:absolute; left:5px; top:1px; width:4px; height:9px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+</style>
+</head>
+<body>
+  <div class="field"><label>Property Name</label><input type="text" value="Beltway 8 Corporate Centre"></div>
+  <div class="field"><label>Property Type</label><select><option>Office</option><option>Industrial</option><option>Retail</option><option>Multi-Housing</option></select></div>
+  <div class="field"><div class="check"><span class="box"></span> Email me new Capital Markets listings</div></div>
+</body>
+</html>

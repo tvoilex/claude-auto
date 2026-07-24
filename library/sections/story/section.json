@@ -1,0 +1,147 @@
+{
+  "type": "story",
+  "label": "Story / Intro",
+  "description": "Narrative openers and editorial lead-ins that set up a section — a photo beside an oversized section number, a centered image with a protected body, a giant numeral, an oversized pull-quote, a stat-reinforced lead, a cinematic full-bleed, a classic magazine deck, a photo-dominant frame with an elevated copy card, a drop-initial editorial lead, plus chapter cards and dividers, a letter with a signature line, a checklist intro, a question-led opener, a split manifesto, a brand band, a photo-caption essay, a two-voice comparison, a timeline teaser, and a vertical rail. Use for section intros, story openers, overviews, and about/positioning copy.",
+  "category": "content",
+  "defaultVariant": "story-image-number",
+  "variantLabels": {
+    "story-big-number-a": "Number-Led Opener",
+    "story-big-number-b": "Big Number · B",
+    "story-big-number-c": "Big Number · C",
+    "story-brand-band": "Brand Band",
+    "story-brand-band-b": "Brand Band · B",
+    "story-brand-band-c": "Brand Band · C",
+    "story-centered-image-a": "Centered Editorial",
+    "story-centered-image-b": "Centered Image · B",
+    "story-centered-image-c": "Centered Image · C",
+    "story-chapter-card": "Chapter Card",
+    "story-chapter-card-b": "Chapter Card · B",
+    "story-chapter-card-c": "Chapter Card · C",
+    "story-chapter-divider": "Chapter Divider",
+    "story-chapter-divider-b": "Chapter Divider · B",
+    "story-chapter-divider-c": "Chapter Divider · C",
+    "story-checklist": "Checklist Intro",
+    "story-checklist-b": "Checklist Intro · B",
+    "story-checklist-c": "Checklist Intro · C",
+    "story-cinematic-a": "Cinematic Full-Bleed",
+    "story-cinematic-b": "Cinematic · B",
+    "story-cinematic-c": "Cinematic · C",
+    "story-dropcap": "Drop-cap lead-in",
+    "story-image-number-a": "Image + Numeral",
+    "story-image-number-b": "Image Number · B",
+    "story-image-number-c": "Image Number · C",
+    "story-letter": "Letter",
+    "story-letter-b": "Letter · B",
+    "story-letter-c": "Letter · C",
+    "story-magazine-deck-a": "Magazine Deck II",
+    "story-magazine-deck-b": "Magazine Deck · B",
+    "story-magazine-deck-c": "Magazine Deck · C",
+    "story-overlap": "Overlap card",
+    "story-photo-essay": "Photo Essay",
+    "story-photo-essay-b": "Photo Essay · B",
+    "story-photo-essay-c": "Photo Essay · C",
+    "story-pullstat-a": "Pull-Stat Opener",
+    "story-pullstat-b": "Pullstat · B",
+    "story-pullstat-c": "Pullstat · C",
+    "story-question": "Question-Led",
+    "story-question-b": "Question-Led · B",
+    "story-question-c": "Question-Led · C",
+    "story-quote-opener-a": "Quote Opener II",
+    "story-quote-opener-b": "Quote Opener · B",
+    "story-quote-opener-c": "Quote Opener · C",
+    "story-split-manifesto": "Split Manifesto",
+    "story-split-manifesto-b": "Split Manifesto · B",
+    "story-split-manifesto-c": "Split Manifesto · C",
+    "story-stat-anchor": "Stat Anchor",
+    "story-stat-anchor-b": "Stat Anchor · B",
+    "story-stat-anchor-c": "Stat Anchor · C",
+    "story-timeline-teaser": "Timeline Teaser",
+    "story-timeline-teaser-b": "Timeline Teaser · B",
+    "story-timeline-teaser-c": "Timeline Teaser · C",
+    "story-triptych": "Story Triptych",
+    "story-triptych-b": "Story Triptych · B",
+    "story-triptych-c": "Story Triptych · C",
+    "story-two-voice": "Two Voices",
+    "story-two-voice-b": "Two Voices · B",
+    "story-two-voice-c": "Two Voices · C",
+    "story-vertical-rail": "Vertical Rail",
+    "story-vertical-rail-b": "Vertical Rail · B",
+    "story-vertical-rail-c": "Vertical Rail · C"
+  },
+  "slots": [
+    {
+      "role": "copy.eyebrow",
+      "kind": "text",
+      "cardinality": "one",
+      "required": false,
+      "label": "Eyebrow"
+    },
+    {
+      "role": "copy.heading",
+      "kind": "richtext",
+      "cardinality": "one",
+      "required": false,
+      "label": "Heading"
+    },
+    {
+      "role": "copy.body",
+      "kind": "richtext",
+      "cardinality": "one",
+      "required": false,
+      "label": "Body"
+    },
+    {
+      "role": "copy.quote",
+      "kind": "richtext",
+      "cardinality": "one",
+      "required": false,
+      "label": "Quote"
+    },
+    {
+      "role": "media.photo",
+      "kind": "image",
+      "cardinality": "many",
+      "required": false,
+      "label": "Photo"
+    },
+    {
+      "role": "metric.value",
+      "kind": "text",
+      "cardinality": "many",
+      "required": false,
+      "label": "Metric value"
+    },
+    {
+      "role": "metric.label",
+      "kind": "text",
+      "cardinality": "many",
+      "required": false,
+      "label": "Metric label"
+    },
+    {
+      "role": "copy.byline",
+      "kind": "text",
+      "cardinality": "one",
+      "required": false,
+      "label": "Byline / attribution"
+    },
+    {
+      "role": "media.caption",
+      "kind": "text",
+      "cardinality": "many",
+      "required": false,
+      "label": "Photo caption"
+    },
+    {
+      "role": "highlight.title",
+      "kind": "text",
+      "cardinality": "many",
+      "required": false,
+      "label": "List item"
+    }
+  ],
+  "capacities": {
+    "photo": 2,
+    "metric": 3
+  }
+}

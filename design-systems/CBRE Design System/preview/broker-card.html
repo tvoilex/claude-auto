@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Broker Card" subtitle="Contact tile — headshot, title, direct line" viewport="700x230" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Broker Card</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin:0; padding:22px; background:var(--bg-2); font-family:var(--font-body); color:var(--fg-1); }
+  .card { background:#fff; max-width:360px; display:flex; gap:16px; padding:18px; border-top:2px solid var(--cbre-green); box-shadow:var(--shadow-1); }
+  .av { width:76px; height:76px; flex-shrink:0; background:linear-gradient(135deg,#8aa0b4,#5c6b7a); filter:grayscale(1); }
+  .name { font-size:16px; font-weight:700; line-height:1.1; }
+  .title { font-size:11px; color:var(--cbre-black-50); letter-spacing:.06em; margin:4px 0 12px; }
+  .contact { font-size:12px; line-height:1.6; }
+  .contact .k { color:var(--cbre-black-50); display:inline-block; width:16px; }
+  .contact a { color:var(--cbre-green); text-decoration:none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="av"></div>
+    <div>
+      <div class="name">William Hedman</div>
+      <div class="title">Senior Managing Director · Capital Markets</div>
+      <div class="contact">
+        <div><span class="k">T</span> 212.555.0142</div>
+        <div><span class="k">@</span> <a href="#">william.hedman@cbre.com</a></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

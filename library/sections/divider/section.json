@@ -1,0 +1,26 @@
+{
+  "type": "divider",
+  "label": "Divider / TOC / Legal",
+  "description": "Chapter dividers, tables of contents, disclaimers, and closing pages that give long documents structure — a numbered chapter divider, a two-column table of contents, a classic contents list with dotted leader lines to page numbers, a dense legal disclaimer page, and a dark closing back cover with a contact line. Use for section openers, tables of contents, confidentiality/legal pages, and back covers.",
+  "category": "structure",
+  "defaultVariant": "divider-toc",
+  "variantLabels": {
+    "divider-number": "Numbered Chapter",
+    "divider-toc": "Two-Column Contents",
+    "divider-toc-dots": "Contents · Leader Dots",
+    "divider-legal": "Legal Disclaimer",
+    "divider-backcover": "Back Cover"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow / chapter number" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading / title" },
+    { "role": "copy.subhead", "kind": "text", "cardinality": "one", "required": false, "label": "Subhead / contact line" },
+    { "role": "copy.body", "kind": "richtext", "cardinality": "one", "required": false, "label": "Lead-in / tagline" },
+    { "role": "copy.quote", "kind": "richtext", "cardinality": "one", "required": false, "label": "Interlude quote" },
+    { "role": "toc.label", "kind": "text", "cardinality": "many", "required": false, "label": "Contents entry" },
+    { "role": "toc.page", "kind": "text", "cardinality": "many", "required": false, "label": "Page number" },
+    { "role": "legal.text", "kind": "richtext", "cardinality": "one", "required": false, "label": "Legal / disclaimer text" },
+    { "role": "media.photo", "kind": "image", "cardinality": "one", "required": false, "label": "Divider photo" }
+  ],
+  "capacities": { "toc": 6 }
+}

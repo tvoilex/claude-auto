@@ -1,0 +1,238 @@
+/* divider — chapter openers, tables of contents, legal pages, back covers.
+   Scoped to [data-component="divider"]. These are structural/typographic pages:
+   restraint, hierarchy, and generous whitespace matter more than density. Brand
+   comes entirely from --tpl-* tokens with achromatic fallbacks; #fff and
+   rgba(255,255,255,…) appear ONLY as contrast text/hairlines over the --tpl-dark
+   back-cover field. The TOC repeat unit emits toc.label THEN toc.page in every
+   contents variant — placement (page-led index vs leader-dot row) is done in CSS
+   with grid-column, never in the markup, so layout swaps stay lossless. */
+
+[data-component="divider"] {
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+/* optional text roles collapse when unfilled so bare slots leave no gap */
+[data-component="divider"] [data-role="copy.eyebrow"]:empty,
+[data-component="divider"] [data-role="copy.heading"]:empty,
+[data-component="divider"] [data-role="copy.subhead"]:empty,
+[data-component="divider"] [data-role="copy.body"]:empty,
+[data-component="divider"] [data-role="copy.quote"]:empty,
+[data-component="divider"] [data-role="legal.text"]:empty { display: none; }
+
+/* shared eyebrow + heading defaults (contents & legal heads); number/back-cover override) */
+[data-component="divider"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="divider"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: var(--tpl-heading, #111116);
+  text-wrap: balance;
+}
+
+/* shared contents head (two-column + leader-dots variants) */
+[data-component="divider"] [data-type="toc-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* --- divider-number: oversized chapter number, title, lead-in, thin rule ---- */
+[data-component="divider"] [data-type="divider-number"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(18px, 2.4vw, 30px);
+  min-height: clamp(360px, 42vw, 460px);
+  padding: clamp(24px, 4vw, 52px) 0;
+}
+[data-component="divider"] [data-type="divider-number"] [data-role="copy.eyebrow"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(54px, 12vw, 104px);
+  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: var(--tpl-accent, #2b2b31);
+  max-width: 15ch;
+}
+[data-component="divider"] [data-type="chapter-rule"] {
+  width: 68px;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="divider"] [data-type="divider-number"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.6vw, 40px);
+  max-width: 20ch;
+}
+[data-component="divider"] [data-type="divider-number"] [data-role="copy.body"] {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.55;
+  color: var(--tpl-muted, #6b6b76);
+  max-width: 54ch;
+}
+
+/* --- divider-toc: page-led, two-column index ------------------------------- */
+[data-component="divider"] [data-type="divider-toc"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 34px);
+  min-height: clamp(300px, 34vw, 380px);
+}
+[data-component="divider"] [data-type="toc-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(28px, 5vw, 64px);
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="divider"] [data-type="toc-entry"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="divider"] [data-type="toc-entry"] [data-role="toc.page"] {
+  grid-column: 1;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="divider"] [data-type="toc-entry"] [data-role="toc.label"] {
+  grid-column: 2;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+
+/* --- divider-toc-dots: classic contents, dotted leader to the page number --- */
+[data-component="divider"] [data-type="divider-toc-dots"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 34px);
+  min-height: clamp(300px, 34vw, 380px);
+}
+[data-component="divider"] [data-type="toc-leader-list"] {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="divider"] [data-type="toc-leader-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="divider"] [data-type="toc-leader-row"]:last-child { border-bottom: 0; }
+[data-component="divider"] [data-type="toc-leader-row"]::before { /* the leader dots filling the gap */
+  content: "";
+  grid-column: 2;
+  align-self: end;
+  height: 0;
+  margin-bottom: 6px;
+  border-bottom: 2px dotted var(--tpl-line, #dcdce0);
+}
+[data-component="divider"] [data-type="toc-leader-row"] [data-role="toc.label"] {
+  grid-column: 1;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="divider"] [data-type="toc-leader-row"] [data-role="toc.page"] {
+  grid-column: 3;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* --- divider-legal: dense multi-column disclaimer small print --------------- */
+[data-component="divider"] [data-type="divider-legal"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.6vw, 28px);
+}
+[data-component="divider"] [data-type="legal-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-component="divider"] [data-type="divider-legal"] [data-role="legal.text"] {
+  columns: 2;
+  column-gap: clamp(24px, 4vw, 40px);
+  column-rule: 1px solid var(--tpl-line, #dcdce0);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  padding-top: clamp(14px, 2vw, 20px);
+  font-size: 11px;
+  line-height: 1.62;
+  text-align: justify;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="divider"] [data-type="divider-legal"] [data-role="legal.text"] p { margin: 0 0 9px; }
+[data-component="divider"] [data-type="divider-legal"] [data-role="legal.text"] :first-child { margin-top: 0; }
+
+/* --- divider-backcover: dark closing field, contact line at the foot -------- */
+[data-component="divider"] [data-type="divider-backcover"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(24px, 4vw, 44px);
+  min-height: clamp(380px, 46vw, 500px);
+  padding: clamp(30px, 4.5vw, 58px);
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="divider"] [data-type="divider-backcover"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  opacity: 0.6;
+  letter-spacing: 0.2em;
+}
+[data-component="divider"] [data-type="back-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vw, 22px);
+}
+[data-component="divider"] [data-type="back-head"]::before { /* accent spark rule above the name */
+  content: "";
+  width: 60px;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="divider"] [data-type="back-head"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 0.99;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+}
+[data-component="divider"] [data-type="back-head"] [data-role="copy.body"] {
+  color: rgba(245, 245, 247, 0.74);
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.5;
+  max-width: 44ch;
+}
+[data-component="divider"] [data-type="divider-backcover"] [data-role="copy.subhead"] {
+  padding-top: 16px;
+  border-top: 1px solid rgba(245, 245, 247, 0.18);
+  color: rgba(245, 245, 247, 0.66);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}

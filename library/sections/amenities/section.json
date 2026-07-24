@@ -1,0 +1,19 @@
+{
+  "type": "amenities",
+  "label": "Amenities / Features",
+  "description": "Building amenities and feature highlights preserved across visual alternatives — compact columns, stacked icon rows, a premium dark grid, a badge wall, paired photo cards, a distance/walk-time ledger, a flowing chip cloud, an editorial numbered ledger with accent index numerals, or one featured amenity shown large with its photo beside a compact list. Use for amenity lists, feature highlights, building specs to skim, and neighborhood conveniences.",
+  "category": "content",
+  "defaultVariant": "amenities-columns",
+  "variantLabels": {
+    "amenities-ledger": "Numbered ledger",
+    "amenities-feature": "Featured amenity"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "amenity.name", "kind": "text", "cardinality": "many", "required": true, "label": "Amenity name" },
+    { "role": "amenity.body", "kind": "text", "cardinality": "many", "required": true, "label": "Amenity description" },
+    { "role": "amenity.photo", "kind": "image", "cardinality": "many", "required": false, "label": "Amenity photo" }
+  ],
+  "capacities": { "amenity": 4 }
+}

@@ -1,0 +1,4475 @@
+/* hero — cover / title systems. Scoped to [data-component="hero"].
+   Nine cover layouts share one slot contract (eyebrow · heading · subhead · one
+   photo · up to 4 metrics). Brand comes only from --tpl-* tokens with achromatic
+   fallbacks; #fff and rgba(255,255,255,…) appear ONLY as text/scrim/hairlines over
+   a photo or a --tpl-dark field (contrast, not brand). figure{margin:0}; photos
+   cover inside aspect-ratio / absolute boxes. The metric repeat unit emits
+   value-then-label in every variant (value sits on top via normal column flow),
+   so swapping stat <-> glass-data stays lossless. */
+[data-component="hero"] {
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="hero"] figure { margin: 0; }
+[data-component="hero"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+}
+/* --- shared roles --------------------------------------------------------- */
+[data-component="hero"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-role="copy.eyebrow"]:empty { display: none; }
+[data-component="hero"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(26px, 4.5vw, 44px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  color: var(--tpl-heading, #111116);
+  text-wrap: balance;
+}
+[data-component="hero"] [data-role="copy.heading"]:empty { display: none; }
+[data-component="hero"] [data-role="copy.subhead"] {
+  font-size: clamp(13px, 1.3vw, 15px);
+  letter-spacing: 0.02em;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-role="copy.subhead"]:empty { display: none; }
+[data-component="hero"] [data-role="metric.value"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpl-heading, #111116);
+}
+[data-component="hero"] [data-role="metric.label"] {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+/* dark-surface copy: the eyebrow becomes an accent chip, heading + subhead go
+   light — these sit over a photo scrim or a --tpl-dark field, so #fff is contrast. */
+[data-component="hero"] [data-type="cover-copy"] [data-role="copy.eyebrow"],
+[data-component="hero"] [data-type="stat-copy"] [data-role="copy.eyebrow"],
+[data-component="hero"] [data-type="glass-panel"] [data-role="copy.eyebrow"],
+[data-component="hero"] [data-type="duo-copy"] [data-role="copy.eyebrow"],
+[data-component="hero"] [data-type="index-head"] [data-role="copy.eyebrow"],
+[data-component="hero"] [data-type="hero-solid"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="cover-copy"] [data-role="copy.heading"],
+[data-component="hero"] [data-type="stat-copy"] [data-role="copy.heading"],
+[data-component="hero"] [data-type="glass-panel"] [data-role="copy.heading"],
+[data-component="hero"] [data-type="duo-copy"] [data-role="copy.heading"] {
+  color: #fff;
+}
+[data-component="hero"] [data-type="cover-copy"] [data-role="copy.subhead"],
+[data-component="hero"] [data-type="stat-copy"] [data-role="copy.subhead"],
+[data-component="hero"] [data-type="glass-panel"] [data-role="copy.subhead"],
+[data-component="hero"] [data-type="duo-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+/* --- hero-cover: full-bleed photo, bottom scrim, copy lower-left ---------- */
+[data-component="hero"] [data-type="hero-cover"] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-cover"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-cover"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.15) 46%, transparent 72%);
+}
+[data-component="hero"] [data-type="cover-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: clamp(24px, 4vw, 42px);
+  max-width: 86%;
+}
+[data-component="hero"] [data-type="cover-copy"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 5vw, 46px);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+/* --- hero-split: 50/50 photo + text panel -------------------------------- */
+[data-component="hero"] [data-type="hero-split"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: clamp(340px, 38vw, 448px);
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="split-media"] { height: 100%; }
+[data-component="hero"] [data-type="split-panel"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  padding: clamp(26px, 3.5vw, 46px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="split-panel"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.4vw, 40px);
+}
+/* --- hero-band: photo block over a solid text band ----------------------- */
+[data-component="hero"] [data-type="hero-band"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="band-media"] { aspect-ratio: 16 / 9; }
+[data-component="hero"] [data-type="band-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(24px, 3.2vw, 40px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+/* --- hero-editorial: dominant photo beside a narrow rail ------------------ */
+[data-component="hero"] [data-type="hero-editorial"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 2fr);
+  gap: clamp(20px, 3vw, 40px);
+  align-items: stretch;
+  aspect-ratio: 16 / 10;
+  padding: clamp(20px, 3vw, 34px) 0 clamp(20px, 3vw, 34px) clamp(22px, 3.4vw, 40px);
+}
+[data-component="hero"] [data-type="edit-rail"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="edit-rail"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 3vw, 38px);
+}
+[data-component="hero"] [data-type="edit-media"] {
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+/* --- hero-frame: photo inset in an even margin frame, title below --------- */
+[data-component="hero"] [data-type="hero-frame"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.6vw, 32px);
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="frame-media"] { aspect-ratio: 16 / 9; }
+[data-component="hero"] [data-type="frame-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 11px;
+  padding-bottom: clamp(4px, 1vw, 12px);
+}
+[data-component="hero"] [data-type="frame-copy"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.6vw, 42px);
+}
+/* --- hero-solid: photoless dark field, oversized heading ------------------ */
+[data-component="hero"] [data-type="hero-solid"] {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+  min-height: clamp(360px, 42vw, 470px);
+  padding: clamp(30px, 4.5vw, 58px);
+  background:
+    radial-gradient(130% 105% at 86% 6%, color-mix(in srgb, var(--tpl-accent, #2b2b31) 20%, transparent), transparent 52%),
+    linear-gradient(158deg, color-mix(in srgb, var(--tpl-dark, #17171b) 88%, #fff), var(--tpl-dark, #17171b) 60%, color-mix(in srgb, var(--tpl-dark, #17171b) 82%, #000));
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-solid"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--tpl-accent, #2b2b31) 22%, var(--tpl-accent, #2b2b31) 78%, transparent);
+}
+[data-component="hero"] [data-type="hero-solid"] > * { position: relative; }
+[data-component="hero"] [data-type="hero-solid"] [data-role="copy.eyebrow"] {
+  margin-bottom: auto; /* pin the eyebrow to the top; the title anchors to the bottom */
+}
+[data-component="hero"] [data-type="hero-solid"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(38px, 7vw, 68px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  max-width: 16ch;
+}
+[data-component="hero"] [data-type="hero-solid"] [data-role="copy.subhead"] {
+  color: rgba(245, 245, 247, 0.72);
+}
+/* --- hero-stat: photo + copy over a scrim, metric strip beneath ----------- */
+[data-component="hero"] [data-type="hero-stat"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="stat-media"] {
+  position: relative;
+  display: flex;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="stat-media"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="stat-media"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 60%);
+}
+[data-component="hero"] [data-type="stat-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(20px, 3vw, 36px);
+  max-width: 86%;
+}
+[data-component="hero"] [data-type="stat-copy"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 4vw, 40px);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+[data-component="hero"] [data-type="stat-strip"] {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="stat-cell"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px 20px;
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+}
+/* --- hero-glass-data: full-bleed photo + frosted glass data panel --------- */
+[data-component="hero"] [data-type="hero-glass-data"] {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-glass-data"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-glass-data"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent 65%);
+}
+[data-component="hero"] [data-type="glass-panel"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: clamp(18px, 3vw, 34px);
+  max-width: 74%;
+  padding: clamp(20px, 2.6vw, 30px);
+  background: rgba(16, 18, 22, 0.46);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+[data-component="hero"] [data-type="glass-panel"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 3.6vw, 38px);
+}
+[data-component="hero"] [data-type="glass-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+[data-component="hero"] [data-type="glass-metric"] {
+  flex: 1 1 68px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 18px 0 0;
+}
+[data-component="hero"] [data-type="glass-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: 22px;
+}
+[data-component="hero"] [data-type="glass-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.72);
+}
+/* --- hero-duotone: grayscale photo tinted toward accent, oversized type --- */
+[data-component="hero"] [data-type="hero-duotone"] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-duotone"] > img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  filter: grayscale(1) contrast(1.05);
+}
+[data-component="hero"] [data-type="hero-duotone"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+}
+[data-component="hero"] [data-type="hero-duotone"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 60%);
+}
+[data-component="hero"] [data-type="duo-copy"] {
+  position: relative;
+  z-index: 3;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(26px, 4vw, 48px);
+  max-width: 90%;
+}
+[data-component="hero"] [data-type="duo-copy"] [data-role="copy.heading"] {
+  font-size: clamp(32px, 7vw, 60px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+/* --- hero-ribbon: full-bleed photo sliced by a solid accent ribbon --------- */
+/* The photo owns the frame; a solid accent band cuts across its lower third
+   carrying eyebrow + heading in --tpl-accent-ink; the subhead drops just below
+   on the page background. A photo hero, no metrics. */
+[data-component="hero"] [data-type="hero-ribbon"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="hero"] [data-type="ribbon-media"] {
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="ribbon-band"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: -18%;
+  padding: clamp(20px, 3vw, 34px) clamp(24px, 3.4vw, 42px);
+  /* deepened accent so the white heading on the ribbon clears WCAG-AA
+     (bright --tpl-accent alone is only ~2.5:1 under white) */
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 52%, #04222f);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+[data-component="hero"] [data-type="ribbon-band"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-accent-ink, #fff);
+  opacity: 0.78;
+}
+[data-component="hero"] [data-type="ribbon-band"] [data-role="copy.heading"] {
+  color: var(--tpl-accent-ink, #fff);
+  font-size: clamp(26px, 4.4vw, 46px);
+  line-height: 1;
+}
+[data-component="hero"] [data-type="hero-ribbon"] > [data-role="copy.subhead"] {
+  padding: 14px clamp(24px, 3.4vw, 42px) 0;
+}
+/* --- hero-index: 58/42 photo beside a dark rail with a stacked metric list - */
+[data-component="hero"] [data-type="hero-index"] {
+  display: grid;
+  grid-template-columns: 58fr 42fr;
+  min-height: clamp(360px, 44vw, 500px);
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="index-media"] { height: 100%; }
+[data-component="hero"] [data-type="index-rail"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3vw, 32px);
+  padding: clamp(24px, 3vw, 42px);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="hero"] [data-type="index-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+[data-component="hero"] [data-type="index-head"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(24px, 2.9vw, 36px);
+}
+[data-component="hero"] [data-type="index-head"] [data-role="copy.subhead"] {
+  color: rgba(245, 245, 247, 0.68);
+}
+[data-component="hero"] [data-type="index-metrics"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+[data-component="hero"] [data-type="index-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(245, 245, 247, 0.16);
+}
+[data-component="hero"] [data-type="index-metric"] [data-role="metric.value"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(23px, 2.5vw, 30px);
+}
+[data-component="hero"] [data-type="index-metric"] [data-role="metric.label"] {
+  color: rgba(245, 245, 247, 0.6);
+}
+/* --- hero-poster: photoless typographic poster + baseline metric ticker ---- */
+/* Oversized stacked display heading, a short accent rule as the spark, a tracked
+   eyebrow above and subhead below; a thin baseline ticker marches the metrics
+   along the foot. Airy, print-first. */
+[data-component="hero"] [data-type="hero-poster"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.4vw, 30px);
+  min-height: clamp(360px, 44vw, 500px);
+  padding: clamp(30px, 4.5vw, 60px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="poster-head"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 1.8vw, 22px);
+}
+[data-component="hero"] [data-type="poster-head"]::before {
+  content: '';
+  width: 56px;
+  height: 4px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="poster-head"] [data-role="copy.eyebrow"] {
+  letter-spacing: 0.22em;
+}
+[data-component="hero"] [data-type="poster-head"] [data-role="copy.heading"] {
+  max-width: 9ch;
+  font-size: clamp(54px, 14vw, 132px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+}
+[data-component="hero"] [data-type="poster-head"] [data-role="copy.subhead"] {
+  max-width: 46ch;
+  font-size: clamp(14px, 1.5vw, 17px);
+}
+[data-component="hero"] [data-type="poster-ticker"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 4vw, 44px);
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="poster-metric"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+[data-component="hero"] [data-type="poster-metric"] [data-role="metric.value"] {
+  font-size: clamp(18px, 2vw, 23px);
+}
+[data-component="hero"] [data-type="poster-metric"] [data-role="metric.value"]::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: 0.14em;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="poster-metric"] [data-role="metric.label"] {
+  letter-spacing: 0.08em;
+}
+/* --- hero-diagonal: photo + a surface panel with a diagonal clip-path edge --- */
+/* The photo owns the left; a surface text panel is pulled over its right edge and
+   sliced by a clip-path diagonal, so the photo shows through an angular seam. A
+   short accent rule above the eyebrow is the spark. Editorial movement, no metrics. */
+[data-component="hero"] [data-type="hero-diagonal"] {
+  position: relative;
+  min-height: clamp(340px, 40vw, 462px);
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+/* photo sits full-bleed BEHIND everything so the panel's diagonal can recede
+   without exposing a page-white wedge; the surface panel overlays the right */
+[data-component="hero"] [data-type="diag-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="diag-panel"] {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 40%;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(28px, 3.6vw, 52px) clamp(24px, 3.2vw, 42px) clamp(28px, 3.6vw, 52px) clamp(42px, 6vw, 82px);
+  background: var(--tpl-surface, #f4f4f5);
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%);
+}
+[data-component="hero"] [data-type="diag-panel"]::before {
+  content: '';
+  width: 48px;
+  height: 4px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="diag-panel"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.4vw, 42px);
+}
+/* --- hero-layered: large photo + an offset surface card over the lower corner --- */
+/* Depth by overlap: the photo dominates, a solid card floats over its lower-left
+   corner and overhangs the bottom edge (box-shadow lift + reserved padding). A thin
+   accent left border is the spark. Premium, restrained, no metrics. */
+[data-component="hero"] [data-type="hero-layered"] {
+  position: relative;
+  padding-bottom: clamp(46px, 7vw, 84px);
+}
+[data-component="hero"] [data-type="layer-media"] {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="layer-card"] {
+  position: absolute;
+  left: clamp(20px, 4vw, 52px);
+  bottom: 0;
+  width: min(66%, 430px);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(22px, 2.8vw, 34px) clamp(24px, 3vw, 38px);
+  background: var(--tpl-page-bg, #fff);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.22);
+}
+[data-component="hero"] [data-type="layer-card"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 3vw, 38px);
+}
+/* --- hero-billboard: full-bleed photo, oversized centered heading, metric ticker - */
+/* The heading is anchored dead-centre over a radial+bottom scrim; a full-width metric
+   ticker marches along the very bottom edge over the photo (white text/hairlines are
+   contrast, not brand). The accent eyebrow chip is the single spark. */
+[data-component="hero"] [data-type="hero-billboard"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  padding: clamp(26px, 4vw, 48px);
+  padding-bottom: clamp(70px, 10vw, 104px);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-billboard"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-billboard"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.05) 46%, transparent 72%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.36), transparent 30%, transparent 60%, rgba(0, 0, 0, 0.74));
+}
+[data-component="hero"] [data-type="billboard-copy"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  width: min(92%, 640px);
+}
+[data-component="hero"] [data-type="billboard-copy"] [data-role="copy.eyebrow"] {
+  align-self: center;
+  padding: 5px 12px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="billboard-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(28px, 3.6vw, 46px);
+  line-height: 1.04;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="billboard-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.86);
+}
+[data-component="hero"] [data-type="billboard-ticker"] {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 0 clamp(12px, 3vw, 36px);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+[data-component="hero"] [data-type="billboard-metric"] {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+[data-component="hero"] [data-type="billboard-metric"]:last-child { border-right: 0; }
+[data-component="hero"] [data-type="billboard-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(18px, 2.4vw, 26px);
+}
+[data-component="hero"] [data-type="billboard-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.72);
+}
+/* --- hero-panel-dark: photo beside a solid --tpl-dark panel + stacked metric rows - */
+/* The dark panel leads on the left (photo on the right); copy sits top, a stacked
+   metric list pins to the bottom as horizontal value|label rows on white hairlines
+   (#fff/rgba-white are contrast on the dark fill). The accent eyebrow chip is the
+   spark. Distinct from hero-index: panel side, wider panel, horizontal metric rows. */
+[data-component="hero"] [data-type="hero-panel-dark"] {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  min-height: clamp(360px, 44vw, 500px);
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="pdark-panel"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(26px, 3.2vw, 46px);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="hero"] [data-type="pdark-panel"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="pdark-panel"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(26px, 3.1vw, 40px);
+}
+[data-component="hero"] [data-type="pdark-panel"] [data-role="copy.subhead"] {
+  color: rgba(245, 245, 247, 0.7);
+}
+[data-component="hero"] [data-type="pdark-metrics"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: auto;
+}
+[data-component="hero"] [data-type="pdark-metric"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(245, 245, 247, 0.16);
+}
+[data-component="hero"] [data-type="pdark-metric"] [data-role="metric.value"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(22px, 2.4vw, 28px);
+}
+[data-component="hero"] [data-type="pdark-metric"] [data-role="metric.label"] {
+  text-align: right;
+  color: rgba(245, 245, 247, 0.6);
+}
+[data-component="hero"] [data-type="pdark-media"] { height: 100%; overflow: hidden; }
+/* --- hero-spotlight: full-bleed photo, bottom-left copy on a bold accent bar ------ */
+/* Copy anchors lower-left behind a thick accent left bar (the spark); metrics render
+   as frosted pill chips over the bottom scrim (white text/borders are contrast). */
+[data-component="hero"] [data-type="hero-spotlight"] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-spotlight"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-spotlight"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.14) 44%, transparent 70%);
+}
+[data-component="hero"] [data-type="spot-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: clamp(24px, 4vw, 44px);
+  padding-left: clamp(16px, 2vw, 24px);
+  border-left: 4px solid var(--tpl-accent, #2b2b31);
+  max-width: 88%;
+}
+[data-component="hero"] [data-type="spot-copy"] [data-role="copy.eyebrow"] {
+  color: #fff;
+  opacity: 0.85;
+}
+[data-component="hero"] [data-type="spot-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(28px, 4.6vw, 46px);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="spot-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="hero"] [data-type="spot-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+[data-component="hero"] [data-type="spot-metric"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+[data-component="hero"] [data-type="spot-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: 14px;
+}
+[data-component="hero"] [data-type="spot-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+}
+
+/* ═══════════ Imported layouts (Composer-Sections delivery, July 2026) ═══════════ */
+
+/* ---- hero-accentblock ---- */
+/* hero-accentblock — a large SOLID accent field (left) carries the copy in
+   accent-ink; the photo flexes on the right. Bold brand-color cover. The whole
+   left column IS the accent, so the eyebrow is a plain accent-ink kicker (no chip)
+   and the title is pinned to the lower half so it dominates the field. */
+[data-component="hero"] [data-type="hero-accentblock"] {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+}
+[data-component="hero"] [data-type="ab-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vw, 14px);
+  padding: clamp(28px, 4vw, 48px);
+  /* vivid brand cyan at the top, deepening toward the lower half where the white
+     title sits, so the focal heading + subhead clear WCAG-AA on the accent field */
+  background: linear-gradient(
+    165deg,
+    var(--tpl-accent, #2b2b31) 0%,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 72%, #04222f) 42%,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 46%, #051019) 100%);
+}
+/* reversed (white) logo on the accent field */
+[data-component="hero"] [data-type="ab-copy"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-accent-ink, #fff);
+  opacity: 0.82;
+}
+[data-component="hero"] [data-type="ab-copy"] [data-role="copy.heading"] {
+  margin-top: auto; /* pin the title to the bottom half — it is the focal element */
+  color: var(--tpl-accent-ink, #fff);
+  font-size: clamp(40px, 6vw, 64px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+[data-component="hero"] [data-type="ab-copy"] [data-role="copy.subhead"] {
+  max-width: 30ch;
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-component="hero"] [data-type="ab-media"] {
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---- hero-aperture ---- */
+/* --- hero-aperture: the crisp photo is seen through an angular APERTURE cut into
+   a translucent blue-tinted framing veil (clip-path donut = full field MINUS the
+   tilted window). A second donut hugs the aperture edge as a blue-to-orange accent
+   ring — both accents frame the opening. The title sits inside the aperture on a
+   dark scrim (white copy, blue eyebrow chip). Diagonal aperture + transparency
+   framing; photo is full-bleed behind so no seam ever exposes the page. --- */
+[data-component="hero"] [data-type="hero-aperture"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+}
+/* crisp full-bleed photo behind everything */
+[data-component="hero"] [data-type="apt-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* translucent blue-tinted veil with the angular window knocked out (donut) */
+[data-component="hero"] [data-type="apt-frame"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 20%, rgba(6, 10, 16, 0.72));
+  -webkit-backdrop-filter: blur(2px) saturate(0.92);
+  backdrop-filter: blur(2px) saturate(0.92);
+  clip-path: polygon(
+    0% 0%, 0% 100%, 100% 100%, 100% 0%, 0% 0%,
+    14% 13%, 11% 81%, 84% 87%, 87% 19%, 14% 13%);
+}
+/* blue-to-orange accent ring hugging the aperture edge (donut between two windows) */
+[data-component="hero"] [data-type="apt-ring"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(135deg,
+    var(--tpl-accent, #2b2b31) 0 45%,
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 55% 100%);
+  clip-path: polygon(
+    11% 10%, 8% 84%, 87% 90%, 90% 16%, 11% 10%,
+    14% 13%, 87% 19%, 84% 87%, 11% 81%, 14% 13%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+}
+/* title inside the aperture, on a compact dark scrim plate */
+[data-component="hero"] [data-type="apt-copy"] {
+  position: absolute;
+  z-index: 3;
+  left: clamp(58px, 15%, 132px);
+  bottom: clamp(50px, 11vw, 94px);
+  width: min(64%, 410px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(16px, 2vw, 24px) clamp(18px, 2.2vw, 26px);
+  background: linear-gradient(180deg, rgba(6, 10, 16, 0.34), rgba(6, 10, 16, 0.7));
+  border-left: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="apt-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="apt-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(26px, 3.6vw, 42px);
+  line-height: 1;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+}
+[data-component="hero"] [data-type="apt-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---- hero-arch ---- */
+/* hero-arch (portrait) — photo masked into a large arched window on a surface panel
+   with a generous margin; eyebrow + title + subhead centered below on the light
+   surface (dark copy, ink logo). The arched media flexes to fill remaining height. */
+[data-component="hero"] [data-type="hero-arch"] {
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3vw, 26px);
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="arch-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 999px 999px var(--tpl-radius, 0) var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="arch-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding-bottom: clamp(6px, 1.5vw, 14px);
+}
+[data-component="hero"] [data-type="arch-copy"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 5.4vw, 42px);
+}
+[data-component="hero"] [data-type="arch-copy"] [data-role="copy.subhead"] {
+  max-width: 38ch;
+}
+
+/* ---- hero-baseline ---- */
+/* --- hero-baseline: the inverse band. Eyebrow + title + subhead sit on a
+   --tpl-surface zone at the TOP, a full-width photo is anchored to the BOTTOM and
+   flexes to fill. Clean top-copy / bottom-photo split — the mirror of hero-band
+   (photo top, copy bottom). The accent bottom rule is the baseline seam + spark.
+   Dark copy on the surface, ink logo. */
+[data-component="hero"] [data-type="hero-baseline"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="base-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(26px, 3.4vw, 44px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-bottom: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="base-head"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 4vw, 44px);
+}
+[data-component="hero"] [data-type="base-head"] [data-role="copy.subhead"] {
+  max-width: 62ch;
+}
+[data-component="hero"] [data-type="base-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- hero-bracket ---- */
+/* hero-bracket — the photo is framed by two oversized accent bracket rules "[" "]"
+   flanking left and right (thick accent L-rules built from borders); eyebrow + title
+   sit below on a light surface, with a metric row along the foot. Editorial bracket
+   motif, the brackets are the single accent spark. Dark copy, ink logo. */
+[data-component="hero"] [data-type="hero-bracket"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vw, 24px);
+  padding: clamp(24px, 3.2vw, 40px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="br-frame"] {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  padding: 0 clamp(26px, 4vw, 52px);
+}
+[data-component="hero"] [data-type="br-frame"]::before,
+[data-component="hero"] [data-type="br-frame"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(18px, 2.4vw, 30px);
+  border: 6px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="br-frame"]::before { left: 0; border-right: 0; }
+[data-component="hero"] [data-type="br-frame"]::after { right: 0; border-left: 0; }
+[data-component="hero"] [data-type="br-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="br-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.2vw, 13px);
+}
+[data-component="hero"] [data-type="br-copy"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 4.4vw, 50px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+[data-component="hero"] [data-type="br-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 3vw, 36px);
+  padding-top: clamp(12px, 1.6vw, 16px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="br-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="br-metric"] [data-role="metric.value"] {
+  font-size: clamp(19px, 2.1vw, 25px);
+}
+
+/* ---- hero-chevron ---- */
+/* --- hero-chevron: full-bleed photo with a bold accent parallelogram band
+   sweeping diagonally across it, carrying the title in --tpl-accent-ink. One
+   strong diagonal gesture. Distinct from hero-diagonal (a photo|panel split with
+   a vertical seam) — here the photo owns the whole frame and the accent band is
+   an angled overlay. White logo on the band; no metrics. */
+[data-component="hero"] [data-type="hero-chevron"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="hero-chevron"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="chev-band"] {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  /* the slanted top edge is the chevron: it drops from left to right across the photo,
+     leaving the skyline reading above it */
+  clip-path: polygon(0 54%, 100% 22%, 100% 100%, 0 100%);
+  background: linear-gradient(116deg,
+      var(--tpl-accent, #2b2b31),
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 72%, #000));
+}
+[data-component="hero"] [data-type="chev-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(24px, 3.4vw, 44px);
+  padding-top: clamp(26px, 3.6vw, 44px);
+  max-width: 82%;
+}
+[data-component="hero"] [data-type="chev-copy"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-accent-ink, #fff);
+  opacity: 0.82;
+}
+[data-component="hero"] [data-type="chev-copy"] [data-role="copy.heading"] {
+  color: var(--tpl-accent-ink, #fff);
+  font-size: clamp(30px, 4.6vw, 48px);
+  line-height: 1.0;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.22);
+}
+[data-component="hero"] [data-type="chev-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* ---- hero-cinema ---- */
+/* hero-cinema — cinematic letterbox. The photo fills the middle and flexes; solid
+   --tpl-dark bars frame it top and bottom. Eyebrow + title sit in the LOWER bar with
+   a small inline metric strip. White copy on the dark bars, white logo. A thin accent
+   keyline seams the photo to the lower bar (the single spark). */
+[data-component="hero"] [data-type="hero-cinema"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="hero"] [data-type="cinema-bar-top"] {
+  flex: 0 0 auto;
+  height: clamp(30px, 7vw, 50px);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="hero"] [data-type="cinema-media"] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* accent keyline — the single spark */
+[data-component="hero"] [data-type="cinema-media"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="cinema-copy"] {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 13px);
+  padding: clamp(18px, 3.6vw, 30px) clamp(20px, 4.5vw, 38px) clamp(20px, 4vw, 32px);
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="hero"] [data-type="cinema-copy"] [data-role="copy.eyebrow"] {
+  color: rgba(245, 245, 247, 0.72);
+}
+[data-component="hero"] [data-type="cinema-copy"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(26px, 5.6vw, 42px);
+  line-height: 1.02;
+}
+[data-component="hero"] [data-type="cinema-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 3vw, 26px);
+  margin-top: clamp(4px, 1vw, 8px);
+  padding-top: clamp(10px, 1.6vw, 14px);
+  border-top: 1px solid rgba(245, 245, 247, 0.16);
+}
+[data-component="hero"] [data-type="cinema-metric"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+[data-component="hero"] [data-type="cinema-metric"] [data-role="metric.value"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(15px, 1.9vw, 18px);
+}
+[data-component="hero"] [data-type="cinema-metric"] [data-role="metric.label"] {
+  color: rgba(245, 245, 247, 0.6);
+  font-size: 10px;
+}
+
+/* ---- hero-columns ---- */
+/* --- hero-columns: magazine article opener — a photo header band across the top
+   (flexes, capped), the title below, then the subhead flows in two text columns with
+   an accent drop-cap first letter, plus a metric row. Light surface, dark copy, ink
+   logo. Accent spark = the drop cap. --- */
+[data-component="hero"] [data-type="hero-columns"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="cols-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: clamp(180px, 36vw, 280px);
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="cols-body"] {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.2vw, 13px);
+  padding: clamp(20px, 3vw, 36px);
+}
+[data-component="hero"] [data-type="cols-body"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-type="cols-body"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.02;
+}
+[data-component="hero"] [data-type="cols-body"] [data-role="copy.subhead"] {
+  display: block;
+  column-count: 2;
+  column-gap: clamp(20px, 3vw, 40px);
+  font-size: clamp(13px, 1.4vw, 15px);
+  line-height: 1.5;
+  color: var(--tpl-ink, #27272a);
+}
+[data-component="hero"] [data-type="cols-body"] [data-role="copy.subhead"]::first-letter {
+  float: left;
+  margin: 3px 8px 0 0;
+  font-family: var(--tpl-font-display, serif);
+  font-weight: 700;
+  font-size: clamp(38px, 5vw, 56px);
+  line-height: 0.78;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="cols-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3vw, 40px);
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="cols-metric"] {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+[data-component="hero"] [data-type="cols-metric"] [data-role="metric.value"] {
+  font-size: clamp(17px, 1.9vw, 22px);
+}
+
+/* ---- hero-contact ---- */
+/* hero-contact — photo on the left; a restrained page-bg card on the right reads
+   like a contact / inquiry panel: title + subhead, a hairline divider, a mono
+   locator line (the eyebrow), and a row of metric chips. Dark copy, ink logo. */
+[data-component="hero"] [data-type="hero-contact"] {
+  display: grid;
+  grid-template-columns: 0.86fr 1.02fr;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="ct-media"] {
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="ct-card"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(11px, 1.5vw, 15px);
+  padding: clamp(26px, 3.4vw, 44px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="ct-card"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.2vw, 38px);
+}
+[data-component="hero"] [data-type="ct-card"] [data-role="copy.subhead"] {
+  max-width: 34ch;
+}
+[data-component="hero"] [data-type="ct-detail"] {
+  padding-top: clamp(12px, 1.6vw, 16px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="ct-detail"] [data-role="copy.eyebrow"] {
+  font-family: var(--tpl-font-mono, ui-monospace, monospace);
+  letter-spacing: 0.12em;
+}
+[data-component="hero"] [data-type="ct-chips"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+[data-component="hero"] [data-type="ct-chip"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 13px;
+  background: var(--tpl-surface, #f4f4f5);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="ct-chip"] [data-role="metric.value"] {
+  font-size: 16px;
+}
+[data-component="hero"] [data-type="ct-chip"] [data-role="metric.label"] {
+  font-size: 10px;
+}
+
+/* ---- hero-crossblend ---- */
+/* --- hero-crossblend: one full-bleed photo split by a diagonal seam into two tinted
+   zones. The photo sits full-bleed BEHIND everything; a blue-tinted plane clips the
+   left of the seam and an orange-tinted plane clips the right, each a gradient that
+   is saturated at its outer edge and FADES TO CLEAR toward the seam, so the two tints
+   dissolve into the untouched photo where they meet. A narrow frosted (backdrop-blur)
+   band rides the seam as the translucent blend, and a soft central scrim seats the
+   white centred title. Diagonal = the seam; transparency = the fading tints + frosted
+   seam + scrim. Blue leads left, orange supports right; a blue->orange rule under the
+   eyebrow echoes the split. No page-gap risk: photo underlays the whole frame. --- */
+[data-component="hero"] [data-type="hero-crossblend"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="cb-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="cb-blue"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+  background: linear-gradient(96deg,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 56%, transparent),
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 14%, transparent) 56%,
+    transparent 84%);
+}
+[data-component="hero"] [data-type="cb-orange"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+  background: linear-gradient(96deg,
+    transparent 16%,
+    color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 14%, transparent) 44%,
+    color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 60%, transparent));
+}
+[data-component="hero"] [data-type="cb-seam"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  clip-path: polygon(54% 0, 61% 0, 45% 100%, 38% 100%);
+  background: linear-gradient(96deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+  -webkit-backdrop-filter: blur(3px) brightness(1.04);
+  backdrop-filter: blur(3px) brightness(1.04);
+}
+[data-component="hero"] [data-type="cb-scrim"] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(56% 64% at 50% 50%, rgba(8, 11, 16, 0.72), rgba(8, 11, 16, 0.3) 55%, transparent 77%);
+}
+[data-component="hero"] [data-type="cb-copy"] {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(26px, 4vw, 52px);
+}
+[data-component="hero"] [data-type="cb-copy"] [data-role="copy.eyebrow"] {
+  color: #fff;
+  opacity: 0.9;
+  letter-spacing: 0.22em;
+}
+[data-component="hero"] [data-type="cb-copy"] [data-role="copy.eyebrow"]::after {
+  content: '';
+  display: block;
+  width: 62px;
+  height: 3px;
+  margin: 12px auto 2px;
+  background: linear-gradient(90deg, var(--tpl-accent, #2b2b31), var(--tpl-accent-2, var(--tpl-accent, #2b2b31)));
+}
+[data-component="hero"] [data-type="cb-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 5.4vw, 60px);
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.5);
+  max-width: 16ch;
+}
+[data-component="hero"] [data-type="cb-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 34ch;
+}
+
+/* ---- hero-cutout ---- */
+/* --- hero-cutout: full-bleed photo darkened by a translucent scrim, with a sharp
+   ANGULAR cut-out window where the crisp photo pops back through. Robust "reveal"
+   build (no polygon holes): the dark scrim covers the whole photo; a second copy of
+   the SAME photo, clipped to the inner window polygon and lifted with a drop-shadow,
+   re-reveals a crisp aligned pane; a blue->orange gradient plate clipped to a slightly
+   larger outer window shows only as an angular rim framing that pane. Title lives in
+   the darkened left zone (white). Layer = scrim + lifted cut pane; diagonal = the
+   angular window; transparency = the rgba scrim. Blue leads (gradient frame + eyebrow
+   chip), orange supports (frame + title keyline). --- */
+[data-component="hero"] [data-type="hero-cutout"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="cut-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="cut-scrim"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(92deg, rgba(6, 9, 14, 0.82) 38%, rgba(6, 9, 14, 0.5));
+}
+/* blue->orange plate clipped to the OUTER window; the crisp pane on top covers its
+   centre, leaving only an angular rim = the framed cutout edge (both accents) */
+[data-component="hero"] [data-type="cut-frame"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  /* two-stop split (not a blend) so blue and orange stay pure — a linear blend
+     between them smears through muddy green at the midpoint */
+  background: linear-gradient(122deg, var(--tpl-accent, #2b2b31) 0%, var(--tpl-accent, #2b2b31) 46%, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 54%, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 100%);
+  clip-path: polygon(46% 12%, 94% 8%, 91% 88%, 43% 92%);
+}
+/* crisp photo re-shown inside the INNER window, lifted off the scrim with a shadow */
+[data-component="hero"] [data-type="cut-window"] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  clip-path: polygon(49% 15%, 91% 11%, 88% 85%, 46% 89%);
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.5));
+}
+[data-component="hero"] [data-type="cut-copy"] {
+  position: absolute;
+  z-index: 4;
+  inset: 0 auto 0 0;
+  width: 43%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: clamp(26px, 4vw, 52px);
+}
+[data-component="hero"] [data-type="cut-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="cut-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 4.6vw, 52px);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+}
+[data-component="hero"] [data-type="cut-copy"] [data-role="copy.heading"]::after {
+  content: '';
+  display: block;
+  width: 52px;
+  height: 4px;
+  margin-top: 15px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="hero"] [data-type="cut-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---- hero-datacard ---- */
+/* --- hero-datacard: photo on the left (~60%, flexes), a solid OPAQUE data card
+   floating over the photo's right edge holding eyebrow + title + subhead + a 2x2
+   metric grid. Distinct from hero-glass-data (a frosted, blurred-over-photo panel):
+   this card is fully opaque page-bg, vertically centred, overlapping the seam for
+   depth. Dark copy, ink logo, accent top rule as the single spark. */
+[data-component="hero"] [data-type="hero-datacard"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="dcard-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  align-self: stretch;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="dcard-card"] {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: min(47%, 344px);
+  margin-left: clamp(-56px, -6vw, -30px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(24px, 3vw, 36px);
+  background: var(--tpl-page-bg, #fff);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.20);
+}
+[data-component="hero"] [data-type="dcard-card"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.2vw, 40px);
+}
+[data-component="hero"] [data-type="dcard-metrics"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="dcard-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="dcard-metric"] [data-role="metric.value"] {
+  font-size: clamp(20px, 2.4vw, 26px);
+}
+
+/* ---- hero-depthpanels ---- */
+/* --- hero-depthpanels: three floating planes stacked at different depths over one
+   full-bleed photo, each with its own shadow. Back plane = a solid ORANGE accent bar
+   with an angular (clip-path) edge that slides out from behind the title card. Mid
+   plane = a BLUE frosted-glass data panel (backdrop-blur, translucent blue-navy tint)
+   holding the metrics, upper-right. Front plane = a SOLID white title card lower-left
+   with the heading in ink (base copy, fully legible) and a blue top keyline. A soft
+   translucent scrim seats the whole stack on the photo. Layer = the shadowed z-stack;
+   diagonal = the orange bar's angular clip; transparency = the frosted glass + scrim.
+   Blue leads (glass + eyebrow + card keyline), orange supports (the bar). --- */
+[data-component="hero"] [data-type="hero-depthpanels"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="dp-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="dp-scrim"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(114deg, rgba(8, 11, 16, 0.34), transparent 44%),
+    linear-gradient(to top, rgba(8, 11, 16, 0.44), transparent 56%);
+}
+/* back plane — orange accent bar, angular edge, pokes out from behind the card */
+[data-component="hero"] [data-type="dp-bar"] {
+  position: absolute;
+  z-index: 2;
+  left: clamp(148px, 26vw, 220px);
+  bottom: clamp(66px, 11vw, 98px);
+  width: min(46%, 286px);
+  height: clamp(50px, 8vw, 66px);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+}
+/* mid plane — blue frosted-glass data panel */
+[data-component="hero"] [data-type="dp-glass"] {
+  position: absolute;
+  z-index: 3;
+  top: clamp(22px, 3.4vw, 42px);
+  right: clamp(22px, 3.4vw, 42px);
+  width: min(44%, 262px);
+  padding: clamp(16px, 2vw, 22px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 26%, rgba(8, 16, 26, 0.62));
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34);
+}
+[data-component="hero"] [data-type="dp-metrics"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+[data-component="hero"] [data-type="dp-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="dp-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(20px, 2.4vw, 26px);
+}
+[data-component="hero"] [data-type="dp-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.76);
+}
+/* front plane — solid white title card (base ink copy, blue keyline) */
+[data-component="hero"] [data-type="dp-card"] {
+  position: absolute;
+  z-index: 4;
+  left: clamp(20px, 4vw, 54px);
+  bottom: clamp(22px, 3.4vw, 44px);
+  width: min(56%, 372px);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(22px, 2.8vw, 32px);
+  background: var(--tpl-page-bg, #fff);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.38);
+}
+[data-component="hero"] [data-type="dp-card"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.3vw, 40px);
+}
+
+/* ---- hero-diag-dark ---- */
+/* --- hero-diag-dark: mirrored, dark diagonal split — the photo sits full-bleed
+   BEHIND everything; a --tpl-dark angled panel on the LEFT (clip-path) holds an
+   accent eyebrow chip + title + a stacked metric list. Because the photo underlaps
+   the whole panel, the diagonal can recede without ever exposing a page gap, and the
+   revealed photo runs as wide as the seam. White copy/logo on the dark panel. --- */
+[data-component="hero"] [data-type="hero-diag-dark"] {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(360px, 44vw, 500px);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="diagd-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="diagd-panel"] {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 52%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 15px;
+  padding: clamp(28px, 3.6vw, 52px) clamp(40px, 6vw, 80px) clamp(28px, 3.6vw, 52px) clamp(24px, 3.2vw, 44px);
+  background: var(--tpl-dark, #17171b);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+}
+[data-component="hero"] [data-type="diagd-panel"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="diagd-panel"] [data-role="copy.heading"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(26px, 3.3vw, 42px);
+}
+[data-component="hero"] [data-type="diagd-metrics"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  max-width: 72%;
+}
+[data-component="hero"] [data-type="diagd-metric"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid rgba(245, 245, 247, 0.16);
+}
+[data-component="hero"] [data-type="diagd-metric"] [data-role="metric.value"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(20px, 2.3vw, 27px);
+}
+[data-component="hero"] [data-type="diagd-metric"] [data-role="metric.label"] {
+  text-align: right;
+  color: rgba(245, 245, 247, 0.6);
+}
+
+/* ---- hero-diagglass ---- */
+/* --- hero-diagglass: diagonal composition. The photo is full-bleed BEHIND
+   everything; a clip-path DARK TRANSLUCENT panel takes the left, letting the photo
+   read raw on the right; a FROSTED GLASS panel (backdrop-blur) STRADDLES the diagonal
+   seam, holding the white title, a BLUE eyebrow chip and metrics with ORANGE ticks.
+   Full-bleed underlay = the diagonal can never expose a page-bg wedge. Blue leads
+   (chip), orange supports (metric ticks). --- */
+[data-component="hero"] [data-type="hero-diagglass"] {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="diagg-media"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* dark translucent diagonal panel on the left (photo shows through faintly) */
+[data-component="hero"] [data-type="diagg-shade"] {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(118deg, rgba(14, 17, 22, 0.86), rgba(14, 17, 22, 0.55));
+  clip-path: polygon(0 0, 60% 0, 42% 100%, 0 100%);
+}
+/* frosted glass card straddling the seam */
+[data-component="hero"] [data-type="diagg-glass"] {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 5vw, 46px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(60%, 432px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.3vw, 13px);
+  padding: clamp(20px, 3vw, 30px);
+  background: rgba(12, 15, 20, 0.46);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 26px 62px rgba(3, 8, 14, 0.52);
+}
+[data-component="hero"] [data-type="diagg-glass"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="diagg-glass"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(26px, 3.6vw, 40px);
+  text-shadow: 0 2px 16px rgba(3, 8, 14, 0.5);
+}
+[data-component="hero"] [data-type="diagg-glass"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-component="hero"] [data-type="diagg-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 2vw, 20px);
+  margin-top: clamp(3px, 0.8vw, 6px);
+  padding-top: clamp(10px, 1.4vw, 14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+[data-component="hero"] [data-type="diagg-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 3px solid var(--tpl-accent-2, #b45309); /* orange tick */
+}
+[data-component="hero"] [data-type="diagg-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(17px, 2vw, 22px);
+}
+[data-component="hero"] [data-type="diagg-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- hero-diaglayers ---- */
+/* --- hero-diaglayers: stacked diagonal planes over a full-bleed photo. A translucent
+   BLUE diagonal band (clip-path) sweeps the upper frame; a thin ORANGE diagonal keyline
+   crosses it; the title rides a clear lower scrim band (white on dark). The photo sits
+   full-bleed BEHIND everything so no seam exposes a page-bg wedge.
+   Defining moves: diagonal (blue band + orange rule) + layered transparency. --- */
+[data-component="hero"] [data-type="hero-diaglayers"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="dlay-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* translucent blue diagonal band — the leading accent plane */
+[data-component="hero"] [data-type="dlay-band"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 46%, transparent),
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 20%, transparent));
+  clip-path: polygon(0 20%, 100% 4%, 100% 44%, 0 60%);
+}
+/* thin orange diagonal keyline crossing the blue band — the supporting accent */
+[data-component="hero"] [data-type="dlay-rule"] {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 31%;
+  height: 3px;
+  background: var(--tpl-accent-2, #b45309);
+  transform: rotate(-11deg);
+  transform-origin: center;
+  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.28);
+}
+/* clear lower band: a dark scrim that carries the dominant title (white) */
+[data-component="hero"] [data-type="dlay-copy"] {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(22px, 4.4vw, 34px);
+  padding-top: clamp(46px, 12vw, 74px);
+  background: linear-gradient(to top, rgba(8, 12, 17, 0.9) 55%, rgba(8, 12, 17, 0.5) 80%, transparent);
+}
+[data-component="hero"] [data-type="dlay-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 12px;
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="dlay-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.0;
+}
+[data-component="hero"] [data-type="dlay-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="hero"] [data-type="dlay-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 1vw, 8px);
+  padding-top: clamp(12px, 1.8vw, 16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}
+[data-component="hero"] [data-type="dlay-metric"] {
+  flex: 1 1 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 8px;
+}
+[data-component="hero"] [data-type="dlay-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(18px, 3.2vw, 22px);
+}
+[data-component="hero"] [data-type="dlay-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+/* ---- hero-facet ---- */
+/* hero-facet — faceted glass over a full-bleed photo: three clipped triangular shards at
+   varying translucency — one FROSTED (backdrop-blur), one BLUE-tint, one ORANGE-tint —
+   overlap to read as cut crystal. Photo is full-bleed behind, so the angular clip seams can
+   never expose a page-white wedge. Title anchored bottom-left over a corner scrim (white).
+   Blue: the large tinted shard. Orange: the crossing shard + the eyebrow chip. */
+[data-component="hero"] [data-type="hero-facet"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="facet-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="facet-a"],
+[data-component="hero"] [data-type="facet-b"],
+[data-component="hero"] [data-type="facet-c"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* frosted shard — top-left */
+[data-component="hero"] [data-type="facet-a"] {
+  clip-path: polygon(0 0, 64% 0, 0 60%);
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+}
+/* blue-tint shard — top-right, the largest facet */
+[data-component="hero"] [data-type="facet-b"] {
+  clip-path: polygon(100% 0, 100% 64%, 26% 0);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 42%, transparent);
+}
+/* orange-tint shard — crosses the mid-right, overlapping blue for the faceted edge */
+[data-component="hero"] [data-type="facet-c"] {
+  clip-path: polygon(100% 34%, 100% 80%, 42% 44%);
+  background: color-mix(in srgb, var(--tpl-accent-2, #b45309) 40%, transparent);
+}
+/* corner scrim: darkest at bottom-left where the title sits */
+[data-component="hero"] [data-type="hero-facet"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top right, rgba(7, 10, 14, 0.86), rgba(7, 10, 14, 0.30) 42%, transparent 66%);
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="facet-copy"] {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  bottom: 0;
+  max-width: 92%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(26px, 6vw, 44px);
+}
+/* orange eyebrow chip — dark text (orange fails white; house idiom keeps dark ink on orange) */
+[data-component="hero"] [data-type="facet-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-2-ink, var(--tpl-accent-ink, #ffffff));
+  background: var(--tpl-accent-2, #b45309);
+}
+[data-component="hero"] [data-type="facet-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 9vw, 52px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.42);
+}
+[data-component="hero"] [data-type="facet-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- hero-fold ---- */
+/* hero-fold — full-bleed photo with a folded accent corner at the top-left: a
+   clip-path triangle filled with --tpl-accent carrying the eyebrow in
+   --tpl-accent-ink; the title anchored bottom-left over a scrim. Copy on dark:
+   white heading, white logo. Accent spark = the folded corner. */
+[data-component="hero"] [data-type="hero-fold"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-fold"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-fold"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.14) 46%, transparent 68%);
+}
+[data-component="hero"] [data-type="fold-corner"] {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: clamp(146px, 40vw, 184px);
+  height: clamp(146px, 40vw, 184px);
+  padding: clamp(13px, 3.2vw, 18px) clamp(15px, 3.6vw, 20px);
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  filter: drop-shadow(3px 3px 7px rgba(0, 0, 0, 0.3));
+}
+[data-component="hero"] [data-type="fold-corner"] [data-role="copy.eyebrow"] {
+  display: block;
+  max-width: 62%;
+  line-height: 1.2;
+  color: var(--tpl-accent-ink, #fff);
+  opacity: 0.95;
+}
+[data-component="hero"] [data-type="fold-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(24px, 4.2vw, 40px);
+  max-width: 90%;
+}
+[data-component="hero"] [data-type="fold-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 10.5vw, 54px);
+  line-height: 1.0;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="fold-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---- hero-framewin ---- */
+/* --- hero-framewin: layered frame + floating card + depth. Photo full-bleed; a
+   translucent BLUE-tinted frame is inset from the edges; an ORANGE corner bracket
+   hugs the top-right corner; a SOLID light title card floats over the frame's LOWER
+   edge (ink title on surface — dark on light, AA-safe) with a strong drop-shadow for
+   depth. Blue leads (frame + eyebrow), orange supports (bracket). No page-bg gap:
+   the frame is a border over the full-bleed photo, nothing is clipped away. --- */
+[data-component="hero"] [data-type="hero-framewin"] {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="framew-media"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* soft top/bottom scrim so the frame line + bracket read on a bright photo */
+[data-component="hero"] [data-type="hero-framewin"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(6, 10, 16, 0.2), transparent 26%, transparent 60%, rgba(6, 10, 16, 0.3));
+}
+[data-component="hero"] [data-type="framew-frame"] {
+  position: absolute;
+  z-index: 2;
+  inset: clamp(16px, 2.6vw, 26px);
+  border: 2px solid color-mix(in srgb, var(--tpl-accent, #2b2b31) 64%, rgba(255, 255, 255, 0.55));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 42px rgba(6, 12, 20, 0.2);
+  border-radius: var(--tpl-radius, 0);
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="framew-bracket"] {
+  position: absolute;
+  z-index: 3;
+  top: clamp(9px, 1.6vw, 18px);
+  right: clamp(9px, 1.6vw, 18px);
+  width: clamp(36px, 6vw, 54px);
+  height: clamp(36px, 6vw, 54px);
+  border-top: 3px solid var(--tpl-accent-2, #b45309);
+  border-right: 3px solid var(--tpl-accent-2, #b45309);
+  pointer-events: none;
+}
+/* solid floating title card overlapping the frame's lower edge */
+[data-component="hero"] [data-type="framew-card"] {
+  position: absolute;
+  z-index: 4;
+  left: clamp(24px, 4vw, 46px);
+  bottom: clamp(10px, 1.8vw, 16px);
+  width: min(62%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.1vw, 12px);
+  padding: clamp(18px, 2.6vw, 28px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 26px 58px rgba(4, 10, 18, 0.44);
+}
+[data-component="hero"] [data-type="framew-card"] [data-role="copy.heading"] {
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.03;
+}
+[data-component="hero"] [data-type="framew-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(14px, 2.4vw, 26px);
+  margin-top: clamp(3px, 0.8vw, 6px);
+  padding-top: clamp(10px, 1.4vw, 14px);
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="hero"] [data-type="framew-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="framew-metric"] [data-role="metric.value"] {
+  font-size: clamp(17px, 2vw, 23px);
+}
+
+/* ---- hero-glasscard ---- */
+/* --- hero-glasscard: a frosted glass card floating over a full-bleed photo.
+   Translucent dark glass (backdrop blur + white hairline) lifts off the photo on a
+   soft drop shadow; an orange diagonal wedge notches the card's top-right corner as
+   the angular spark. A blue eyebrow chip leads; the metric VALUES glow orange.
+   Defining moves: transparency (frosted glass) + layered floating depth. --- */
+[data-component="hero"] [data-type="hero-glasscard"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-glasscard"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-glasscard"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(6, 12, 18, 0.5), rgba(6, 12, 18, 0.05) 55%, transparent 78%);
+}
+[data-component="hero"] [data-type="gcard-panel"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vw, 13px);
+  margin: clamp(16px, 3.4vw, 26px);
+  padding: clamp(18px, 3.6vw, 26px);
+  background: rgba(14, 19, 27, 0.42);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+/* orange diagonal wedge notching the top-right corner (the angular spark) */
+[data-component="hero"] [data-type="gcard-panel"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(30px, 7vw, 46px);
+  height: clamp(30px, 7vw, 46px);
+  background: var(--tpl-accent-2, #b45309);
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+[data-component="hero"] [data-type="gcard-panel"] [data-role="copy.eyebrow"] {
+  position: relative;
+  align-self: flex-start;
+  padding: 5px 12px;
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+[data-component="hero"] [data-type="gcard-panel"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.0;
+}
+[data-component="hero"] [data-type="gcard-panel"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="hero"] [data-type="gcard-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: clamp(4px, 1vw, 8px);
+  padding-top: clamp(12px, 1.8vw, 16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+[data-component="hero"] [data-type="gcard-metric"] {
+  flex: 1 1 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="gcard-metric"] [data-role="metric.value"] {
+  color: var(--tpl-accent-2, #b45309);
+  font-size: clamp(19px, 3.4vw, 24px);
+}
+[data-component="hero"] [data-type="gcard-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---- hero-gradient ---- */
+/* hero-gradient — PHOTOLESS vivid accent field. A dimensional radial + linear
+   gradient built entirely from --tpl-accent via color-mix (a bright cyan glow
+   top-left over a deep accent pool) — distinct from the near-black hero-solid.
+   Centered glass eyebrow chip + oversized serif title + subhead, all in white for
+   AA contrast over the saturated field. Root fills 100% height. */
+[data-component="hero"] [data-type="hero-gradient"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+  padding: clamp(30px, 6.5vw, 54px);
+  background:
+    radial-gradient(78% 62% at 14% 8%, color-mix(in srgb, var(--tpl-accent, #2b2b31) 88%, #ffffff), transparent 46%),
+    radial-gradient(92% 82% at 90% 98%, color-mix(in srgb, var(--tpl-accent, #2b2b31) 40%, #04182a), transparent 58%),
+    linear-gradient(158deg, color-mix(in srgb, var(--tpl-accent, #2b2b31) 60%, #072a45), color-mix(in srgb, var(--tpl-accent, #2b2b31) 40%, #041d33));
+}
+[data-component="hero"] [data-type="gradient-copy"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 20px);
+  width: min(94%, 600px);
+}
+[data-component="hero"] [data-type="gradient-copy"] [data-role="copy.eyebrow"] {
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: var(--tpl-radius, 0);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+[data-component="hero"] [data-type="gradient-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(40px, 11.5vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 26px rgba(4, 18, 36, 0.32);
+}
+[data-component="hero"] [data-type="gradient-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 34ch;
+}
+
+/* ---- hero-inlay ---- */
+/* hero-inlay — a FULL-BLEED photo with a translucent frosted WHITE panel INLAID at
+   the foot-left. Depth is layered: a faint frosted plane peeks out behind-right, the
+   panel itself carries a two-stage drop-shadow, and a foot scrim lifts it off the
+   photo. A blue keyline runs the panel's left edge (white-on-blue eyebrow chip echoes
+   it); an orange folded corner-tab + orange metric divider carry the second accent. */
+[data-component="hero"] [data-type="hero-inlay"] {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="inlay-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* foot scrim so the frosted card reads against a bright sky */
+[data-component="hero"] [data-type="hero-inlay"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(8, 11, 16, 0.36), transparent 50%);
+}
+[data-component="hero"] [data-type="inlay-panel"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.4vw, 13px);
+  width: min(80%, 344px);
+  margin: clamp(20px, 4vw, 34px);
+  padding: clamp(20px, 3.2vw, 28px);
+  background: rgba(255, 255, 255, 0.83);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border-left: 3px solid var(--tpl-accent, #2b2b31); /* blue keyline */
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 2px 8px rgba(8, 11, 16, 0.18), 0 26px 58px rgba(8, 11, 16, 0.42);
+}
+/* faint second frosted plane peeking behind — layered inlay depth */
+[data-component="hero"] [data-type="inlay-panel"]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: clamp(12px, 2vw, 18px);
+  left: clamp(12px, 2vw, 18px);
+  right: calc(-1 * clamp(10px, 1.6vw, 14px));
+  bottom: calc(-1 * clamp(10px, 1.6vw, 14px));
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 18px 38px rgba(8, 11, 16, 0.30);
+}
+/* orange folded corner-tab, top-right */
+[data-component="hero"] [data-type="inlay-panel"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(26px, 4.6vw, 38px);
+  height: clamp(26px, 4.6vw, 38px);
+  background: var(--tpl-accent-2, #b45309);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+[data-component="hero"] [data-type="inlay-panel"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31); /* white on blue */
+}
+[data-component="hero"] [data-type="inlay-panel"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 6.6vw, 44px);
+  line-height: 1.02;
+}
+[data-component="hero"] [data-type="inlay-panel"] [data-role="copy.subhead"] {
+  color: var(--tpl-ink, #27272a);
+  opacity: 0.82;
+}
+[data-component="hero"] [data-type="inlay-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 1vw, 8px);
+  border-top: 2px solid var(--tpl-accent-2, #b45309); /* orange divider */
+}
+[data-component="hero"] [data-type="inlay-metric"] {
+  flex: 1 1 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: clamp(10px, 1.6vw, 13px) 12px 0 0;
+}
+[data-component="hero"] [data-type="inlay-metric"] [data-role="metric.value"] {
+  font-size: clamp(17px, 3.2vw, 21px);
+}
+
+/* ---- hero-kpi ---- */
+/* --- hero-kpi: a photo band on top carries the logo + small title over a scrim;
+   below sits a --tpl-dark strip of up to 4 BIG dominant KPI figures divided by
+   hairlines, with a single accent keyline as the spark. The numbers — not the
+   title — are the focal point. White copy on the dark strip, white logo. Distinct
+   from hero-stat: dark strip + oversized figures, not a light accent-bordered strip. */
+[data-component="hero"] [data-type="hero-kpi"] {
+  aspect-ratio: 7 / 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="kpi-media"] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="kpi-media"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="kpi-media"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.08) 48%, rgba(0, 0, 0, 0.26));
+}
+[data-component="hero"] [data-type="kpi-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(18px, 2.8vw, 34px);
+  max-width: 82%;
+}
+[data-component="hero"] [data-type="kpi-copy"] [data-role="copy.eyebrow"] {
+  color: #fff;
+  opacity: 0.85;
+  letter-spacing: 0.18em;
+}
+[data-component="hero"] [data-type="kpi-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.04;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="kpi-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="hero"] [data-type="kpi-strip"] {
+  flex: 0 0 auto;
+  display: flex;
+  background: var(--tpl-dark, #17171b);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="kpi-cell"] {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(16px, 2.4vw, 26px) clamp(12px, 1.8vw, 22px);
+  border-left: 1px solid rgba(245, 245, 247, 0.14);
+}
+[data-component="hero"] [data-type="kpi-cell"]:first-child { border-left: 0; }
+[data-component="hero"] [data-type="kpi-cell"] [data-role="metric.value"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+  font-size: clamp(30px, 4.4vw, 52px);
+  line-height: 1;
+}
+[data-component="hero"] [data-type="kpi-cell"] [data-role="metric.label"] {
+  color: rgba(245, 245, 247, 0.62);
+}
+
+/* ---- hero-layercard ---- */
+/* --- hero-layercard: full-bleed photo behind everything; a large offset FROSTED
+   translucent card floats on the right (backdrop-filter blur) holding title +
+   subhead + a 2x2 metric grid. Depth: a blue offset plane peeks lower-left behind
+   the card + a lifted drop-shadow. Blue = eyebrow chip + offset depth plane + a
+   blue veil down the photo's left; orange = metric values + the card's top rule.
+   Glass transparency: the card blurs the crisp photo beneath it. --- */
+[data-component="hero"] [data-type="hero-layercard"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+/* full-bleed photo behind the card so the frosted blur has something to sample */
+[data-component="hero"] [data-type="lcard-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="lcard-media"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* blue veil that leads on the left and thins toward the card */
+  background: linear-gradient(105deg,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 42%, rgba(8, 12, 18, 0.5)) 0%,
+    rgba(8, 12, 18, 0.28) 46%,
+    rgba(8, 12, 18, 0.12) 100%);
+}
+/* the frosted card */
+[data-component="hero"] [data-type="lcard-card"] {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: min(48%, 360px);
+  margin: clamp(20px, 3vw, 34px) clamp(22px, 3.4vw, 44px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(22px, 2.8vw, 34px);
+  background: rgba(15, 18, 24, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 3px solid var(--tpl-accent-2, #b45309);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 30px 66px rgba(0, 0, 0, 0.42), 0 6px 16px rgba(0, 0, 0, 0.28);
+}
+/* offset depth plane — a blue translucent card sitting behind, peeking lower-left */
+[data-component="hero"] [data-type="lcard-card"]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 18px;
+  left: -18px;
+  right: 18px;
+  bottom: -18px;
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 34%, transparent);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="lcard-card"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="lcard-card"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.02;
+}
+[data-component="hero"] [data-type="lcard-card"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.8);
+}
+/* 2x2 metric grid — orange values, muted-white labels */
+[data-component="hero"] [data-type="lcard-metrics"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+[data-component="hero"] [data-type="lcard-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="lcard-metric"] [data-role="metric.value"] {
+  color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  font-size: clamp(19px, 2.2vw, 25px);
+}
+[data-component="hero"] [data-type="lcard-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---- hero-ledger ---- */
+/* --- hero-ledger: editorial ledger. A thin photo strip runs across the top (flexes,
+   capped height); below, a two-column body pairs eyebrow+title+subhead on the left
+   with a metric ledger on the right — value|label rows divided by hairline --tpl-line
+   rules, the numbers set large so the figures carry weight. Light page, dark copy,
+   ink logo (inherited). Distinct from hero-stat: top strip + side ledger, not a photo
+   overlay + horizontal cells. */
+[data-component="hero"] [data-type="hero-ledger"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="ledger-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: clamp(150px, 36%, 215px);
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="ledger-body"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 0.92fr;
+  gap: clamp(22px, 4vw, 54px);
+  padding: clamp(22px, 3.4vw, 42px);
+}
+[data-component="hero"] [data-type="ledger-copy"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+[data-component="hero"] [data-type="ledger-copy"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.2vw, 40px);
+}
+[data-component="hero"] [data-type="ledger-metrics"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+[data-component="hero"] [data-type="ledger-row"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(9px, 1.5vw, 15px) 0;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="ledger-row"]:last-child {
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="ledger-row"] [data-role="metric.value"] {
+  font-size: clamp(24px, 3vw, 34px);
+}
+[data-component="hero"] [data-type="ledger-row"] [data-role="metric.label"] {
+  text-align: right;
+}
+
+/* ---- hero-magazine ---- */
+/* hero-magazine (portrait) — editorial cover: a top masthead (logo + eyebrow) sitting
+   on an accent kicker rule, a large title below it, a wide photo band that flexes to
+   fill the middle/lower area, and the subhead as a coverline row along the very bottom.
+   Dark copy on the light top surface (ink logo). Accent = the single kicker rule. */
+[data-component="hero"] [data-type="hero-magazine"] {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 4vw, 32px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="mag-masthead"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: clamp(9px, 1.6vw, 13px);
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="mag-masthead"] [data-role="copy.eyebrow"] { margin-bottom: 1px; }
+[data-component="hero"] [data-type="hero-magazine"] > [data-role="copy.heading"] {
+  margin-top: clamp(12px, 2vw, 18px);
+  font-size: clamp(32px, 7.5vw, 48px);
+  line-height: 0.98;
+  max-width: 13ch;
+}
+[data-component="hero"] [data-type="mag-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  margin-top: clamp(13px, 2.4vw, 20px);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="mag-coverline"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(12px, 1.8vw, 16px);
+  padding-top: clamp(10px, 1.6vw, 14px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="mag-coverline"]::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--tpl-heading, #111116);
+}
+
+/* ---- hero-marquee ---- */
+/* --- hero-marquee: oversized single-line display title marching across the top,
+   a short wide photo strip beneath (flexes), an inline metric row along the foot.
+   Light page, dark title, ink logo. The title is nowrap and sized to hold on one
+   line at the box width; the flexing strip keeps the photo short + wide. */
+[data-component="hero"] [data-type="hero-marquee"] {
+  aspect-ratio: 7 / 5;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2vw, 22px);
+  padding: clamp(20px, 3vw, 34px);
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="marq-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vw, 16px);
+}
+[data-component="hero"] [data-type="marq-top"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-component="hero"] [data-type="marq-head"] [data-role="copy.heading"] {
+  /* wraps for long headlines; the single-line marquee look survives short display titles */
+  font-size: clamp(34px, 7.5vw, 76px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+}
+[data-component="hero"] [data-type="marq-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="marq-ticker"] {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(16px, 3vw, 38px);
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="marq-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
+}
+[data-component="hero"] [data-type="marq-metric"] [data-role="metric.value"] {
+  font-size: clamp(17px, 2vw, 23px);
+}
+[data-component="hero"] [data-type="marq-metric"] [data-role="metric.value"]::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  vertical-align: 0.12em;
+  background: var(--tpl-accent, #2b2b31);
+}
+
+/* ---- hero-mirror ---- */
+/* --- hero-mirror: mirrored split — copy LEFT on --tpl-surface with a large
+   ghost index numeral + a short accent rule + a metric row; photo RIGHT (flexes).
+   Distinct from hero-split (photo-left, no numeral, no metrics). Dark copy on
+   light, ink logo. Accent spark = the rule above the eyebrow. --- */
+[data-component="hero"] [data-type="hero-mirror"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="mirror-panel"] {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 13px;
+  padding: clamp(26px, 3.6vw, 50px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+/* large decorative index numeral, ghosted behind the copy */
+[data-component="hero"] [data-type="mirror-panel"]::before {
+  content: "01";
+  position: absolute;
+  top: clamp(-10px, -1vw, -6px);
+  right: clamp(14px, 2.4vw, 28px);
+  z-index: 0;
+  font-family: var(--tpl-font-display, serif);
+  font-weight: 700;
+  font-size: clamp(84px, 15vw, 148px);
+  line-height: 1;
+  color: color-mix(in srgb, var(--tpl-ink, #1c1c22) 8%, transparent);
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="mirror-panel"] > * { position: relative; z-index: 1; }
+/* short accent rule spark, riding above the eyebrow */
+[data-component="hero"] [data-type="mirror-panel"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding-top: 13px;
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="mirror-panel"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 3.6vw, 44px);
+}
+[data-component="hero"] [data-type="mirror-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 2.6vw, 32px);
+  margin-top: 8px;
+}
+[data-component="hero"] [data-type="mirror-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="mirror-metric"] [data-role="metric.value"] {
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+[data-component="hero"] [data-type="mirror-media"] { height: 100%; overflow: hidden; }
+
+/* ---- hero-mono ---- */
+/* hero-mono (portrait, PHOTOLESS) — an oversized left-aligned Fraunces title with a
+   huge faint monogram letterform watermark behind it (::before), a thin accent rule
+   spark above the title, and a small metric footer row along the bottom. Light surface,
+   dark copy, ink logo. The watermark bleeds only off the top/left so it never grows the
+   root's scroll box (fill-mode clips right/bottom overflow into a gate failure). */
+[data-component="hero"] [data-type="hero-mono"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: clamp(26px, 5vw, 44px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="hero-mono"]::before {
+  content: "A";
+  position: absolute;
+  top: 50%;
+  left: -0.06em;
+  transform: translateY(-50%);
+  z-index: 0;
+  font-family: var(--tpl-font-display, serif);
+  font-weight: 700;
+  line-height: 0.8;
+  font-size: clamp(280px, 72vw, 340px);
+  color: var(--tpl-accent, #2b2b31);
+  opacity: 0.08;
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="mono-head"] {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 14px);
+}
+[data-component="hero"] [data-type="mono-head"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-type="mono-head"] [data-role="copy.heading"] {
+  margin-top: auto;
+  font-size: clamp(46px, 13vw, 72px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  max-width: 11ch;
+}
+[data-component="hero"] [data-type="mono-head"] [data-role="copy.heading"]::before {
+  content: '';
+  display: block;
+  width: 54px;
+  height: 4px;
+  margin-bottom: clamp(14px, 2vw, 20px);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="mono-head"] [data-role="copy.subhead"] {
+  margin-bottom: auto;
+  max-width: 42ch;
+}
+[data-component="hero"] [data-type="mono-footer"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 3.4vw, 36px);
+  margin-top: clamp(18px, 2.6vw, 26px);
+  padding-top: clamp(12px, 1.8vw, 16px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="mono-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="mono-metric"] [data-role="metric.value"] {
+  font-size: clamp(19px, 2.4vw, 24px);
+}
+
+/* ---- hero-notch ---- */
+/* --- hero-notch: the photo fills the whole frame; a --tpl-dark copy panel wedges
+   into the bottom-left corner with a notched, angled top edge cut by clip-path,
+   holding eyebrow + title + subhead. White copy on the dark panel, accent eyebrow
+   chip as the spark, white logo. Distinct from hero-diagonal (a light side panel on
+   a seam) and hero-cover (a full-width scrim, no panel): here a dark angular wedge
+   floats over a full-bleed photo. */
+[data-component="hero"] [data-type="hero-notch"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-notch"] > img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+[data-component="hero"] [data-type="notch-copy"] {
+  position: relative;
+  z-index: 1;
+  width: min(60%, 452px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(48px, 6.5vw, 78px) clamp(26px, 3.4vw, 46px) clamp(24px, 3vw, 40px);
+  background: var(--tpl-dark, #17171b);
+  clip-path: polygon(0 27%, 100% 0, 100% 100%, 0 100%);
+}
+[data-component="hero"] [data-type="notch-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="notch-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(26px, 3.5vw, 44px);
+  line-height: 1.02;
+}
+[data-component="hero"] [data-type="notch-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---- hero-numbered ---- */
+/* hero-numbered — full-bleed photo + bottom scrim. A large decorative index label
+   ("01", CSS ::before — not a data slot) in --tpl-accent is paired with a tall accent
+   vertical rule, sitting beside the title anchored lower-left. Copy on the dark scrim
+   (white heading, white logo). The 01 + rule form the single accent cluster. */
+[data-component="hero"] [data-type="hero-numbered"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-numbered"] > img { position: absolute; inset: 0; z-index: 0; }
+[data-component="hero"] [data-type="hero-numbered"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.18) 44%, transparent 68%);
+}
+[data-component="hero"] [data-type="numbered-inner"] {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(16px, 3.4vw, 28px);
+  padding: clamp(24px, 4.5vw, 42px);
+}
+/* decorative "01" index + tall accent vertical rule */
+[data-component="hero"] [data-type="numbered-mark"] {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding-right: clamp(14px, 3vw, 24px);
+  border-right: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="numbered-mark"]::before {
+  content: "01";
+  font-family: var(--tpl-font-display, serif);
+  font-weight: 700;
+  font-size: clamp(52px, 13vw, 100px);
+  line-height: 0.82;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="numbered-copy"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vw, 15px);
+  padding-bottom: clamp(2px, 1vw, 8px);
+}
+[data-component="hero"] [data-type="numbered-copy"] [data-role="copy.eyebrow"] {
+  color: rgba(255, 255, 255, 0.9);
+}
+[data-component="hero"] [data-type="numbered-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(32px, 6.4vw, 50px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.34);
+}
+[data-component="hero"] [data-type="numbered-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* ---- hero-panorama ---- */
+/* --- hero-panorama: ultra-wide panorama — full-bleed photo (flexes) framed by a
+   thin --tpl-accent rule top and bottom; centered lower title with metadata along a
+   baseline (eyebrow left, subhead right). Copy on dark scrim (white heading/logo).
+   Accent spark = the top + bottom rules. --- */
+[data-component="hero"] [data-type="hero-panorama"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(22px, 3.4vw, 40px) clamp(24px, 3.6vw, 46px);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-bottom: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-panorama"] > img { position: absolute; inset: 0; z-index: 0; }
+[data-component="hero"] [data-type="hero-panorama"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.04) 32%, rgba(0, 0, 0, 0.06) 60%, rgba(0, 0, 0, 0.72));
+}
+[data-component="hero"] [data-type="pano-head"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+[data-component="hero"] [data-type="pano-foot"] {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+[data-component="hero"] [data-type="pano-foot"] [data-role="copy.heading"] {
+  color: #fff;
+  text-align: center;
+  font-size: clamp(34px, 6vw, 58px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="pano-baseline"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  gap: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+[data-component="hero"] [data-type="pano-baseline"] [data-role="copy.eyebrow"] {
+  color: #fff;
+  opacity: 0.9;
+}
+[data-component="hero"] [data-type="pano-baseline"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+  text-align: right;
+  max-width: 62%;
+}
+
+/* ---- hero-parallax ---- */
+/* --- hero-parallax: layered horizontal bands with depth over a full-bleed photo.
+   The photo sits full-bleed BEHIND everything; a left scrim carries the white title
+   in a clear upper-left zone; a translucent DEEP-BLUE data band floats across the
+   lower-middle, INSET on the right (drop-shadows above + below = a receding plane),
+   topped by an ORANGE keyline strip. Blue leads (band + eyebrow chip), orange
+   supports (keyline). No clip-path split here — depth comes from stacked planes,
+   so no page-bg wedge is possible (full-bleed underlay). --- */
+[data-component="hero"] [data-type="hero-parallax"] {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="parx-media"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* left scrim so the white title stays legible on any photo */
+[data-component="hero"] [data-type="hero-parallax"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(96deg, rgba(8, 12, 18, 0.84) 0%, rgba(8, 12, 18, 0.4) 40%, transparent 70%),
+    linear-gradient(to top, rgba(8, 12, 18, 0.34), transparent 34%);
+}
+/* the floating blue plane — inset on the right so it reads as a hovering band */
+[data-component="hero"] [data-type="parx-band"] {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: clamp(34px, 8vw, 74px);
+  margin-right: clamp(48px, 14vw, 128px);
+  padding: clamp(14px, 2.1vw, 22px) clamp(24px, 4.4vw, 46px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 60%, rgba(7, 20, 28, 0.82));
+  border-top: 4px solid var(--tpl-accent-2, #b45309);
+  box-shadow: 0 -14px 34px rgba(4, 10, 16, 0.36), 0 16px 40px rgba(4, 10, 16, 0.4);
+}
+[data-component="hero"] [data-type="parx-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(16px, 3vw, 34px);
+}
+[data-component="hero"] [data-type="parx-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="parx-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(18px, 2.4vw, 26px);
+}
+[data-component="hero"] [data-type="parx-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+/* upper-left title zone over the scrim */
+[data-component="hero"] [data-type="parx-copy"] {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.4vw, 14px);
+  max-width: min(64%, 460px);
+  padding: clamp(30px, 5vw, 54px) clamp(26px, 4vw, 46px) 0;
+}
+[data-component="hero"] [data-type="parx-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="parx-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 5vw, 48px);
+  line-height: 1.02;
+  text-shadow: 0 2px 20px rgba(4, 10, 16, 0.5);
+}
+[data-component="hero"] [data-type="parx-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 34ch;
+}
+
+/* ---- hero-passepartout ---- */
+/* hero-passepartout — museum mat: the photo is matted inside a wide even
+   --tpl-surface-2 border; eyebrow + serif title + a compact metric row sit in the
+   (weighted) lower mat. Dark copy on the light mat, default ink logo. The photo
+   box flexes to fill the remaining height. Accent spark = the eyebrow. */
+[data-component="hero"] [data-type="hero-passepartout"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3.2vw, 26px);
+  padding: clamp(24px, 5.4vw, 40px);
+  background: var(--tpl-surface-2, #ececee);
+}
+[data-component="hero"] [data-type="pass-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-surface, #f4f4f5);
+  border: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="pass-copy"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 12px);
+}
+[data-component="hero"] [data-type="pass-copy"] [data-role="copy.heading"] {
+  font-size: clamp(38px, 11vw, 58px);
+  line-height: 0.98;
+}
+[data-component="hero"] [data-type="pass-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(14px, 3.4vw, 28px);
+  margin-top: clamp(4px, 1vw, 8px);
+  padding-top: clamp(11px, 1.6vw, 15px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="pass-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="pass-metric"] [data-role="metric.value"] {
+  font-size: clamp(18px, 2.6vw, 24px);
+}
+
+/* ---- hero-passport ---- */
+/* hero-passport (portrait) — full-bleed photo with a thin inset keyline and small
+   corner registration ticks (document / passport cover), title + eyebrow centered in
+   the lower third over a soft bottom scrim. Copy sits on the photo scrim, so white
+   text / accent chip / reversed logo are contrast, not brand. */
+[data-component="hero"] [data-type="hero-passport"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-passport"] > img { position: absolute; inset: 0; z-index: 0; }
+[data-component="hero"] [data-type="hero-passport"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(9, 11, 14, 0.82), rgba(9, 11, 14, 0.22) 42%, rgba(9, 11, 14, 0.05) 66%, transparent 82%);
+}
+/* inset keyline frame */
+[data-component="hero"] [data-type="passport-frame"] {
+  position: absolute;
+  z-index: 2;
+  inset: clamp(13px, 3.2vw, 22px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+/* four corner registration ticks (crop-mark L's just outside the keyline) */
+[data-component="hero"] [data-type="passport-frame"]::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  opacity: 0.92;
+  background:
+    linear-gradient(#fff, #fff) left top / 13px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) left top / 1.5px 13px no-repeat,
+    linear-gradient(#fff, #fff) right top / 13px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) right top / 1.5px 13px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 13px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) left bottom / 1.5px 13px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 13px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) right bottom / 1.5px 13px no-repeat;
+}
+[data-component="hero"] [data-type="passport-copy"] {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(28px, 6vw, 48px) clamp(26px, 6vw, 48px) clamp(40px, 8vw, 60px);
+}
+[data-component="hero"] [data-type="passport-copy"] [data-role="copy.eyebrow"] {
+  align-self: center;
+  padding: 5px 12px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="passport-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 6.6vw, 50px);
+  line-height: 1;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="passport-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 32ch;
+}
+
+/* ---- hero-plate ---- */
+/* hero-plate — PHOTOLESS framed nameplate. A centered title sits on --tpl-surface
+   inside four L-shaped corner bracket rules in --tpl-accent (a framed plate); eyebrow
+   above, subhead + a small metric row below. Photoless light surface, so the base
+   dark-on-light copy and the ink logo are already correct — no color overrides needed.
+   The four corner brackets are the single accent spark. */
+[data-component="hero"] [data-type="hero-plate"] {
+  display: flex;
+  padding: clamp(20px, 4.5vw, 38px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="plate-frame"] {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 6vw, 48px);
+}
+/* four L-shaped corner brackets in the accent */
+[data-component="hero"] [data-type="plate-frame"] > [data-type="plate-mark"] {
+  position: absolute;
+  width: clamp(20px, 5vw, 30px);
+  height: clamp(20px, 5vw, 30px);
+  border: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="plate-mark"].tl { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+[data-component="hero"] [data-type="plate-mark"].tr { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+[data-component="hero"] [data-type="plate-mark"].bl { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+[data-component="hero"] [data-type="plate-mark"].br { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+[data-component="hero"] [data-type="plate-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(11px, 1.8vw, 17px);
+  max-width: 32ch;
+}
+[data-component="hero"] [data-type="plate-copy"] [data-role="copy.heading"] {
+  font-size: clamp(34px, 7.2vw, 58px);
+  line-height: 1;
+}
+[data-component="hero"] [data-type="plate-copy"] [data-role="copy.subhead"] {
+  max-width: 34ch;
+}
+/* small metric row below the title */
+[data-component="hero"] [data-type="plate-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(14px, 3.4vw, 32px);
+  margin-top: clamp(4px, 1vw, 10px);
+  padding-top: clamp(12px, 1.8vw, 18px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="plate-metric"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="plate-metric"] [data-role="metric.value"] {
+  font-size: clamp(16px, 2.2vw, 20px);
+}
+[data-component="hero"] [data-type="plate-metric"] [data-role="metric.label"] {
+  font-size: 10px;
+}
+
+/* ---- hero-portal ---- */
+/* --- hero-portal: the crisp photo shows through an angular portal cut out of a dark
+   translucent overlay. The overlay (rgba dark) covers the whole frame; a clip-path
+   hole (bridge-trick) reveals the sharp photo. A blue -> orange gradient keyline hugs
+   the aperture edge. The dominant title sits below, over the dark overlay (white).
+   Defining moves: transparency overlay + diagonal cut-out. --- */
+[data-component="hero"] [data-type="hero-portal"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="port-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* dark translucent overlay with an angular hole — everything dims except the portal
+   window, where the sharp photo reads at full clarity (the hole is cut with the
+   zero-width-bridge polygon trick: outer rect, then the inner aperture reversed) */
+[data-component="hero"] [data-type="port-overlay"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(9, 13, 19, 0.64);
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%,
+    10% 11%, 10% 60%, 90% 55%, 90% 7%, 10% 11%
+  );
+}
+/* blue -> orange gradient keyline framing the aperture (both accents on the edge) */
+[data-component="hero"] [data-type="port-frame"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /* crisp two-tone split (blue top rail -> orange bottom rail) rather than a
+     continuous blend, which would smear through muddy green at the midpoint */
+  background: linear-gradient(180deg,
+    var(--tpl-accent, #2b2b31) 0%,
+    var(--tpl-accent, #2b2b31) 36%,
+    var(--tpl-accent-2, #b45309) 40%,
+    var(--tpl-accent-2, #b45309) 100%);
+  clip-path: polygon(
+    10% 11%, 90% 7%, 90% 55%, 10% 60%, 10% 11%,
+    11.4% 12%, 11.4% 59%, 88.6% 54%, 88.6% 8%, 11.4% 12%
+  );
+}
+[data-component="hero"] [data-type="port-copy"] {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(22px, 4.4vw, 34px);
+}
+[data-component="hero"] [data-type="port-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 12px;
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="port-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 7vw, 44px);
+  line-height: 1.0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+[data-component="hero"] [data-type="port-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="hero"] [data-type="port-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 1vw, 8px);
+  padding-top: clamp(12px, 1.8vw, 16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+[data-component="hero"] [data-type="port-metric"] {
+  flex: 1 1 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 8px;
+}
+[data-component="hero"] [data-type="port-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(18px, 3.2vw, 22px);
+}
+[data-component="hero"] [data-type="port-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+/* ---- hero-portrait-split ---- */
+/* hero-portrait-split (portrait) — vertical split: photo on top (~58%, flexes), a
+   surface panel below (~42%) holding the title. A thin accent seam divides the two
+   zones and the eyebrow sits on the seam as a small label chip. Dark copy on the light
+   lower surface (ink logo). Accent = the seam + its chip, one spark. */
+[data-component="hero"] [data-type="hero-portrait-split"] {
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+}
+[data-component="hero"] [data-type="psplit-media"] {
+  flex: 1.38 1 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="psplit-panel"] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 1.6vw, 15px);
+  padding: clamp(22px, 4vw, 36px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+}
+/* the eyebrow doubles as the tiny label chip straddling the accent seam */
+[data-component="hero"] [data-type="psplit-panel"] [data-role="copy.eyebrow"] {
+  position: absolute;
+  top: 0;
+  left: clamp(22px, 4vw, 36px);
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="psplit-panel"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 5.6vw, 42px);
+}
+[data-component="hero"] [data-type="psplit-panel"] [data-role="copy.subhead"] {
+  max-width: 40ch;
+}
+
+/* ---- hero-prism ---- */
+/* hero-prism — full-bleed photo BEHIND everything; two overlapping translucent diagonal
+   planes cross over it (one blue, one orange) and blend into a prism where they intersect.
+   Because the photo underlays the whole frame, no diagonal seam can ever expose a page-white
+   wedge. Title + eyebrow live in a clear lower zone over a dark scrim (white heading).
+   Blue: the leading plane + the eyebrow chip. Orange: the crossing plane + the title keyline. */
+[data-component="hero"] [data-type="hero-prism"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="prism-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* the two crossing planes fade to transparent so the lower zone stays clear photo */
+[data-component="hero"] [data-type="prism-plane-a"],
+[data-component="hero"] [data-type="prism-plane-b"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* blue plane — owns the top-LEFT corner, slopes down the left edge */
+[data-component="hero"] [data-type="prism-plane-a"] {
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 56%, transparent) 0%,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 24%, transparent) 48%,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 4%, transparent) 100%);
+  clip-path: polygon(0 0, 56% 0, 100% 44%, 0 78%);
+}
+/* orange plane — owns the top-RIGHT corner, slopes down the right edge; the two planes
+   overlap in a central lozenge where the colours mix into the prism */
+[data-component="hero"] [data-type="prism-plane-b"] {
+  background: linear-gradient(195deg,
+    color-mix(in srgb, var(--tpl-accent-2, #b45309) 56%, transparent) 0%,
+    color-mix(in srgb, var(--tpl-accent-2, #b45309) 24%, transparent) 48%,
+    color-mix(in srgb, var(--tpl-accent-2, #b45309) 4%, transparent) 100%);
+  clip-path: polygon(44% 0, 100% 0, 100% 78%, 0 44%);
+}
+/* bottom scrim so the white title reads over the clear lower zone */
+[data-component="hero"] [data-type="hero-prism"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(7, 10, 14, 0.84), rgba(7, 10, 14, 0.20) 40%, transparent 62%);
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="prism-copy"] {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(26px, 6vw, 44px);
+}
+[data-component="hero"] [data-type="prism-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="prism-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 9vw, 52px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.42);
+  padding-top: 13px;
+  border-top: 3px solid var(--tpl-accent-2, #b45309);
+}
+[data-component="hero"] [data-type="prism-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- hero-quote ---- */
+/* --- hero-quote: quote-led cover. A light --tpl-surface left column sets the
+   heading as a pulled quote beneath an oversized accent quotation glyph (the single
+   spark, tied to the heading), with the subhead as an attribution line; a photo
+   occupies the right ~40% and flexes to fill. Dark copy on light, ink logo pinned
+   top-left, eyebrow muted so the accent stays a single spark. Distinct from
+   hero-split: the pull-quote treatment, not a plain 50/50. */
+[data-component="hero"] [data-type="hero-quote"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="quote-copy"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: clamp(30px, 4.4vw, 58px) clamp(28px, 3.6vw, 52px) clamp(30px, 4vw, 52px);
+  background: var(--tpl-surface, #f4f4f5);
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="quote-copy"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-type="quote-copy"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.5vw, 44px);
+  line-height: 1.05;
+  font-weight: 700;
+}
+[data-component="hero"] [data-type="quote-copy"] [data-role="copy.heading"]::before {
+  content: "\201C";
+  display: block;
+  margin-bottom: clamp(-6px, -0.4vw, 0px);
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-size: clamp(76px, 11vw, 128px);
+  line-height: 0.62;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="quote-copy"] [data-role="copy.subhead"] {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 4px;
+  font-size: clamp(11px, 1.1vw, 13px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-type="quote-copy"] [data-role="copy.subhead"]::before {
+  content: '';
+  flex: none;
+  width: 28px;
+  height: 2px;
+  background: var(--tpl-muted, #6b6b76);
+  opacity: 0.6;
+}
+[data-component="hero"] [data-type="quote-media"] { overflow: hidden; }
+
+/* ---- hero-rift ---- */
+/* hero-rift — a diagonal RIFT torn through the photo. The photo sits FULL-BLEED
+   behind everything; a translucent frosted WHITE title plane is clipped on a diagonal
+   (the rift's left face, dark ink inherited), a crisp BLUE edge runs the seam, and an
+   ORANGE glow blooms into the clear photo on the far side (screen blend). Three depth
+   layers: photo z0, orange glow z2, clipped title plane z3. Orange also seeds the
+   eyebrow chip (dark-on-orange); blue leads the seam. */
+[data-component="hero"] [data-type="hero-rift"] {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="rift-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* orange glow blooming along the seam, on the photo side */
+[data-component="hero"] [data-type="rift-glow"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(104deg,
+      transparent 49%,
+      color-mix(in srgb, var(--tpl-accent-2, #b45309) 68%, transparent) 59%,
+      color-mix(in srgb, var(--tpl-accent-2, #b45309) 24%, transparent) 67%,
+      transparent 78%);
+}
+[data-component="hero"] [data-type="rift-copy"] {
+  position: relative;
+  z-index: 3;
+  width: 61%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(9px, 1.4vw, 13px);
+  padding: clamp(24px, 4.4vw, 40px) clamp(30px, 5.4vw, 46px) clamp(24px, 4.4vw, 40px) clamp(22px, 4vw, 36px);
+  background: rgba(255, 255, 255, 0.81);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+}
+/* crisp blue edge tracing the diagonal seam */
+[data-component="hero"] [data-type="rift-copy"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+      var(--tpl-accent, #2b2b31),
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 76%, #000));
+  clip-path: polygon(calc(100% - 3px) 0, 100% 0, 86% 100%, calc(86% - 3px) 100%);
+}
+[data-component="hero"] [data-type="rift-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-2-ink, var(--tpl-accent-ink, #ffffff));
+  background: var(--tpl-accent-2, #b45309); /* dark on orange */
+}
+[data-component="hero"] [data-type="rift-copy"] [data-role="copy.heading"] {
+  font-size: clamp(32px, 7.8vw, 50px);
+  line-height: 1.0;
+}
+[data-component="hero"] [data-type="rift-copy"] [data-role="copy.subhead"] {
+  color: var(--tpl-ink, #27272a);
+  opacity: 0.82;
+}
+[data-component="hero"] [data-type="rift-metrics"] {
+  display: flex;
+  flex-direction: column;
+  margin-top: clamp(6px, 1.4vw, 12px);
+  max-width: 84%;
+}
+[data-component="hero"] [data-type="rift-metric"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(8px, 1.4vw, 11px) 0;
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="hero"] [data-type="rift-metric"] [data-role="metric.value"] {
+  font-size: clamp(18px, 3.4vw, 24px);
+}
+[data-component="hero"] [data-type="rift-metric"] [data-role="metric.label"] {
+  text-align: right;
+}
+
+/* ---- hero-sidebar ---- */
+/* --- hero-sidebar: narrow dark left rail (logo + rotated eyebrow) + dominant
+   photo on the right with the title overlaid at its foot over a scrim. The rail
+   is --tpl-dark (white logo, accent vertical kicker); the title is contrast-white
+   on the photo. Distinct from hero-index: the dark strip is a slim edge rail with
+   NO metrics, and the photo — not the panel — owns the frame. */
+[data-component="hero"] [data-type="hero-sidebar"] {
+  display: grid;
+  grid-template-columns: clamp(88px, 15%, 128px) 1fr;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="sbar-rail"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(16px, 2.4vw, 24px) clamp(12px, 1.7vw, 18px);
+  background: var(--tpl-dark, #17171b);
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="sbar-rail"] [data-role="copy.eyebrow"] {
+  margin-top: auto;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.24em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="sbar-media"] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="sbar-media"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="sbar-media"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.12) 42%, transparent 68%);
+}
+[data-component="hero"] [data-type="sbar-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(24px, 3.6vw, 44px);
+  max-width: 92%;
+}
+[data-component="hero"] [data-type="sbar-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 4.8vw, 50px);
+  line-height: 1;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="sbar-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---- hero-slashband ---- */
+/* --- hero-slashband: a bold ORANGE diagonal slash (clip-path parallelogram)
+   cutting across a full-bleed photo washed in a translucent BLUE duotone tint.
+   Photo sits full-bleed BEHIND everything (no page-gap on the diagonal); the
+   orange slash rides the upper field, the title anchors lower-left on a dark
+   scrim (white copy). Blue = duotone plane + eyebrow chip; orange = slash band
+   + metric values. Transparency: blue multiply wash + translucent orange slash
+   + fading dark scrim. --- */
+[data-component="hero"] [data-type="hero-slashband"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+/* full-bleed photo behind everything + blue duotone wash (translucent) */
+[data-component="hero"] [data-type="slash-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="slash-media"] > img { filter: grayscale(0.42) contrast(1.06); }
+[data-component="hero"] [data-type="slash-media"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* blue duotone tint (multiply) + a lower dark scrim that fades up to clear */
+  background:
+    linear-gradient(to top, rgba(6, 10, 16, 0.82), rgba(6, 10, 16, 0.12) 52%, rgba(6, 10, 16, 0.28)),
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 46%, transparent);
+  mix-blend-mode: multiply;
+}
+/* the bold orange diagonal slash — translucent so the photo reads through it */
+[data-component="hero"] [data-type="slash-slash"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(120deg,
+      color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 92%, #7a4a00) 0%,
+      color-mix(in srgb, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 78%, transparent) 100%);
+  clip-path: polygon(0 22%, 100% 4%, 100% 20%, 0 38%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+/* lower-left copy on the scrim */
+[data-component="hero"] [data-type="slash-copy"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: clamp(24px, 3.6vw, 46px);
+  max-width: 92%;
+}
+[data-component="hero"] [data-type="slash-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="slash-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 4.8vw, 50px);
+  line-height: 1;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
+}
+[data-component="hero"] [data-type="slash-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+  max-width: 40ch;
+}
+/* thin metric row over the scrim — orange values, white hairline dividers */
+[data-component="hero"] [data-type="slash-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.26);
+}
+[data-component="hero"] [data-type="slash-metric"] {
+  flex: 1 1 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 18px 0 0;
+}
+[data-component="hero"] [data-type="slash-metric"] [data-role="metric.value"] {
+  color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  font-size: clamp(20px, 2.3vw, 26px);
+}
+[data-component="hero"] [data-type="slash-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ---- hero-spectrum ---- */
+/* hero-spectrum — a diagonal SPECTRUM gradient overlay (blue top-left ->
+   transparent center -> orange bottom-right, angled) laid over a FULL-BLEED photo.
+   The title rides the clear central zone on a subtle frosted WHITE scrim (dark ink,
+   inherited). Depth = three stacked layers (photo z0, translucent spectrum veil z1,
+   floating scrim card z2). Both accents oppose diagonally as translucent planes;
+   blue also seeds the eyebrow chip (white-on-blue), orange the metric keyline. */
+[data-component="hero"] [data-type="hero-spectrum"] {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 5vw, 40px);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="spec-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+/* diagonal spectrum veil: translucent blue corner -> clear -> translucent orange corner */
+[data-component="hero"] [data-type="hero-spectrum"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /* blue over the city (bottom-left) -> clear center -> orange over the dusk sky
+     (top-right): two accents opposing across one diagonal transparency sweep */
+  background:
+    linear-gradient(48deg,
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 86%, transparent) 0%,
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 42%, transparent) 20%,
+      transparent 42%,
+      transparent 58%,
+      color-mix(in srgb, var(--tpl-accent-2, #b45309) 44%, transparent) 80%,
+      color-mix(in srgb, var(--tpl-accent-2, #b45309) 82%, transparent) 100%);
+}
+[data-component="hero"] [data-type="spec-copy"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.4vw, 13px);
+  padding: clamp(20px, 3.4vw, 30px);
+  background: rgba(255, 255, 255, 0.77);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  backdrop-filter: blur(9px) saturate(1.15);
+  border-radius: var(--tpl-radius, 0);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 22px 48px rgba(8, 11, 16, 0.30);
+}
+[data-component="hero"] [data-type="spec-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31); /* white on blue */
+}
+[data-component="hero"] [data-type="spec-copy"] [data-role="copy.heading"] {
+  font-size: clamp(34px, 8.5vw, 52px);
+  line-height: 1.0;
+}
+[data-component="hero"] [data-type="spec-copy"] [data-role="copy.subhead"] {
+  color: var(--tpl-ink, #27272a);
+  opacity: 0.82;
+}
+[data-component="hero"] [data-type="spec-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: clamp(4px, 1vw, 8px);
+  border-top: 2px solid var(--tpl-accent-2, #b45309); /* orange keyline */
+}
+[data-component="hero"] [data-type="spec-metric"] {
+  flex: 1 1 62px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: clamp(10px, 1.6vw, 14px) 14px 0 0;
+}
+[data-component="hero"] [data-type="spec-metric"] [data-role="metric.value"] {
+  font-size: clamp(18px, 3.4vw, 22px);
+}
+
+/* ---- hero-stack ---- */
+/* hero-stack — layered depth by overlap (no diagonal): a translucent BLUE panel offset
+   behind-left peeks out with a soft shadow; the photo sits in a raised frame carrying an
+   ORANGE keyline + lift shadow; a SOLID light title card overlaps the lower-right corner
+   (ink title). Transparency = the genuinely translucent blue panel (alpha, not a solid mix);
+   depth = three stacked planes with real shadows and overlap. */
+[data-component="hero"] [data-type="hero-stack"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+  border-radius: var(--tpl-radius, 0);
+}
+/* translucent blue plane, offset up-and-left so it peeks from behind the frame */
+[data-component="hero"] [data-type="stack-back"] {
+  position: absolute;
+  top: clamp(28px, 6vw, 46px);
+  left: clamp(18px, 4vw, 28px);
+  right: clamp(46px, 10vw, 64px);
+  bottom: clamp(98px, 18vw, 134px);
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 26%, transparent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  border-radius: var(--tpl-radius, 0);
+}
+/* the photo in a raised frame with an orange keyline hairline + lift */
+[data-component="hero"] [data-type="stack-frame"] {
+  position: absolute;
+  top: clamp(46px, 10vw, 66px);
+  left: clamp(52px, 12vw, 76px);
+  right: clamp(18px, 4vw, 28px);
+  bottom: clamp(74px, 14vw, 104px);
+  overflow: hidden;
+  background: var(--tpl-dark, #17171b);
+  box-shadow: 0 0 0 2px var(--tpl-accent-2, #b45309), 0 26px 58px rgba(0, 0, 0, 0.30);
+  border-radius: var(--tpl-radius, 0);
+}
+/* solid light title card overlapping the lower-right corner */
+[data-component="hero"] [data-type="stack-card"] {
+  position: absolute;
+  right: clamp(14px, 3.4vw, 24px);
+  bottom: clamp(16px, 3.4vw, 26px);
+  width: min(76%, 322px);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(18px, 3.8vw, 26px);
+  background: var(--tpl-page-bg, #fff);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 22px 52px rgba(0, 0, 0, 0.26);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="stack-card"] [data-role="copy.heading"] {
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.0;
+}
+
+/* ---- hero-stamp ---- */
+/* hero-stamp — full-bleed photo with a bottom scrim; a circular accent "seal"
+   badge (ring in --tpl-accent, eyebrow inside) pinned upper-right; the title
+   anchored lower-left over the scrim. Copy on dark: white heading, white logo.
+   Accent spark = the seal ring. */
+[data-component="hero"] [data-type="hero-stamp"] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-stamp"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-stamp"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.16) 44%, transparent 66%);
+}
+[data-component="hero"] [data-type="stamp-seal"] {
+  position: absolute;
+  z-index: 1;
+  top: clamp(20px, 4.4vw, 34px);
+  right: clamp(20px, 4.4vw, 34px);
+  width: clamp(84px, 21vw, 106px);
+  height: clamp(84px, 21vw, 106px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(10px, 2.4vw, 14px);
+  border: 2px solid var(--tpl-accent, #2b2b31);
+  border-radius: 999px;
+  background: rgba(16, 18, 22, 0.32);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+}
+[data-component="hero"] [data-type="stamp-seal"] [data-role="copy.eyebrow"] {
+  color: #fff;
+  font-size: clamp(9px, 2vw, 11px);
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+}
+[data-component="hero"] [data-type="stamp-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(24px, 4.2vw, 40px);
+  max-width: 88%;
+}
+[data-component="hero"] [data-type="stamp-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 10.5vw, 54px);
+  line-height: 1.0;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+}
+[data-component="hero"] [data-type="stamp-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---- hero-tag ---- */
+/* --- hero-tag: full-bleed photo + scrim; an angled accent flag pinned top-left
+   carries the eyebrow, the title anchors bottom-left, metric chips beneath.
+   Copy on dark (white heading/logo). Accent spark = the rotated flag. --- */
+[data-component="hero"] [data-type="hero-tag"] {
+  aspect-ratio: 7 / 5;
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-tag"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-tag"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.12) 50%, transparent 78%);
+}
+/* angled accent flag, pinned top-left, bounded so the rotation stays in frame */
+[data-component="hero"] [data-type="tag-flag"] {
+  position: absolute;
+  z-index: 2;
+  top: clamp(22px, 3.4vw, 34px);
+  left: clamp(18px, 2.6vw, 28px);
+  max-width: 62%;
+  padding: 7px clamp(14px, 2vw, 20px);
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  transform: rotate(-5deg);
+  transform-origin: left center;
+}
+[data-component="hero"] [data-type="tag-flag"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-accent-ink, #fff);
+  letter-spacing: 0.18em;
+}
+/* copy anchored bottom-left */
+[data-component="hero"] [data-type="tag-copy"] {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(22px, 3.4vw, 40px);
+  max-width: 90%;
+}
+[data-component="hero"] [data-type="tag-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(30px, 5vw, 50px);
+  line-height: 1;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+[data-component="hero"] [data-type="tag-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+/* metric chips */
+[data-component="hero"] [data-type="tag-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+[data-component="hero"] [data-type="tag-metric"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 7px 13px;
+  background: rgba(255, 255, 255, 0.13);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  border-radius: 999px;
+}
+[data-component="hero"] [data-type="tag-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: 15px;
+}
+[data-component="hero"] [data-type="tag-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 10px;
+}
+
+/* ---- hero-tower ---- */
+/* hero-tower — surface page with a CENTERED narrow portrait photo column (a tall,
+   width-capped vertical strip). Eyebrow + serif title sit above it, a centered
+   metric row below it. Vertical emphasis, anchored by a thin accent tick at the
+   very top. Dark copy on light, default ink logo. Accent spark = the tick. */
+[data-component="hero"] [data-type="hero-tower"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(16px, 3vw, 26px);
+  padding: clamp(24px, 5vw, 42px) clamp(20px, 4vw, 34px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="hero"] [data-type="tower-copy"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(8px, 1.4vw, 12px);
+}
+[data-component="hero"] [data-type="tower-copy"]::before {
+  content: '';
+  width: 2px;
+  height: clamp(22px, 4vw, 30px);
+  margin-bottom: clamp(2px, 1vw, 6px);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="tower-copy"] [data-role="copy.eyebrow"] {
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="hero"] [data-type="tower-copy"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 8vw, 46px);
+  line-height: 0.98;
+  max-width: 14ch;
+}
+[data-component="hero"] [data-type="tower-media"] {
+  flex: 1 1 0;
+  min-height: 0;
+  width: min(64%, 236px);
+  align-self: center;
+  overflow: hidden;
+  border: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="tower-metrics"] {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(14px, 3.4vw, 30px);
+  width: min(90%, 380px);
+  padding-top: clamp(12px, 1.8vw, 16px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="tower-metric"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="tower-metric"] [data-role="metric.value"] {
+  font-size: clamp(18px, 2.6vw, 24px);
+}
+
+/* ---- hero-underline ---- */
+/* hero-underline — a dominant display title on a light surface with a thick accent
+   underline sweep directly beneath it (the single spark). Below, the photo runs as
+   a wide short thumbnail strip and the metrics march along a hairline foot. Dark
+   copy, ink logo. */
+[data-component="hero"] [data-type="hero-underline"] {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vw, 26px);
+  padding: clamp(26px, 3.4vw, 44px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="hero"] [data-type="ul-head"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(9px, 1.2vw, 13px);
+}
+[data-component="hero"] [data-type="ul-head"] [data-role="copy.heading"] {
+  font-size: clamp(40px, 6.2vw, 66px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+/* the spark: a thick accent underline directly beneath the title */
+[data-component="hero"] [data-type="ul-head"] [data-role="copy.heading"]::after {
+  content: '';
+  display: block;
+  width: clamp(120px, 26%, 240px);
+  height: 9px;
+  margin-top: clamp(12px, 1.6vw, 18px);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="ul-head"] [data-role="copy.subhead"] {
+  max-width: 52ch;
+}
+[data-component="hero"] [data-type="ul-media"] {
+  flex: 0 0 auto;
+  height: clamp(112px, 30%, 168px);
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="ul-metrics"] {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3.4vw, 40px);
+  padding-top: clamp(12px, 1.6vw, 16px);
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="hero"] [data-type="ul-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="hero"] [data-type="ul-metric"] [data-role="metric.value"] {
+  font-size: clamp(20px, 2.2vw, 26px);
+}
+
+/* ---- hero-veil ---- */
+/* hero-veil — full-bleed COLOR photo with a strong accent-tinted gradient veil that
+   sweeps in from the LEFT edge (color-mix accent -> transparent, over a dark contrast
+   base for legibility); the right of the photo stays clear. Title vertically centered,
+   left-aligned on the veil. Copy sits on the dark veil (white heading, white logo).
+   Distinct from hero-duotone: here the accent is a side gradient, not a full tint. */
+[data-component="hero"] [data-type="hero-veil"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="hero-veil"] > img { position: absolute; inset: 0; z-index: 0; }
+[data-component="hero"] [data-type="hero-veil"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 80%, transparent) 0%,
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 52%, transparent) 24%,
+      color-mix(in srgb, var(--tpl-accent, #2b2b31) 20%, transparent) 42%,
+      transparent 58%),
+    linear-gradient(100deg,
+      rgba(6, 9, 14, 0.84) 0%,
+      rgba(6, 9, 14, 0.52) 26%,
+      rgba(6, 9, 14, 0.16) 46%,
+      transparent 60%);
+}
+[data-component="hero"] [data-type="veil-copy"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 18px);
+  padding: clamp(26px, 5.5vw, 46px);
+  max-width: 68%;
+}
+[data-component="hero"] [data-type="veil-copy"] [data-role="copy.eyebrow"] {
+  color: rgba(255, 255, 255, 0.92);
+}
+[data-component="hero"] [data-type="veil-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 7vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.32);
+}
+[data-component="hero"] [data-type="veil-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---- hero-veil-duo ---- */
+/* hero-veil-duo — dual gradient veils over a full-bleed photo: a BLUE veil fades in from the
+   top-left corner and an ORANGE veil fades in from the bottom-right, each a linear-gradient
+   running to transparent, leaving a clear middle band. A soft central dark scrim carries a
+   centered white title. Transparency = the two corner veils dissolving to transparent; the
+   photo is full-bleed behind so nothing can expose a page edge. Blue + orange both lead a corner. */
+[data-component="hero"] [data-type="hero-veil-duo"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="vduo-media"] {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="vduo-veil-a"],
+[data-component="hero"] [data-type="vduo-veil-b"] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* blue veil — in from the top-left corner */
+[data-component="hero"] [data-type="vduo-veil-a"] {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 82%, transparent) 0%,
+    color-mix(in srgb, var(--tpl-accent, #2b2b31) 38%, transparent) 24%,
+    transparent 50%);
+}
+/* orange veil — in from the bottom-right corner */
+[data-component="hero"] [data-type="vduo-veil-b"] {
+  background: linear-gradient(315deg,
+    color-mix(in srgb, var(--tpl-accent-2, #b45309) 80%, transparent) 0%,
+    color-mix(in srgb, var(--tpl-accent-2, #b45309) 36%, transparent) 24%,
+    transparent 50%);
+}
+/* soft central scrim so the centered white title reads on the clear middle band */
+[data-component="hero"] [data-type="hero-veil-duo"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(74% 58% at 50% 50%, rgba(6, 9, 14, 0.64), rgba(6, 9, 14, 0.30) 50%, transparent 78%);
+  pointer-events: none;
+}
+[data-component="hero"] [data-type="vduo-copy"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: clamp(28px, 7vw, 52px);
+  max-width: 92%;
+}
+[data-component="hero"] [data-type="vduo-copy"] [data-role="copy.eyebrow"] {
+  align-self: center;
+  padding: 5px 12px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="hero"] [data-type="vduo-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(34px, 9vw, 54px);
+  line-height: 1.0;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+[data-component="hero"] [data-type="vduo-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 34ch;
+}
+
+/* ---- hero-wedge ---- */
+/* --- hero-wedge: a bold translucent BLUE diagonal wedge (clip-path) cutting across
+   a full-bleed photo, with an ORANGE keyline running along the wedge edge. The title
+   sits ON the wedge in white — the blue is deepened via color-mix(accent, dark) so the
+   field is translucent (photo reads through) yet white clears AA. Photo full-bleed
+   BEHIND = the wedge diagonal can never expose a page-bg sliver. Blue leads (wedge),
+   orange supports (keyline + eyebrow chip, dark-on-orange). --- */
+[data-component="hero"] [data-type="hero-wedge"] {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 7 / 5;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="hero"] [data-type="wedge-media"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* the deep translucent-blue wedge */
+[data-component="hero"] [data-type="wedge-panel"] {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: color-mix(in srgb, var(--tpl-accent, #2b2b31) 46%, rgba(7, 20, 30, 0.9));
+  clip-path: polygon(0 0, 58% 0, 40% 100%, 0 100%);
+}
+/* orange keyline riding the wedge's diagonal edge */
+[data-component="hero"] [data-type="wedge-edge"] {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--tpl-accent-2, #b45309);
+  clip-path: polygon(57.4% 0, 58.8% 0, 40.8% 100%, 39.4% 100%);
+  pointer-events: none;
+}
+/* title on the wedge (kept left of the diagonal so nothing spills to bare photo) */
+[data-component="hero"] [data-type="wedge-copy"] {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(46%, 344px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(9px, 1.4vw, 14px);
+  padding: clamp(26px, 4vw, 48px) clamp(22px, 3.2vw, 40px) clamp(26px, 4vw, 48px) clamp(24px, 3.4vw, 42px);
+}
+[data-component="hero"] [data-type="wedge-copy"] [data-role="copy.eyebrow"] {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-accent-2-ink, var(--tpl-accent-ink, #ffffff));
+  background: var(--tpl-accent-2, #b45309);
+}
+[data-component="hero"] [data-type="wedge-copy"] [data-role="copy.heading"] {
+  color: #fff;
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.02;
+  text-shadow: 0 2px 14px rgba(3, 10, 16, 0.4);
+}
+[data-component="hero"] [data-type="wedge-copy"] [data-role="copy.subhead"] {
+  color: rgba(255, 255, 255, 0.85);
+}
+[data-component="hero"] [data-type="wedge-metrics"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(12px, 2.2vw, 22px);
+  margin-top: clamp(3px, 0.8vw, 6px);
+  padding-top: clamp(10px, 1.4vw, 14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+[data-component="hero"] [data-type="wedge-metric"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="hero"] [data-type="wedge-metric"] [data-role="metric.value"] {
+  color: #fff;
+  font-size: clamp(16px, 1.9vw, 22px);
+}
+[data-component="hero"] [data-type="wedge-metric"] [data-role="metric.label"] {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+/* ---- hero-window ---- */
+/* --- hero-window: full-bleed photo behind an architectural mullion grid ------
+   Thin hairline dividers split the photo into window panes (two verticals at
+   1/3 + 2/3, one horizontal at mid); the title sits on a small solid plate
+   anchored bottom-left. Photo flexes to fill. Ink logo, dark copy on the plate.
+   The mullions are drawn with the ::after pseudo (no extra slot element). */
+[data-component="hero"] [data-type="hero-window"] {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+[data-component="hero"] [data-type="hero-window"] > img { position: absolute; inset: 0; }
+[data-component="hero"] [data-type="hero-window"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)) 33.333% 0 / 1.4px 100% no-repeat,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)) 66.666% 0 / 1.4px 100% no-repeat,
+    linear-gradient(0deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5)) 0 50% / 100% 1.4px no-repeat,
+    linear-gradient(to top, rgba(0, 0, 0, 0.18), transparent 42%);
+}
+[data-component="hero"] [data-type="win-plate"] {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: clamp(20px, 3vw, 40px);
+  padding: clamp(20px, 2.6vw, 30px);
+  max-width: min(64%, 420px);
+  background: var(--tpl-page-bg, #fff);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+[data-component="hero"] [data-type="win-plate"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 3.4vw, 40px);
+}
+
+
+/* ── Containment guards (July 2026 import) — floating copy/cards keep clear of the
+   metric planes at narrow page widths. */
+[data-component="hero"] [data-type="parx-copy"] { max-height: 46%; overflow: hidden; }
+[data-component="hero"] [data-type="parx-copy"] [data-role="copy.heading"] { font-size: clamp(24px, 4.6vw, 46px); }
+[data-component="hero"] [data-type="dp-card"] { max-height: 46%; overflow: hidden; }
+[data-component="hero"] [data-type="dp-card"] [data-role="copy.heading"] { font-size: clamp(18px, 3vw, 30px); }

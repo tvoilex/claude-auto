@@ -1,0 +1,23 @@
+{
+  "type": "floor",
+  "label": "Floor Plan",
+  "description": "Floor-plan and site-plan layouts for a leasing or investment brochure — a captioned plan, a plan beside a spec list, a plan over a KPI strip, a full-width plan, a matted frame, a color-coded zone legend, or a side-by-side comparison. Use for floor plates, stacking plans, site plans, and space diagrams.",
+  "category": "media",
+  "defaultVariant": "floor-caption",
+  "variantLabels": {
+    "floor-legend": "Numbered Legend",
+    "floor-index": "Spec Ledger",
+    "floor-banner": "Banner Plate",
+    "floor-portrait": "Portrait Frame",
+    "floor-matboard": "Matted KPI"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "media.plan", "kind": "image", "cardinality": "many", "required": true, "label": "Plan image" },
+    { "role": "media.caption", "kind": "text", "cardinality": "one", "required": false, "label": "Caption" },
+    { "role": "fact.label", "kind": "text", "cardinality": "many", "required": false, "label": "Spec / zone label" },
+    { "role": "fact.value", "kind": "text", "cardinality": "many", "required": false, "label": "Spec / zone value" }
+  ],
+  "capacities": { "fact": 4, "plan": 2 }
+}

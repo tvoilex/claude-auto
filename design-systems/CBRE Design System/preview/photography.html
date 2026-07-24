@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- @dsCard group="Brand" name="Photography" subtitle="Architectural exteriors · cool daylight · no warm filters" viewport="700x260" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Photography</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-1); font-family: var(--font-body); color: var(--fg-1); }
+  .grid { display:grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
+  .ph { aspect-ratio: 4/3; position:relative; overflow:hidden; }
+  .a { background:linear-gradient(160deg,#5a86b0 0%,#2c3e50 100%); }
+  .b { background:linear-gradient(160deg,#8aa6c2 0%,#41607e 100%); }
+  .c { background:linear-gradient(160deg,#9fb3c8 0%,#5c6b7a 100%); }
+  .ph::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.5)); }
+  .tag { position:absolute; left:12px; bottom:10px; z-index:2; color:#fff; font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
+  .cap { grid-column:1 / -1; font-size:11px; color:var(--fg-2); letter-spacing:.02em; margin-top:4px; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="ph a"><span class="tag">Full-bleed exterior</span></div>
+    <div class="ph b"><span class="tag">Clear-sky daylight</span></div>
+    <div class="ph c"><span class="tag">Three-quarter elevation</span></div>
+    <div class="cap">Cool tonality, sharp glass-and-steel exteriors, blue-sky daylight. Never warm-filtered, grainy, or drone top-down. People shots: business attire, neutral backdrop, b&amp;w headshots in OMs.</div>
+  </div>
+</body>
+</html>

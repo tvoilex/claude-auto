@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- @dsCard group="Spacing" name="Radii & Borders" subtitle="0 default · hairline · yellow / red / navy rules" viewport="700x200" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Savills — Radii & Borders</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: #fff; color: var(--savills-navy); }
+  .radii { display: flex; gap: 16px; margin-bottom: 24px; }
+  .box { width: 78px; height: 54px; background: var(--savills-cream); border: 1px solid var(--savills-grey-70); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-family: var(--font-display); font-size: 10px; letter-spacing: .08em; color: var(--savills-steel-grey); }
+  .rules > div { margin-bottom: 12px; }
+  .lbl { font-family: var(--font-display); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--savills-steel-grey); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <div class="radii">
+    <div class="box" style="border-radius:0">0 · default</div>
+    <div class="box" style="border-radius:2px">2 · UI</div>
+    <div class="box" style="border-radius:4px">4 · max</div>
+  </div>
+  <div class="rules">
+    <div><div class="lbl">Yellow rule (4px)</div><hr class="rule-yellow" style="margin:0"></div>
+    <div><div class="lbl">Red rule (2px)</div><hr class="rule-red" style="margin:0"></div>
+    <div><div class="lbl">Hairline</div><hr class="rule-hair" style="margin:0"></div>
+  </div>
+</body>
+</html>

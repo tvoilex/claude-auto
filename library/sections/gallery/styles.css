@@ -1,0 +1,4047 @@
+/* gallery — image systems. Scoped to [data-component="gallery"]. All photos crop with
+   object-fit:cover inside aspect-ratio boxes so mixed source ratios never letterbox.
+   figure{margin:0} is deliberate — the browser default indents every photo by 40px. */
+
+[data-component="gallery"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="gallery"] figure { margin: 0; }
+[data-component="gallery"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="gallery"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-role="copy.eyebrow"]:empty { display: none; }
+[data-component="gallery"] [data-role="media.caption"] {
+  font-size: 12px;
+  color: var(--tpl-muted, #6b6b76);
+  padding-top: 7px;
+}
+
+/* showcase: one lead + a stacked support column */
+[data-component="gallery"] [data-type="showcase-grid"] {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  aspect-ratio: 16 / 9;
+}
+[data-component="gallery"] [data-type="showcase-lead"] { grid-row: 1 / span 2; }
+
+/* even grid */
+[data-component="gallery"] [data-type="photo-grid"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+[data-component="gallery"] [data-type="grid-cell"] { aspect-ratio: 4 / 3; }
+
+/* triptych row */
+[data-component="gallery"] [data-type="photo-row"] { display: flex; gap: 10px; }
+[data-component="gallery"] [data-type="row-cell"] { flex: 1; aspect-ratio: 3 / 4; }
+
+/* hero + filmstrip */
+[data-component="gallery"] [data-type="film"] { display: flex; flex-direction: column; gap: 10px; }
+[data-component="gallery"] [data-type="film-hero"] { aspect-ratio: 16 / 9; }
+[data-component="gallery"] [data-type="film-strip"] { display: flex; gap: 8px; }
+[data-component="gallery"] [data-type="film-thumb"] { flex: 1; aspect-ratio: 4 / 3; }
+
+/* captioned diptych */
+[data-component="gallery"] [data-type="diptych"] { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+[data-component="gallery"] [data-type="dip-cell"] { display: flex; flex-direction: column; }
+[data-component="gallery"] [data-type="dip-cell"] img { aspect-ratio: 4 / 3; }
+
+/* mosaic: asymmetric bento — one big lead + a cluster of varied cells, heading overlaid on
+   the lead. grid-auto-rows (not template-rows) so a pruned trailing row collapses cleanly. */
+[data-component="gallery"] [data-type="mosaic"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  aspect-ratio: 3 / 2;
+}
+[data-component="gallery"] [data-type="mosaic-lead"] {
+  position: relative;
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+}
+[data-component="gallery"] [data-type="mosaic-cell"]:nth-child(2) { grid-column: 3 / 5; grid-row: 1 / 2; } /* wide */
+[data-component="gallery"] [data-type="mosaic-cell"]:nth-child(3) { grid-column: 3 / 4; grid-row: 2 / 3; } /* small */
+[data-component="gallery"] [data-type="mosaic-cell"]:nth-child(4) { grid-column: 4 / 5; grid-row: 2 / 3; } /* small */
+[data-component="gallery"] [data-type="mosaic-cell"]:nth-child(5) { grid-column: 1 / 3; grid-row: 3 / 4; } /* wide */
+[data-component="gallery"] [data-type="mosaic-cell"]:nth-child(6) { grid-column: 3 / 5; grid-row: 3 / 4; } /* wide */
+[data-component="gallery"] [data-type="mosaic-lead"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.05) 52%);
+}
+[data-component="gallery"] [data-type="mosaic-caption"] {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-component="gallery"] [data-type="mosaic-caption"] [data-role="copy.eyebrow"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+[data-component="gallery"] [data-type="mosaic-caption"] [data-role="copy.heading"] {
+  margin: 0;
+  color: #fff;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(18px, 2.4vw, 26px);
+  line-height: 1.12;
+  font-weight: 600;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* cover-caption: one dominant hero + a solid caption plate bottom-left, plus a 2-thumb rail
+   beside it. The plate is opaque (not a scrim) so it reads as a caption card, not a banner. */
+[data-component="gallery"] [data-type="cover"] {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr;
+  gap: 10px;
+  aspect-ratio: 16 / 10;
+}
+[data-component="gallery"] [data-type="cover-hero"] { position: relative; height: 100%; }
+[data-component="gallery"] [data-type="cover-plate"] {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  max-width: 74%;
+  padding: 15px 20px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 4px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+[data-component="gallery"] [data-type="cover-plate"] [data-role="copy.heading"] {
+  margin: 4px 0 0;
+  color: var(--tpl-heading, #111116);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(17px, 2.2vw, 23px);
+  line-height: 1.14;
+  font-weight: 600;
+}
+[data-component="gallery"] [data-type="cover-plate"] [data-role="media.caption"] { padding-top: 9px; }
+[data-component="gallery"] [data-type="cover-plate"] [data-role="media.caption"]:empty { display: none; }
+[data-component="gallery"] [data-type="cover-rail"] { display: flex; flex-direction: column; gap: 10px; }
+[data-component="gallery"] [data-type="cover-thumb"] { flex: 1; min-height: 0; }
+
+/* banner + thumbnail rail */
+[data-component="gallery"] [data-type="banner"] { display: flex; flex-direction: column; gap: 8px; }
+[data-component="gallery"] [data-type="banner-hero"] { position: relative; aspect-ratio: 21 / 9; }
+[data-component="gallery"] [data-type="banner-hero"] [data-role="copy.heading"] {
+  position: absolute;
+  left: 24px;
+  bottom: 20px;
+  margin: 0;
+  color: #fff;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 600;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+}
+[data-component="gallery"] [data-type="banner-hero"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent 55%);
+}
+[data-component="gallery"] [data-type="banner-rail"] { display: flex; gap: 8px; }
+[data-component="gallery"] [data-type="rail-thumb"] { flex: 1; aspect-ratio: 3 / 2; }
+
+/* editorial: a copy rail beside a dominant feature photo with a small support pair. Magazine
+   feel — the left column carries eyebrow, heading, and a lead standfirst; the accent is a
+   single short rule under the title. Text-forward, so distinct from the all-image showcase. */
+[data-component="gallery"] [data-type="editorial"] {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: calc(var(--tpl-space, 24px) * 1.1);
+  align-items: start;
+}
+[data-component="gallery"] [data-type="editorial-rail"] { display: flex; flex-direction: column; gap: 12px; }
+[data-component="gallery"] [data-type="editorial-rail"] [data-role="copy.heading"] {
+  margin: 0;
+  color: var(--tpl-heading, #111116);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(20px, 2.7vw, 30px);
+  line-height: 1.1;
+  font-weight: 600;
+}
+[data-component="gallery"] [data-type="editorial-rail"] [data-role="copy.heading"]::after {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 14px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="editorial-rail"] [data-role="media.caption"] {
+  padding-top: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="gallery"] [data-type="editorial-media"] { display: flex; flex-direction: column; gap: 10px; }
+[data-component="gallery"] [data-type="editorial-feature"] { aspect-ratio: 4 / 3; }
+[data-component="gallery"] [data-type="editorial-support"] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+[data-component="gallery"] [data-type="editorial-support-cell"] { display: flex; flex-direction: column; }
+[data-component="gallery"] [data-type="editorial-support-cell"] img { aspect-ratio: 3 / 2; }
+
+/* stack: full-width photos stacked vertically, each a "framed shot" with a side caption and
+   an accent leading-zero index — a contact-sheet scroll. Distinct from filmstrip/banner,
+   which are one hero over a horizontal thumb strip. */
+[data-component="gallery"] [data-type="stack"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  counter-reset: stackfig;
+}
+[data-component="gallery"] [data-type="stack-head"] { display: flex; flex-direction: column; gap: 6px; }
+[data-component="gallery"] [data-type="stack-head"] [data-role="copy.heading"] {
+  margin: 0;
+  color: var(--tpl-heading, #111116);
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(19px, 2.4vw, 27px);
+  line-height: 1.12;
+  font-weight: 600;
+}
+[data-component="gallery"] [data-type="stack-plate"] {
+  counter-increment: stackfig;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px;
+  gap: 18px;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="gallery"] [data-type="stack-plate"]:first-of-type { padding-top: 0; border-top: 0; }
+[data-component="gallery"] [data-type="stack-plate"] img { aspect-ratio: 16 / 9; }
+[data-component="gallery"] [data-type="stack-plate"] [data-role="media.caption"] {
+  padding-top: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tpl-ink, #1c1c22);
+}
+[data-component="gallery"] [data-type="stack-plate"] [data-role="media.caption"]::before {
+  content: counter(stackfig, decimal-leading-zero);
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--tpl-accent, #2b2b31);
+}
+
+/* new-variant empty-slot guards */
+[data-component="gallery"] [data-role="media.caption"]:empty { display: none; }
+[data-component="gallery"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+
+/* ═══════════ Imported layouts (Composer-Sections delivery, July 2026) ═══════════ */
+
+/* =========================================================================
+   Gallery library — BASE styles (inherited by every variant).
+   Scoped to [data-component="gallery"]. Variants add ONLY their own layout in
+   variants/<id>.css using unique data-types. Brand values come from --tpl-*
+   tokens (injected by the builder); never hardcode brand colors.
+   ========================================================================= */
+/* ---- type roles ---------------------------------------------------------- */
+/* Eyebrow uses the accent as a GRAPHIC rule, not as text color, so it always
+   clears AA on any light surface. On-dark variants flip text to white below. */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="copy.eyebrow"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.4vw, 12px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tpl-heading, #18181b);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="copy.eyebrow"]::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  background: var(--tpl-accent, #2b2b31);
+  flex: none;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="copy.heading"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.01em;
+  font-size: clamp(24px, 4.4vw, 46px);
+  color: var(--tpl-heading, #18181b);
+  margin: 0;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="copy.body"] {
+  font-size: clamp(11px, 1.6vw, 14px);
+  line-height: 1.5;
+  color: var(--tpl-muted, #71717a);
+  margin: 0;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="media.caption"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 600;
+  font-size: clamp(8px, 1.15vw, 11px);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--tpl-muted, #71717a);
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="cta.label"] {
+  font-weight: 700;
+  font-size: clamp(9px, 1.35vw, 12px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tpl-accent, #2b2b31);
+  align-self: flex-start;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) [data-role="cta.label"]::after {
+  content: "\2192"; /* → */
+}
+/* ---- brand logo ---------------------------------------------------------- */
+/* ---- media default ------------------------------------------------------- */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) figure { margin: 0; }
+/* ---- ON-DARK utility (add class="on-dark" to a copy container over a dark
+   surface / photo scrim; flips all ink to white and swaps to the white logo).
+   Shared so no variant re-invents it. ------------------------------------- */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .on-dark [data-role="copy.heading"] { color: #fff; }
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .on-dark [data-role="copy.body"] { color: rgba(255,255,255,0.82); }
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .on-dark [data-role="media.caption"] { color: rgba(255,255,255,0.74); }
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .on-dark [data-role="copy.eyebrow"] { color: #fff; }
+/* ---- accent primitives (optional helpers) -------------------------------- */
+/* thin accent rule (blue lead) */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .accent-rule {
+  width: 44px; height: 4px; background: var(--tpl-accent, #2b2b31);
+}
+/* orange support keyline */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .accent-rule-2 {
+  width: 44px; height: 4px; background: var(--tpl-accent-2, #2b2b31);
+}
+/* frosted caption plate over a photo (transparency idiom) */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .cap-plate {
+  background: linear-gradient(0deg, rgba(12,15,19,0.78), rgba(12,15,19,0.44));
+  color: #fff;
+  padding: clamp(9px, 1.6vw, 15px);
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .cap-plate [data-role="media.caption"] { color: rgba(255,255,255,0.86); }
+
+/* ---- gallery-bandtriptych ---- */
+/* gallery-bandtriptych (album 3:2) — three equal photos over ONE continuous dark
+   caption band. The lead photo carries a scrim title; the band runs full width as a
+   single dark surface with three numbered caption segments. Blue leads (band top
+   keyline + segment numbers + title rule + eyebrow rule); orange supports
+   (lead tab + segment dividers). */
+[data-component="gallery"] [data-type="gallery-bandtriptych"] {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="bt-photos"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="bt-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="bt-cell"]:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9, 11, 14, 0.86), rgba(9, 11, 14, 0.1) 50%, transparent 72%);
+}
+[data-component="gallery"] [data-type="bt-tab"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 58px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="bt-title"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(12px, 1.9vw, 20px);
+}
+[data-component="gallery"] [data-type="bt-title"] [data-role="copy.heading"] {
+  font-size: clamp(19px, 3.1vw, 30px);
+}
+[data-component="gallery"] [data-type="bt-band"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--tpl-dark, #18181b);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  counter-reset: bt;
+}
+[data-component="gallery"] [data-type="bt-seg"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: clamp(9px, 1.4vw, 14px) clamp(11px, 1.7vw, 17px);
+}
+[data-component="gallery"] [data-type="bt-seg"] + [data-type="bt-seg"] {
+  border-left: 1px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="bt-num"] {
+  flex: none;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.1vw, 11px);
+  letter-spacing: 0.06em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="bt-num"]::before {
+  counter-increment: bt;
+  content: counter(bt, decimal-leading-zero);
+}
+[data-component="gallery"] [data-type="bt-band"] [data-role="media.caption"] {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* ---- gallery-beforeafter ---- */
+/* gallery-beforeafter (album 3:2) ★ — a diagonal reveal compare. The BEFORE photo
+   is full-bleed behind (§4), the AFTER photo sits on top clipped to a diagonal so
+   the seam never exposes a page-bg wedge. A vertical handle carries the blue node
+   (lead); orange caps at the handle ends support. Focal = the blue node on seam. */
+[data-component="gallery"] [data-type="gallery-beforeafter"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="ba-under"],
+[data-component="gallery"] [data-type="ba-over"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* clipped AFTER panel on top — diagonal seam crossing 50% at mid-height */
+[data-component="gallery"] [data-type="ba-over"] {
+  z-index: 1;
+  clip-path: polygon(56% 0, 100% 0, 100% 100%, 44% 100%);
+}
+/* vertical handle line */
+[data-component="gallery"] [data-type="ba-handle"] {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(9, 11, 14, 0.28);
+  z-index: 2;
+}
+/* orange support: caps at both ends of the handle */
+[data-component="gallery"] [data-type="ba-handle"]::before,
+[data-component="gallery"] [data-type="ba-handle"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px; height: 10px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="ba-handle"]::before { top: 0; }
+[data-component="gallery"] [data-type="ba-handle"]::after { bottom: 0; }
+/* focal: blue node at the crossing of handle + diagonal seam */
+[data-component="gallery"] [data-type="ba-node"] {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(32px, 4.8vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 12px rgba(9, 11, 14, 0.4);
+  z-index: 3;
+}
+[data-component="gallery"] [data-type="ba-node"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 46%; height: 46%;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #fff;
+  box-sizing: border-box;
+}
+/* corner caption plates hugging each photo region */
+[data-component="gallery"] [data-type="ba-tag"] {
+  position: absolute;
+  bottom: 0;
+  z-index: 2;
+  max-width: 42%;
+}
+[data-component="gallery"] [data-type="gallery-beforeafter"] [data-type="ba-tag"][data-side="a"] { left: 0; }
+[data-component="gallery"] [data-type="gallery-beforeafter"] [data-type="ba-tag"][data-side="b"] { right: 0; text-align: right; }
+
+/* ---- gallery-bento ---- */
+/* gallery-bento (album 3:2, complex) — asymmetric bento: one tall hero cell (left)
+   carrying the scrimmed title, plus a 2×2 cluster of four smaller cells. Blue leads
+   (title rule + a blue keyline framing the featured cell); orange supports (vertical
+   tab on the hero). Layer = scrim + framed feature; transparency = frosted caption. */
+[data-component="gallery"] [data-type="gallery-bento"] {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="bento-hero"] {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="bento-hero"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9,11,14,0.86), rgba(9,11,14,0.16) 46%, transparent 68%);
+}
+[data-component="gallery"] [data-type="bento-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 7px; height: 60px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="bento-copy"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(14px, 2.2vw, 24px);
+}
+[data-component="gallery"] [data-type="bento-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="bento-cell"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+[data-component="gallery"] [data-type="bento-cell"].bento-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--tpl-accent, #2b2b31);
+  pointer-events: none;
+}
+
+/* ---- gallery-caption ---- */
+/* gallery-caption (album 3:2) — one full-bleed feature photo anchored by a frosted
+   caption band across the base. The band pairs the title (on-dark) with a mono
+   caption. Blue leads via the accent rule seated above the title; orange supports as
+   the small square tick marking the caption. Transparency idiom = the .cap-plate. */
+[data-component="gallery"] [data-type="gallery-caption"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="cap-band"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(14px, 3vw, 34px);
+  padding: clamp(16px, 2.8vw, 30px);
+  /* deeper plate so a heading + caption stays legible over any photo */
+  background: linear-gradient(0deg, rgba(9,11,14,0.9), rgba(9,11,14,0.5) 60%, transparent);
+}
+[data-component="gallery"] [data-type="cap-lead"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.4vw, 13px);
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="cap-meta"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  padding-bottom: 4px;
+}
+[data-component="gallery"] [data-type="cap-tick"] {
+  width: 10px; height: 10px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="cap-meta"] [data-role="media.caption"] {
+  color: rgba(255,255,255,0.9);
+}
+
+/* ---- gallery-captiongrid ---- */
+/* gallery-captiongrid (album 3:2) — four photos in a row, each seated on its own
+   caption bar with a numbered keyline. The lead cell's bar is marked orange; the
+   rest run blue. Blue leads (bar keylines + numbers + eyebrow rule + header
+   keyline); orange supports (header tab + lead-cell marker). */
+[data-component="gallery"] [data-type="gallery-captiongrid"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="cg-head"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="cg-tab"] {
+  margin-left: auto;
+  width: 38px;
+  height: 6px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  flex: none;
+}
+[data-component="gallery"] [data-type="cg-grid"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  min-height: 0;
+  counter-reset: cg;
+}
+[data-component="gallery"] [data-type="cg-cell"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="gallery"] [data-type="cg-photo"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="cg-cap"] {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 9px;
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="cg-cell"]:first-child [data-type="cg-cap"] {
+  border-top-color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="cg-num"] {
+  flex: none;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.1vw, 11px);
+  letter-spacing: 0.05em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="cg-cell"]:first-child [data-type="cg-num"] {
+  color: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="cg-num"]::before {
+  counter-increment: cg;
+  content: counter(cg, decimal-leading-zero);
+}
+[data-component="gallery"] [data-type="cg-cap"] [data-role="media.caption"] {
+  color: var(--tpl-ink, #27272a);
+}
+
+/* ---- gallery-chevron ---- */
+/* gallery-chevron (album 3:2) — two photos split by a chevron (zigzag) seam. Photo A is
+   the FULL-BLEED underlay; photo B is clipped to the right with a chevron notch so photo A
+   points through the middle. A thin BLUE panel (lead) rides the chevron edge; an ORANGE
+   node (support) marks the chevron tip. Title on a dark scrim over photo A; caption plate
+   over photo B. */
+[data-component="gallery"] [data-type="gallery-chevron"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="chev-a"] {
+  position: absolute; inset: 0; z-index: 0;
+}
+[data-component="gallery"] [data-type="chev-b"] {
+  position: absolute; inset: 0; z-index: 2;
+  clip-path: polygon(42% 0, 100% 0, 100% 100%, 42% 100%, 52% 50%);
+}
+/* blue chevron edge — photo B's shape shifted left so a sliver shows on the notch */
+[data-component="gallery"] [data-type="chev-seam"] {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(42% 0, 100% 0, 100% 100%, 42% 100%, 52% 50%);
+  transform: translateX(-6px);
+}
+/* orange node at the chevron tip (support accent) */
+[data-component="gallery"] [data-type="chev-node"] {
+  position: absolute; top: 50%; left: 52%;
+  transform: translate(-50%, -50%);
+  width: 15px; height: 15px; z-index: 3;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="chev-copy"] {
+  position: absolute; left: 0; bottom: 0; z-index: 4;
+  max-width: 40%;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 9px;
+  padding: clamp(16px, 2.6vw, 28px);
+  background: linear-gradient(0deg, rgba(9,11,14,0.88), rgba(9,11,14,0.12) 62%, transparent);
+}
+[data-component="gallery"] [data-type="chev-cap"] {
+  position: absolute; right: 0; bottom: 0; left: auto;
+  z-index: 4; width: max-content; max-width: 40%;
+}
+
+/* ---- gallery-collage ---- */
+/* gallery-collage (album 3:2) — four slightly-tilted white-matted photo frames
+   scattered and overlapping with drop-shadows, one wearing a blue edge; a small
+   tilted title card floats on top (z-highest) tying the scatter together. Depth =
+   tilts + overlap + graduated shadows + lifted title card. Blue leads (front frame
+   edge + card rule); orange supports (card marker). */
+[data-component="gallery"] [data-type="gallery-collage"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+/* shared frame: white mat + clipped photo + soft depth shadow */
+[data-component="gallery"] [data-type="col-p1"],
+[data-component="gallery"] [data-type="col-p2"],
+[data-component="gallery"] [data-type="col-p3"],
+[data-component="gallery"] [data-type="col-p4"] {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 16px 34px -12px rgba(9,11,14,0.4), 0 3px 9px rgba(9,11,14,0.16);
+}
+[data-component="gallery"] [data-type="col-p2"] {
+  left: 4%; top: 8%; width: 34%; height: 52%;
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+[data-component="gallery"] [data-type="col-p4"] {
+  right: 4%; top: 6%; width: 35%; height: 50%;
+  transform: rotate(3.5deg);
+  z-index: 2;
+}
+[data-component="gallery"] [data-type="col-p1"] {
+  left: 5%; bottom: 7%; width: 33%; height: 50%;
+  transform: rotate(3deg);
+  z-index: 3;
+}
+[data-component="gallery"] [data-type="col-p1"] .cap-plate {
+  position: absolute;
+  left: 6px; right: 6px; bottom: 6px;
+}
+[data-component="gallery"] [data-type="col-p3"] {
+  right: 5%; bottom: 8%; width: 33%; height: 50%;
+  transform: rotate(-3deg);
+  z-index: 4;
+  border: 3px solid var(--tpl-accent, #2b2b31);   /* blue lead edge on one frame */
+}
+/* floating title card (top layer), tilted the opposite way */
+[data-component="gallery"] [data-type="col-tag"] {
+  position: absolute;
+  z-index: 5;
+  left: 34%; top: 29%;
+  width: 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.4vw, 11px);
+  padding: clamp(14px, 2.2vw, 22px);
+  background: var(--tpl-page-bg, #fff);
+  transform: rotate(-1.5deg);
+  box-shadow: 0 22px 48px -16px rgba(9,11,14,0.5), 0 4px 12px rgba(9,11,14,0.2);
+}
+[data-component="gallery"] [data-type="col-mark"] {
+  width: 34px; height: 6px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange support marker */
+}
+
+/* ---- gallery-compare ---- */
+/* gallery-compare (album 3:2) — a straight before/after 50/50 split with a
+   centered dark VS disc pinned over the seam. Blue leads = the disc ring; orange
+   supports = the vertical seam divider. Focal = the VS node at dead center. */
+[data-component="gallery"] [data-type="gallery-compare"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="cmp-half"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="cmp-half"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+[data-component="gallery"] [data-type="gallery-compare"] [data-type="cmp-half"][data-side="a"] .cap-plate {
+  padding-right: clamp(30px, 5vw, 46px);
+}
+[data-component="gallery"] [data-type="gallery-compare"] [data-type="cmp-half"][data-side="b"] .cap-plate {
+  text-align: right;
+  padding-left: clamp(30px, 5vw, 46px);
+}
+/* orange support: the split divider */
+[data-component="gallery"] [data-type="cmp-seam"] {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  z-index: 2;
+}
+/* focal: dark VS node with a blue lead ring */
+[data-component="gallery"] [data-type="cmp-disc"] {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(50px, 9.2vw, 74px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tpl-dark, #18181b);
+  border: 3px solid var(--tpl-accent, #2b2b31);
+  box-shadow: 0 4px 16px rgba(9, 11, 14, 0.4);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+[data-component="gallery"] [data-type="cmp-disc"]::after {
+  content: "VS";
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(13px, 2vw, 17px);
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+/* ---- gallery-contactsheet ---- */
+/* gallery-contactsheet (album 3:2) — 4x2 proof/index sheet on a paper-grey mat.
+   Each frame carries a CSS-counter number (decimal-leading-zero) on a dark plate
+   with a blue registration edge, plus subtle white viewfinder crop-mark corners.
+   Blue leads (frame edges + eyebrow rule); orange supports (header tab). */
+[data-component="gallery"] [data-type="gallery-contactsheet"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 8px;
+  padding: 9px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="gallery"] [data-type="cs-head"] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 1px 6px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="cs-tab"] {
+  margin-left: auto;
+  width: 38px;
+  height: 6px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  flex: none;
+}
+[data-component="gallery"] [data-type="cs-grid"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 7px;
+  min-height: 0;
+  counter-reset: frame;
+}
+[data-component="gallery"] [data-type="cs-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  background: #0c0f13;
+}
+[data-component="gallery"] [data-type="cs-num"] {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  z-index: 3;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.15vw, 11px);
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: rgba(12, 15, 19, 0.82);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+  padding: 2px 6px 2px 5px;
+  line-height: 1;
+}
+[data-component="gallery"] [data-type="cs-num"]::before {
+  counter-increment: frame;
+  content: counter(frame, decimal-leading-zero);
+}
+/* white viewfinder crop-mark corners over the photo */
+[data-component="gallery"] [data-type="cs-marks"] {
+  position: absolute;
+  inset: 6px;
+  z-index: 2;
+  pointer-events: none;
+  --m: rgba(255, 255, 255, 0.92);
+  --l: 11px;
+  --w: 2px;
+  background:
+    linear-gradient(var(--m), var(--m)) left top / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--m), var(--m)) left top / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / var(--w) var(--l) no-repeat;
+}
+
+/* ---- gallery-cornerkicker ---- */
+/* gallery-cornerkicker (portrait 3:4) — a full-bleed feature photo pinned by a frosted
+   eyebrow chip in the top corner and a caption plate along the base. Blue leads as the
+   chip's left edge + the eyebrow mark; orange supports as the square tick opening the
+   baseline caption. Two small sparks framing one confident photo. */
+[data-component="gallery"] [data-type="gallery-cornerkicker"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* corner eyebrow chip — frosted dark plate, blue lead edge */
+[data-component="gallery"] [data-type="kick-chip"] {
+  position: absolute;
+  top: clamp(14px, 3.4vw, 22px);
+  left: clamp(14px, 3.4vw, 22px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(10px, 2.4vw, 15px) clamp(12px, 2.8vw, 17px);
+  background: rgba(12,15,19,0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="kick-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* orange support tick opening the caption */
+[data-component="gallery"] [data-type="kick-tick"] {
+  width: 10px; height: 10px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-covercta ---- */
+/* gallery-covercta (portrait 3:4) — a full-bleed cover photo with a centred call
+   to action seated on a layered scrim. Blue rule leads (centred, under the
+   heading); the orange CTA button supports (from the base copy.cta role). The
+   heading sits on a dark scrim + centre vignette, never on a raw accent fill. */
+[data-component="gallery"] [data-type="gallery-covercta"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="cc-media"] {
+  position: absolute;
+  inset: 0;
+}
+/* vertical scrim for overall legibility */
+[data-component="gallery"] [data-type="cc-media"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgba(9,11,14,0.46) 0%, rgba(9,11,14,0.30) 38%, rgba(9,11,14,0.66) 100%);
+}
+/* centre vignette so the CTA block reads crisply over any photo */
+[data-component="gallery"] [data-type="cc-media"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(120% 78% at 50% 52%,
+    rgba(9,11,14,0.52) 0%, rgba(9,11,14,0) 62%);
+}
+[data-component="gallery"] [data-type="cc-inner"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(12px, 2.6vw, 20px);
+  padding: clamp(26px, 8vw, 52px);
+}
+[data-component="gallery"] [data-type="cc-inner"] [data-role="copy.heading"] {
+  font-size: clamp(30px, 7.4vw, 46px);
+  max-width: 12ch;
+}
+[data-component="gallery"] [data-type="cc-inner"] .accent-rule {
+  width: clamp(48px, 11vw, 64px);
+}
+/* re-centre the CTA (base role pins it flex-start) */
+[data-component="gallery"] [data-type="cc-inner"] [data-role="cta.label"] {
+  align-self: center;
+  margin-top: clamp(3px, 1vw, 8px);
+}
+
+/* ---- gallery-cta ---- */
+/* gallery-cta (album 3:2) — a feature photo paired with a dark conversion panel
+   carrying the heading, narrative and CTA button. Blue leads = the accent rule
+   under the heading; orange supports = the CTA button + the photo edge tab. */
+[data-component="gallery"] [data-type="gallery-cta"] {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: 0;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="cta-feature"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* orange support: edge tab on the feature photo */
+[data-component="gallery"] [data-type="cta-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 8px; height: 64px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="cta-panel"] {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.5vw, 15px);
+  padding: clamp(22px, 3.4vw, 40px);
+}
+
+/* ---- gallery-depthtrio ---- */
+/* gallery-depthtrio (album 3:2) — three photo planes receding into depth: the
+   near plane is largest, crisp and lifted (blue keyline + heaviest shadow +
+   title scrim), while the mid and far planes shrink and step up-right behind it
+   under graduated dark veils. Depth = scale recession + veil gradient + shadow
+   + z-order. Blue leads (front keyline + title rule); orange supports (corner tab). */
+[data-component="gallery"] [data-type="gallery-depthtrio"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #101114);
+}
+[data-component="gallery"] [data-type="dep-p1"],
+[data-component="gallery"] [data-type="dep-p2"],
+[data-component="gallery"] [data-type="dep-p3"] {
+  position: absolute;
+  overflow: hidden;
+}
+/* far plane — smallest, most veiled, up in the top-right */
+[data-component="gallery"] [data-type="dep-p3"] {
+  right: 8%; top: 6%; width: 30%; height: 40%;
+  z-index: 1;
+  box-shadow: 0 8px 20px -10px rgba(0,0,0,0.5);
+}
+[data-component="gallery"] [data-type="dep-p3"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(12,15,20,0.55);
+}
+/* mid plane */
+[data-component="gallery"] [data-type="dep-p2"] {
+  right: 4%; top: 21%; width: 45%; height: 57%;
+  z-index: 2;
+  box-shadow: 0 16px 34px -12px rgba(0,0,0,0.55);
+}
+[data-component="gallery"] [data-type="dep-p2"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(12,15,20,0.26);
+}
+/* near plane — largest, crisp, lifted, anchored bottom-left, carries the title */
+[data-component="gallery"] [data-type="dep-p1"] {
+  left: 5%; bottom: 6%; width: 60%; height: 82%;
+  z-index: 3;
+  border: 3px solid var(--tpl-accent, #2b2b31);   /* blue lead keyline on the near plane */
+  box-shadow: 0 30px 64px -16px rgba(0,0,0,0.7);
+}
+[data-component="gallery"] [data-type="dep-p1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgba(9,11,14,0.85), rgba(9,11,14,0.16) 46%, transparent 68%);
+}
+/* orange support tab on the near plane's top-right corner */
+[data-component="gallery"] [data-type="dep-tab"] {
+  position: absolute;
+  top: 0; right: 0;
+  width: 50px; height: 7px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="dep-cap"] {
+  position: absolute;
+  z-index: 3;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.4vw, 11px);
+  padding: clamp(14px, 2.4vw, 26px);
+}
+
+/* ---- gallery-diagband ---- */
+/* gallery-diagband (album 3:2) — a crisp diagonal photo band runs across a dimmed
+   full-bleed photo backdrop (the backdrop is the FULL-BLEED underlay, so the areas
+   above/below the band are never white). BLUE keyline rides the band's upper edge
+   (lead), ORANGE keyline its lower edge (support). Title sits above the band; a caption
+   rail sits below it — both on-dark over the dimmed backdrop. */
+[data-component="gallery"] [data-type="gallery-diagband"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* dimmed backdrop photo */
+[data-component="gallery"] [data-type="db-bg"] { position: absolute; inset: 0; z-index: 0; }
+[data-component="gallery"] [data-type="db-bg"]::after {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(9,11,14,0.78);
+}
+/* blue upper edge — band shape nudged up (via the polygon, not transform, so the
+   inset:0 box never spills past the frame) so a sliver pokes above the photo band */
+[data-component="gallery"] [data-type="db-edge-a"] {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(0 calc(40% - 6px), 100% calc(6% - 6px), 100% calc(40% - 6px), 0 calc(74% - 6px));
+}
+/* orange lower edge — band shape nudged down */
+[data-component="gallery"] [data-type="db-edge-b"] {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  clip-path: polygon(0 calc(40% + 6px), 100% calc(6% + 6px), 100% calc(40% + 6px), 0 calc(74% + 6px));
+}
+/* the crisp photo band */
+[data-component="gallery"] [data-type="db-band"] {
+  position: absolute; inset: 0; z-index: 2;
+  clip-path: polygon(0 40%, 100% 6%, 100% 40%, 0 74%);
+}
+/* title above the band, top-left */
+[data-component="gallery"] [data-type="db-copy"] {
+  position: absolute; left: 0; top: 0; z-index: 3;
+  max-width: 44%;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 8px;
+  padding: clamp(15px, 2.4vw, 26px);
+  background: linear-gradient(180deg, rgba(9,11,14,0.72), transparent 84%);
+}
+/* caption rail below the band, bottom-right */
+[data-component="gallery"] [data-type="db-rail"] {
+  position: absolute; right: 0; bottom: 0; z-index: 3;
+  max-width: 46%;
+  display: flex; flex-direction: column; align-items: flex-end;
+  gap: 5px; text-align: right;
+  padding: clamp(14px, 2.2vw, 24px);
+}
+[data-component="gallery"] [data-type="db-rail"] [data-role="media.caption"] {
+  padding: 2px 0; border-right: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31)); padding-right: 9px;
+}
+
+/* ---- gallery-diaggrid ---- */
+/* gallery-diaggrid (album 3:2) — a row of four parallelogram photo tiles sharing one
+   slant, separated by thin slanted gutters over a dark field (so no seam ever shows
+   the white page). Two gutters are filled as accent slashes: BLUE leads (2nd seam),
+   ORANGE supports (4th seam). Title seats on a dark scrim over the first tile.
+   Geometry is in px for the fixed 760x507 album box. */
+[data-component="gallery"] [data-type="gallery-diaggrid"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr;
+  aspect-ratio: 3 / 2;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="dg-tile"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: polygon(28px 0, 100% 0, calc(100% - 28px) 100%, 0 100%);
+}
+/* blue slash filling the first internal gutter (lead) */
+[data-component="gallery"] [data-type="dg-seam-a"] {
+  position: absolute; inset: 0; z-index: 5;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(190px 0, 218px 0, 190px 100%, 162px 100%);
+}
+/* orange slash filling the third internal gutter (support) */
+[data-component="gallery"] [data-type="dg-seam-b"] {
+  position: absolute; inset: 0; z-index: 5;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  clip-path: polygon(570px 0, 598px 0, 570px 100%, 542px 100%);
+}
+[data-component="gallery"] [data-type="dg-copy"] {
+  position: absolute; left: 0; bottom: 0; z-index: 6;
+  max-width: 42%;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 8px;
+  padding: clamp(14px, 2.4vw, 24px);
+  background: linear-gradient(0deg, rgba(9,11,14,0.9), rgba(9,11,14,0.14) 64%, transparent);
+}
+
+/* ---- gallery-diagonal ---- */
+/* gallery-diagonal (album 3:2) — two photos split by a diagonal seam. Photo A is a
+   FULL-BLEED underlay (inset:0) so the diagonal never exposes a page gap; photo B is
+   clipped to the right region on top. A thin BLUE accent panel (lead) rides the seam;
+   a small ORANGE node (support) caps it at the top edge. Title seats on its own dark
+   scrim over photo A (on-dark) for AA. */
+[data-component="gallery"] [data-type="gallery-diagonal"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* photo A — full-bleed underlay behind everything */
+[data-component="gallery"] [data-type="diag-a"] {
+  position: absolute; inset: 0; z-index: 0;
+}
+/* photo B — clipped to the right of the diagonal, over the underlay */
+[data-component="gallery"] [data-type="diag-b"] {
+  position: absolute; inset: 0; z-index: 1;
+  clip-path: polygon(55% 0, 100% 0, 100% 100%, 45% 100%);
+}
+/* blue seam panel — a thin band riding the diagonal (lead accent) */
+[data-component="gallery"] [data-type="diag-seam"] {
+  position: absolute; inset: 0; z-index: 3;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(55% 0, calc(55% + 6px) 0, calc(45% + 6px) 100%, 45% 100%);
+}
+/* orange node capping the seam at the top edge (support accent) */
+[data-component="gallery"] [data-type="diag-node"] {
+  position: absolute; top: 0; left: 55%;
+  transform: translateX(-50%);
+  width: 15px; height: 15px; z-index: 4;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* title over photo A with its own scrim */
+[data-component="gallery"] [data-type="diag-copy"] {
+  position: absolute; left: 0; bottom: 0; z-index: 4;
+  max-width: 44%;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 9px;
+  padding: clamp(16px, 2.6vw, 28px);
+  background: linear-gradient(0deg, rgba(9,11,14,0.88), rgba(9,11,14,0.12) 62%, transparent);
+}
+/* caption plate tucked into photo B, bottom-right (inside the clipped region) */
+[data-component="gallery"] [data-type="diag-cap"] {
+  position: absolute; right: 0; bottom: 0; left: auto;
+  width: max-content; max-width: 42%;
+}
+
+/* ---- gallery-duotone ---- */
+/* gallery-duotone (album 3:2) — a 3x2 photo set rendered as a uniform brand-blue
+   duotone (grayscale image + mix-blend color plane = single-hue monochrome). Header
+   title with a blue lead rule; the ONE orange corner marker on the first tile is the
+   support accent. Tint tier: a consistent duotone system across six frames. */
+[data-component="gallery"] [data-type="gallery-duotone"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 1.7vw, 14px);
+  padding: clamp(12px, 2vw, 18px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="duo-head"] {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+}
+[data-component="gallery"] [data-type="duo-headtext"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+[data-component="gallery"] [data-type="duo-head"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 3vw, 28px);
+}
+[data-component="gallery"] [data-type="duo-head"] .accent-rule {
+  margin-left: auto;
+}
+[data-component="gallery"] [data-type="duo-grid"] {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(6px, 1vw, 9px);
+}
+[data-component="gallery"] [data-type="duo-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #081019;
+}
+/* grayscale base + a blue color plane = a clean single-hue duotone (not muddy) */
+[data-component="gallery"] [data-type="duo-cell"] img {
+  filter: grayscale(1) contrast(1.05);
+}
+[data-component="gallery"] [data-type="duo-cell"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  mix-blend-mode: color;
+  opacity: 0.9;
+}
+/* the single orange support marker */
+[data-component="gallery"] [data-type="duo-mark"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(16px, 2.6vw, 22px);
+  height: clamp(16px, 2.6vw, 22px);
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-editorial-a ---- */
+/* gallery-editorial (album 3:2) — a left copy rail (eyebrow / heading / body) on a
+   quiet surface facing a dominant feature photo on the right. Blue leads (eyebrow
+   mark + accent rule under the title); orange supports as the thin vertical keyline
+   seaming the rail to the photo. Editorial one-two: read the rail, land on the photo. */
+[data-component="gallery"] [data-type="gallery-editorial"] {
+  display: grid;
+  grid-template-columns: 0.92fr 1.32fr;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="edit-rail"] {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-surface, #f4f4f5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.6vw, 15px);
+  padding: clamp(20px, 3.4vw, 38px);
+}
+[data-component="gallery"] [data-type="edit-rail"] [data-role="copy.body"] {
+  max-width: 34ch;
+}
+[data-component="gallery"] [data-type="edit-photo"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+/* orange support keyline seaming rail to photo */
+[data-component="gallery"] [data-type="edit-seam"] {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 5px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-editorial-tall ---- */
+/* gallery-editorial-tall (portrait 3:4) — a copy block up top (eyebrow / heading /
+   body) reading down into a tight 2x2 photo grid that fills the rest of the sheet.
+   Blue leads (eyebrow mark + accent rule under the title); orange supports as the
+   divider keyline separating the copy from the grid. */
+[data-component="gallery"] [data-type="gallery-editorial-tall"] {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--tpl-page-bg, #fff);
+  padding: clamp(16px, 4vw, 26px);
+  gap: clamp(12px, 3vw, 18px);
+}
+[data-component="gallery"] [data-type="etall-copy"] {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.8vw, 12px);
+  /* orange support divider under the copy block */
+  padding-bottom: clamp(11px, 3vw, 17px);
+  border-bottom: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="etall-copy"] [data-role="copy.body"] {
+  max-width: 42ch;
+}
+[data-component="gallery"] [data-type="etall-grid"] {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 7px;
+}
+[data-component="gallery"] [data-type="etall-cell"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="etall-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: clamp(6px, 1.4vw, 10px) clamp(8px, 1.6vw, 12px);
+}
+[data-component="gallery"] [data-type="etall-cap"] [data-role="media.caption"] {
+  font-size: clamp(8px, 1.5vw, 10px);
+}
+/* one orange corner tick on the lead (first) cell balances the blue header accents */
+[data-component="gallery"] [data-type="etall-cell"]:first-child::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 22px; height: 5px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  z-index: 2;
+}
+
+/* ---- gallery-facet ---- */
+/* gallery-facet (portrait 3:4) — ONE photo rendered as faceted angular shards. A
+   FULL-BLEED copy of the photo is the underlay (no gaps); three near-vertical angular
+   shards re-crop the SAME photo with strongly opposed horizontal pans + brightness, so
+   the building lines visibly break across each seam like a folded/prismatic panel. BLUE
+   keyline (lead) rides the left facet seam, ORANGE keyline (support) the right one.
+   Compact title on a top scrim; caption plate at the base.
+   (object-fit:cover on this portrait box pans horizontally, so the seams run steep to
+   make the crop offset read.) */
+[data-component="gallery"] [data-type="gallery-facet"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* full-bleed underlay of the one photo (the centre facet, undisplaced) */
+[data-component="gallery"] [data-type="fc-base"] { position: absolute; inset: 0; z-index: 0; }
+/* left shard — same photo, panned hard left + lifted */
+[data-component="gallery"] [data-type="fc-shard-a"] {
+  position: absolute; inset: 0; z-index: 1;
+  clip-path: polygon(0 0, 46% 0, 30% 100%, 0 100%);
+}
+[data-component="gallery"] [data-type="fc-shard-a"] img { object-position: 4% 50%; filter: brightness(1.16) saturate(1.08); }
+/* right shard — same photo, panned hard right + darkened */
+[data-component="gallery"] [data-type="fc-shard-b"] {
+  position: absolute; inset: 0; z-index: 1;
+  clip-path: polygon(70% 0, 100% 0, 100% 100%, 54% 100%);
+}
+[data-component="gallery"] [data-type="fc-shard-b"] img { object-position: 96% 50%; filter: brightness(0.78) contrast(1.06); }
+/* blue facet seam (lead) on the left cut */
+[data-component="gallery"] [data-type="fc-line-a"] {
+  position: absolute; inset: 0; z-index: 2;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(46% 0, 49.2% 0, 33.2% 100%, 30% 100%);
+}
+/* orange facet seam (support) on the right cut */
+[data-component="gallery"] [data-type="fc-line-b"] {
+  position: absolute; inset: 0; z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  clip-path: polygon(70% 0, 73.2% 0, 57.2% 100%, 54% 100%);
+}
+/* compact title on a top scrim */
+[data-component="gallery"] [data-type="fc-copy"] {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 3;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 8px;
+  padding: clamp(15px, 3.2vw, 24px);
+  background: linear-gradient(180deg, rgba(9,11,14,0.84), transparent 78%);
+}
+/* caption plate at the base */
+[data-component="gallery"] [data-type="fc-cap"] {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+}
+
+/* ---- gallery-filmstrip-a ---- */
+/* gallery-filmstrip (album 3:2) — a dominant lead frame carrying the title over a
+   bottom scrim, with a five-up thumbnail strip beneath. Blue leads = the active
+   thumb's outline; orange supports = the strip's top keyline. */
+[data-component="gallery"] [data-type="gallery-filmstrip"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(7px, 1.2vw, 11px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="fs-lead"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="fs-lead"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9, 11, 14, 0.82), rgba(9, 11, 14, 0.1) 46%, transparent 66%);
+}
+[data-component="gallery"] [data-type="fs-title"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.3vw, 11px);
+  padding: clamp(16px, 2.6vw, 28px);
+}
+/* orange support: strip keyline */
+[data-component="gallery"] [data-type="fs-strip"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(6px, 1vw, 9px);
+  height: clamp(66px, 13vw, 92px);
+  padding-top: clamp(6px, 1vw, 9px);
+  border-top: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="fs-thumb"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* blue lead: the active thumbnail outline */
+[data-component="gallery"] [data-type="fs-thumb"][data-active="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--tpl-accent, #2b2b31);
+}
+
+/* ---- gallery-floatcard ---- */
+/* gallery-floatcard (album 3:2) — a full-bleed photo with a frosted glass
+   caption card floating over it (bottom-left), lifted by a soft shadow and
+   carrying the heading (on-dark). Depth = full-bleed plane + elevated frosted
+   card. Blue leads (card left edge); orange supports (accent rule). */
+[data-component="gallery"] [data-type="gallery-floatcard"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="flc-bg"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* directional scrim so the card side stays legible while the photo breathes right */
+[data-component="gallery"] [data-type="flc-bg"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(9,11,14,0.55), rgba(9,11,14,0.12) 58%, transparent 82%);
+}
+[data-component="gallery"] [data-type="flc-card"] {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 3.4vw, 42px);
+  bottom: clamp(20px, 3.4vw, 42px);
+  width: clamp(238px, 44%, 366px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(18px, 2.6vw, 30px);
+  overflow: hidden;
+  background: rgba(18,20,26,0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 28px 62px -18px rgba(0,0,0,0.62);
+}
+/* blue lead edge running the full height of the card */
+[data-component="gallery"] [data-type="flc-edge"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 6px; height: 100%;
+  background: var(--tpl-accent, #2b2b31);
+}
+
+/* ---- gallery-frameinframe ---- */
+/* gallery-frameinframe (portrait 3:4) — a white-matted feature photo floats on
+   top, with two support photos peeking out from behind its corners for depth.
+   Blue keyline frames the feature window (lead/focal); one support carries an
+   orange edge (support). Idiom: z-layered frames, single dominant focal. */
+[data-component="gallery"] [data-type="gallery-frameinframe"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-surface, #f4f4f5);
+}
+/* --- support photos peeking from behind --- */
+[data-component="gallery"] [data-type="fif-supa"],
+[data-component="gallery"] [data-type="fif-supb"] {
+  position: absolute;
+  overflow: hidden;
+  z-index: 1;
+}
+[data-component="gallery"] [data-type="fif-supa"] {
+  top: clamp(12px, 3vw, 20px);
+  right: clamp(10px, 2.6vw, 16px);
+  width: 46%;
+  height: 33%;
+  transform: rotate(2.6deg);
+  box-shadow: 0 0 0 6px #fff, 0 16px 30px -16px rgba(0,0,0,0.45);
+}
+[data-component="gallery"] [data-type="fif-supb"] {
+  bottom: clamp(14px, 3.4vw, 22px);
+  left: clamp(10px, 2.6vw, 16px);
+  width: 44%;
+  height: 31%;
+  transform: rotate(-2.8deg);
+  /* white mount + orange keyline = support accent */
+  box-shadow: 0 0 0 6px #fff, 0 0 0 8px var(--tpl-accent-2, var(--tpl-accent, #2b2b31)),
+              0 16px 30px -16px rgba(0,0,0,0.45);
+}
+/* --- the matted feature frame on top --- */
+[data-component="gallery"] [data-type="fif-feature"] {
+  position: absolute;
+  z-index: 3;
+  top: clamp(22px, 6.4vw, 44px);
+  left: clamp(28px, 7.4vw, 46px);
+  right: clamp(28px, 7.4vw, 46px);
+  bottom: clamp(28px, 7.4vw, 48px);
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: clamp(10px, 2.6vw, 16px);
+  background: #fff;
+  box-shadow: 0 30px 66px -30px rgba(0,0,0,0.62);
+}
+[data-component="gallery"] [data-type="fif-win"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  /* deepened blue keyline so it reads as the lead even over a light photo */
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tpl-accent, #2b2b31) 82%, #04222f);
+}
+[data-component="gallery"] [data-type="fif-feature"] .cap-plate {
+  position: absolute;
+  z-index: 2;
+  left: clamp(10px, 2.6vw, 16px);
+  right: clamp(10px, 2.6vw, 16px);
+  bottom: clamp(10px, 2.6vw, 16px);
+}
+/* --- small brand + eyebrow tag, top-left on the mat field --- */
+[data-component="gallery"] [data-type="fif-tag"] {
+  position: absolute;
+  z-index: 4;
+  top: clamp(12px, 3vw, 18px);
+  left: clamp(12px, 3vw, 18px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vw, 9px);
+}
+
+/* ---- gallery-glasscard ---- */
+/* gallery-glasscard (album 3:2) — a frosted glass panel floats over a full-bleed
+   photo and carries the heading. Real transparency: rgba dark tint + backdrop
+   blur, white text via .on-dark for AA. Blue rule leads under the heading; a
+   thin orange tab rides the card's inner edge (support). */
+[data-component="gallery"] [data-type="gallery-glasscard"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="gc-media"] {
+  position: absolute;
+  inset: 0;
+}
+/* soft directional scrim under the card so the glass never loses AA */
+[data-component="gallery"] [data-type="gc-media"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(9,11,14,0.60) 0%, rgba(9,11,14,0.24) 44%, rgba(9,11,14,0) 62%);
+}
+/* the frosted glass card — compact, anchored bottom-left, height fits content */
+[data-component="gallery"] [data-type="gc-card"] {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 3.6vw, 34px);
+  bottom: clamp(20px, 3.6vw, 34px);
+  width: clamp(238px, 46%, 356px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.7vw, 14px);
+  padding: clamp(18px, 2.8vw, 28px);
+  background: rgba(17, 20, 26, 0.44);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 34px 66px -30px rgba(0,0,0,0.62),
+              inset 0 1px 0 rgba(255,255,255,0.16);
+}
+[data-component="gallery"] [data-type="gc-card"] [data-role="copy.heading"] {
+  font-size: clamp(26px, 4.3vw, 40px);
+}
+/* orange support tab on the inner (right) edge of the card */
+[data-component="gallery"] [data-type="gc-tab"] {
+  position: absolute;
+  right: 0;
+  top: clamp(22px, 4vw, 34px);
+  width: 5px;
+  height: clamp(40px, 7vw, 60px);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-gradientmat ---- */
+/* gallery-gradientmat (portrait 3:4) — photos float as white-matted prints on a
+   blue->orange gradient field (blue base, orange corner glow). Text sits on a white
+   card and the photos, never on the raw gradient. Blue leads the field + card rule;
+   orange supports via the corner glow + card keyline. */
+[data-component="gallery"] [data-type="gallery-gradientmat"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr 1fr;
+  gap: clamp(9px, 2.4vw, 14px);
+  padding: clamp(12px, 3vw, 18px);
+  /* blue field deepening to navy, with a warm orange glow in the lower-right corner */
+  background:
+    radial-gradient(95% 78% at 100% 100%, var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) 0%, rgba(255, 156, 0, 0) 52%),
+    linear-gradient(150deg, var(--tpl-accent, #2b2b31) 0%, #06202c 96%);
+}
+[data-component="gallery"] [data-type="gm-card"] {
+  grid-column: 1 / span 2;
+  background: var(--tpl-page-bg, #fff);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(13px, 3.4vw, 20px);
+}
+[data-component="gallery"] [data-type="gm-card"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 5.2vw, 28px);
+}
+[data-component="gallery"] [data-type="gm-rules"] {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+/* white mat around each floating photo (padding = the gutter; img fills the rest) */
+[data-component="gallery"] [data-type="gm-tile"] {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+  padding: clamp(4px, 1.1vw, 6px);
+}
+
+/* ---- gallery-grid-a ---- */
+/* gallery-grid (album 3:2) — an eyebrow+heading header strip on top, over a uniform
+   2×3 photo grid with hairline gutters. Orange support tab on the header's left edge;
+   blue lead rule under the logo on the right. */
+[data-component="gallery"] [data-type="gallery-grid"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 1.7vw, 14px);
+  padding: clamp(13px, 2.1vw, 20px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="grid-head"] {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding-left: clamp(13px, 1.7vw, 17px);
+}
+[data-component="gallery"] [data-type="grid-tab"] {
+  position: absolute;
+  left: 0; top: 3px; bottom: 3px;
+  width: 5px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="grid-headtext"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="grid-headmark"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  flex: none;
+}
+[data-component="gallery"] [data-type="grid-cells"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 7px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="ngrid-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ---- gallery-halfgrid ---- */
+/* gallery-halfgrid (portrait 3:4) — a big top feature photo carrying the scrimmed
+   title over a bottom row of four quarter tiles. Blue lead rule under the title;
+   orange support tab on the feature's top-left. */
+[data-component="gallery"] [data-type="gallery-halfgrid"] {
+  display: grid;
+  grid-template-rows: 1.7fr 1fr;
+  gap: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="half-feature"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="half-feature"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9,11,14,0.85), rgba(9,11,14,0.14) 50%, transparent 72%);
+}
+[data-component="gallery"] [data-type="half-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 7px; height: 58px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="half-copy"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(15px, 3vw, 24px);
+}
+[data-component="gallery"] [data-type="half-row"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="half-tile"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ---- gallery-herostrip ---- */
+/* gallery-herostrip (album 3:2) — a full-bleed hero carrying the title top-left,
+   with a thin translucent filmstrip of four thumbnails floating along the bottom.
+   Blue leads = the active thumb's outline + title rule; orange supports = the hero
+   edge tab. Focal = the full-bleed hero. */
+[data-component="gallery"] [data-type="gallery-herostrip"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="hs-hero"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-component="gallery"] [data-type="gallery-herostrip"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(9, 11, 14, 0.5), transparent 34%),
+    linear-gradient(0deg, rgba(9, 11, 14, 0.72), transparent 40%);
+}
+/* orange support: hero edge tab */
+[data-component="gallery"] [data-type="hs-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 8px; height: 64px;
+  z-index: 3;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="hs-title"] {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.3vw, 11px);
+  padding: clamp(18px, 2.8vw, 30px);
+}
+/* thin floating filmstrip */
+[data-component="gallery"] [data-type="hs-strip"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1vw, 9px);
+  height: clamp(64px, 12vw, 84px);
+  padding: clamp(8px, 1.4vw, 14px);
+  background: linear-gradient(0deg, rgba(9, 11, 14, 0.84), rgba(9, 11, 14, 0.22));
+}
+[data-component="gallery"] [data-type="hs-thumb"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* blue lead: active thumbnail outline */
+[data-component="gallery"] [data-type="hs-thumb"][data-active="1"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--tpl-accent, #2b2b31);
+}
+
+/* ---- gallery-index ---- */
+/* gallery-index (portrait 3:4) — a titled numbered photo index / contents page. Each
+   row pairs a wide thumbnail with a big display index number and a caption whose line
+   runs to the right edge as a table-of-contents leader ending in an orange marker — so
+   the row reads as an intentional contents entry with no empty right-hand dead space.
+   Blue leads (title rule + eyebrow mark + big index numbers); orange supports (leader
+   end-marker). */
+[data-component="gallery"] [data-type="gallery-index"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  padding: clamp(13px, 3.4vw, 20px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="idx-head"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="idx-headtext"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="idx-headtext"] [data-role="copy.heading"] {
+  font-size: clamp(16px, 3.2vw, 23px);
+  line-height: 1;
+}
+[data-component="gallery"] [data-type="idx-list"] {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 7px;
+  min-height: 0;
+  counter-reset: idx;
+}
+[data-component="gallery"] [data-type="idx-row"] {
+  display: grid;
+  grid-template-columns: clamp(104px, 30vw, 140px) auto 1fr;
+  align-items: center;
+  column-gap: 15px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="idx-thumb"] {
+  position: relative;
+  overflow: hidden;
+  align-self: stretch;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="idx-num"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(28px, 8vw, 44px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--tpl-accent, #2b2b31);
+  font-variant-numeric: tabular-nums;
+}
+[data-component="gallery"] [data-type="idx-num"]::before {
+  counter-increment: idx;
+  content: counter(idx, decimal-leading-zero);
+}
+/* caption + leader line + orange end marker fill the row to the right edge */
+[data-component="gallery"] [data-type="idx-line"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="idx-line"] [data-role="media.caption"] {
+  flex: none;
+  font-family: var(--tpl-font-body, sans-serif);
+  font-weight: 600;
+  font-size: clamp(11px, 2.6vw, 14px);
+  line-height: 1.25;
+  color: var(--tpl-heading, #18181b);
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-component="gallery"] [data-type="idx-leader"] {
+  flex: 1 1 0;
+  height: 2px;
+  min-width: 12px;
+  background: var(--tpl-line, #e4e4e7);
+}
+[data-component="gallery"] [data-type="idx-mark"] {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-inset ---- */
+/* gallery-inset (portrait 3:4) — a big full-bleed photo carrying the title on a
+   bottom scrim (on-dark), with a smaller inset photo floating in the bottom-right
+   corner: white mat + orange keyline + drop-shadow lift. Depth = base plane +
+   elevated picture-in-picture. Blue leads (title rule + eyebrow mark); orange
+   supports (inset keyline). */
+[data-component="gallery"] [data-type="gallery-inset"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="ins-main"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="ins-main"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgba(9,11,14,0.84), rgba(9,11,14,0.18) 44%, transparent 66%);
+}
+[data-component="gallery"] [data-type="ins-copy"] {
+  position: absolute;
+  z-index: 2;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.7vw, 12px);
+  padding: clamp(18px, 4.4vw, 30px);
+  padding-right: 46%;   /* clear of the inset pip in the bottom-right */
+}
+/* inset picture-in-picture, lifted with an orange keyline */
+[data-component="gallery"] [data-type="ins-pip"] {
+  position: absolute;
+  z-index: 3;
+  right: clamp(14px, 4vw, 22px);
+  bottom: clamp(14px, 4vw, 22px);
+  width: 40%;
+  height: 27%;
+  overflow: hidden;
+  background: #fff;
+  padding: 4px;
+  border: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,0.6);
+}
+
+/* ---- gallery-layered ---- */
+/* gallery-layered (album 3:2) — an editorial left title rail beside three
+   overlapping white-matted photo frames that cascade back→front with real
+   drop-shadow depth; the front frame is lifted (heavier shadow + blue keyline)
+   and wears an orange support tab. Depth = offsets + graduated shadows + z-order.
+   Blue leads (front keyline + eyebrow mark + rule); orange supports (tab + rule). */
+[data-component="gallery"] [data-type="gallery-layered"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+/* left title rail, on the clean page field (dark ink on white → AA) */
+[data-component="gallery"] [data-type="lay-title"] {
+  position: absolute;
+  z-index: 5;
+  left: clamp(16px, 3vw, 28px);
+  top: 0; bottom: 0;
+  width: 29%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(8px, 1.5vw, 12px);
+}
+[data-component="gallery"] [data-type="lay-rules"] { display: flex; gap: 8px; }
+/* shared frame: white mat + clipped photo + depth shadow */
+[data-component="gallery"] [data-type="lay-back"],
+[data-component="gallery"] [data-type="lay-mid"],
+[data-component="gallery"] [data-type="lay-front"] {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 18px 40px -14px rgba(9,11,14,0.42), 0 4px 10px rgba(9,11,14,0.16);
+}
+[data-component="gallery"] [data-type="lay-back"] {
+  left: 37%; top: 9%; width: 40%; height: 55%;
+  z-index: 1;
+  transform: rotate(-2.5deg);
+}
+[data-component="gallery"] [data-type="lay-mid"] {
+  left: 47%; top: 27%; width: 40%; height: 58%;
+  z-index: 2;
+}
+[data-component="gallery"] [data-type="lay-front"] {
+  right: 4%; bottom: 8%; width: 37%; height: 56%;
+  z-index: 3;
+  border: 3px solid var(--tpl-accent, #2b2b31);   /* blue lead keyline on focal */
+  box-shadow: 0 28px 58px -16px rgba(9,11,14,0.55), 0 6px 16px rgba(9,11,14,0.24);
+}
+/* orange support tab on the lifted front frame */
+[data-component="gallery"] [data-type="lay-tab"] {
+  position: absolute;
+  top: 0; right: 0;
+  width: 46px; height: 7px;
+  z-index: 4;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-ledger ---- */
+/* gallery-ledger (album 3:2) — a dominant feature photo left with a scrim title,
+   and a right ledger rail listing captions as numbered metadata rows on a paper
+   surface. Blue leads (rail edge + feature rule + row numbers + eyebrow rule);
+   orange supports (feature top tab). */
+[data-component="gallery"] [data-type="gallery-ledger"] {
+  aspect-ratio: 3 / 2;
+  display: grid;
+  grid-template-columns: 1.58fr 1fr;
+  gap: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="led-feature"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="led-feature"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9, 11, 14, 0.86), rgba(9, 11, 14, 0.12) 46%, transparent 68%);
+}
+[data-component="gallery"] [data-type="led-tab"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 64px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="led-cap"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: clamp(14px, 2.4vw, 26px);
+}
+[data-component="gallery"] [data-type="led-rail"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 13px 12px 14px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="led-rows"] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  counter-reset: led;
+}
+[data-component="gallery"] [data-type="led-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 11px;
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 5px 0;
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="gallery"] [data-type="led-row"]:first-child {
+  border-top: 0;
+}
+[data-component="gallery"] [data-type="led-num"] {
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(10px, 1.15vw, 12px);
+  letter-spacing: 0.05em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="led-num"]::before {
+  counter-increment: led;
+  content: counter(led, decimal-leading-zero);
+}
+[data-component="gallery"] [data-type="led-row"] [data-role="media.caption"] {
+  color: var(--tpl-ink, #27272a);
+  font-size: clamp(9px, 1.15vw, 12px);
+}
+
+/* ---- gallery-masonry ---- */
+/* gallery-masonry (portrait 3:4) — a titled masonry wall. A slim header (logo +
+   eyebrow + heading, blue underline, an integrated orange tick) sits over three flex
+   columns whose cells carry different flex-grow ratios so the horizontal seams never
+   align → masonry rhythm — but every column fills the full height, so the block reads
+   as an intentional wall with no ragged bottom gaps. Blue leads (header rule + eyebrow
+   mark + lead-cell keyline); orange supports (header tick + one cell keyline). */
+[data-component="gallery"] [data-type="gallery-masonry"] {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 9px;
+  padding: clamp(12px, 3vw, 17px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="mas-head"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 9px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="mas-headtext"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="mas-headtext"] [data-role="copy.heading"] {
+  font-size: clamp(15px, 3vw, 21px);
+  line-height: 1;
+}
+[data-component="gallery"] [data-type="mas-tick"] {
+  margin-left: auto;
+  align-self: stretch;
+  width: 9px;
+  min-height: 26px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  flex: none;
+}
+[data-component="gallery"] [data-type="mas-grid"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mas-col"] {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mas-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  flex: 1 1 0;
+}
+/* varied grows → staggered seams, but each column still fills 100% height */
+[data-component="gallery"] [data-type="mas-col"]:nth-child(1) [data-type="mas-cell"]:nth-child(2) { flex-grow: 1.55; }
+[data-component="gallery"] [data-type="mas-col"]:nth-child(2) [data-type="mas-cell"]:nth-child(1) { flex-grow: 1.7; }
+[data-component="gallery"] [data-type="mas-col"]:nth-child(3) [data-type="mas-cell"]:nth-child(3) { flex-grow: 1.4; }
+/* blue keyline spark on the lead (tallest) cell */
+[data-component="gallery"] [data-type="mas-col"]:nth-child(2) [data-type="mas-cell"]:nth-child(1)::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--tpl-accent, #2b2b31);
+  z-index: 2;
+}
+/* orange keyline spark on a balancing cell (right column, bottom) */
+[data-component="gallery"] [data-type="mas-col"]:nth-child(3) [data-type="mas-cell"]:nth-child(3)::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 4px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  z-index: 2;
+}
+
+/* ---- gallery-monopop ---- */
+/* gallery-monopop (album 3:2) — a grayscale supporting set (2x2) with ONE full-colour
+   pop: a large hero cell that keeps its colour and is framed by a blue keyline (the
+   active-frame lead) carrying the title. An orange corner marker is the support accent.
+   Tint tier via desaturation contrast rather than an overlay. */
+[data-component="gallery"] [data-type="gallery-monopop"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(6px, 1vw, 9px);
+  background: var(--tpl-page-bg, #fff);
+}
+/* the colour pop hero — spans both rows, framed blue */
+[data-component="gallery"] [data-type="mp-pop"] {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 4px var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="mp-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* the set recedes to grayscale; the hero keeps colour */
+[data-component="gallery"] [data-type="mp-cell"] img {
+  filter: grayscale(1) contrast(1.02) brightness(0.98);
+}
+/* orange support marker, top-right of the pop hero */
+[data-component="gallery"] [data-type="mp-mark"] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(18px, 2.6vw, 24px);
+  height: clamp(18px, 2.6vw, 24px);
+  z-index: 3;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="mp-copy"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(14px, 2.4vw, 22px);
+  background: linear-gradient(0deg, rgba(6, 10, 14, 0.92), rgba(6, 10, 14, 0.26) 60%, transparent 84%);
+}
+[data-component="gallery"] [data-type="mp-copy"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 2.9vw, 28px);
+}
+
+/* ---- gallery-more ---- */
+/* gallery-more (portrait 3:4) — a compact title strip over a photo grid whose
+   final tile is a translucent "+N more" overlay: a dark scrim + an orange plus
+   mark + the count/label (copy.caption), framed by a blue keyline. Blue leads
+   (header rule + more-tile frame); orange supports (the plus mark). */
+[data-component="gallery"] [data-type="gallery-more"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 2.8vw, 18px);
+  padding: clamp(16px, 4vw, 26px);
+  background: var(--tpl-page-bg, #fff);
+}
+/* header */
+[data-component="gallery"] [data-type="mo-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.4vw, 10px);
+}
+[data-component="gallery"] [data-type="mo-head"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 5.4vw, 31px);
+  line-height: 1.04;
+}
+/* the photo grid */
+[data-component="gallery"] [data-type="mo-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: clamp(6px, 1.5vw, 9px);
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mo-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* the "+N more" overlay tile */
+[data-component="gallery"] [data-type="mo-more"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--tpl-accent, #2b2b31); /* blue frame = lead */
+}
+[data-component="gallery"] [data-type="mo-more"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(9, 11, 14, 0.62);
+}
+[data-component="gallery"] [data-type="mo-scrim"] {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.6vw, 11px);
+  text-align: center;
+  padding: clamp(8px, 2vw, 14px);
+}
+[data-component="gallery"] [data-type="mo-scrim"] [data-role="media.caption"] {
+  color: #fff;
+  font-size: clamp(11px, 2.6vw, 15px);
+  letter-spacing: 0.06em;
+}
+/* orange plus mark = support accent */
+[data-component="gallery"] [data-type="mo-plus"] {
+  position: relative;
+  width: clamp(22px, 5.6vw, 32px);
+  height: clamp(22px, 5.6vw, 32px);
+}
+[data-component="gallery"] [data-type="mo-plus"]::before,
+[data-component="gallery"] [data-type="mo-plus"]::after {
+  content: "";
+  position: absolute;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  border-radius: 2px;
+}
+[data-component="gallery"] [data-type="mo-plus"]::before { left: 50%; top: 0; bottom: 0; width: 3px; transform: translateX(-50%); }
+[data-component="gallery"] [data-type="mo-plus"]::after { top: 50%; left: 0; right: 0; height: 3px; transform: translateY(-50%); }
+
+/* ---- gallery-mosaic-a ---- */
+/* gallery-mosaic (album 3:2) — mixed-size six-cell mosaic: one tall cell (left) with a
+   blue lead edge, one wide cell (top) with an orange support edge, and four smalls.
+   The two feature cells carry frosted captions. */
+[data-component="gallery"] [data-type="gallery-mosaic"] {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 7px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="mosaic-tall"] {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mosaic-wide"] {
+  position: relative;
+  grid-column: 2 / 4;
+  grid-row: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="nmosaic-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mosaic-edge-b"] {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 5px;
+  z-index: 2;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="mosaic-edge-o"] {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 5px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="mosaic-tall"] .cap-plate,
+[data-component="gallery"] [data-type="mosaic-wide"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+
+/* ---- gallery-mosaictall ---- */
+/* gallery-mosaictall (portrait 3:4, complex) — portrait bento: a large hero (top-left,
+   2×2) carrying the scrimmed title, a right rail small, and a bottom row of smalls.
+   Blue leads (title rule + a blue keyline framing the featured small); orange supports
+   (vertical tab on the hero). Layer = scrim + framed feature; frosted caption. */
+[data-component="gallery"] [data-type="gallery-mosaictall"] {
+  aspect-ratio: 3 / 4;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1.15fr 1fr 0.9fr;
+  gap: 7px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="mtall-hero"] {
+  position: relative;
+  grid-column: 1 / 3;
+  grid-row: 1 / 3;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mtall-hero"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9,11,14,0.86), rgba(9,11,14,0.16) 48%, transparent 70%);
+}
+[data-component="gallery"] [data-type="mtall-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 7px; height: 56px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="mtall-copy"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: clamp(13px, 2.6vw, 20px);
+}
+[data-component="gallery"] [data-type="mtall-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="mtall-cell"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+[data-component="gallery"] [data-type="mtall-cell"].mtall-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--tpl-accent, #2b2b31);
+  pointer-events: none;
+}
+
+/* ---- gallery-nine ---- */
+/* gallery-nine (portrait 3:4) — dense 3×3 photo index with thin consistent gutters,
+   under a slim brand strip: logo + eyebrow + a blue lead rule tipped with an orange
+   support segment. */
+[data-component="gallery"] [data-type="gallery-nine"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(8px, 1.5vw, 12px);
+  padding: clamp(11px, 1.9vw, 16px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="nine-head"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+[data-component="gallery"] [data-type="nine-rule"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="nine-rule-b"] {
+  height: 2px;
+  flex: 1;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="nine-rule-o"] {
+  height: 2px;
+  width: 28px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="nine-cells"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="nine-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ---- gallery-numbered ---- */
+/* gallery-numbered (portrait 3:4) — one big feature photo over a numbered caption
+   rail whose figures auto-count via CSS counters (01, 02, 03...). Blue leads as the
+   index numerals (the focal spark of the rail); orange supports as the keyline running
+   the rail's left edge. An editorial "contents" read of the property's moments. */
+[data-component="gallery"] [data-type="gallery-numbered"] {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="num-hero"] {
+  position: relative;
+  flex: 1.15 1 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="num-list"] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  counter-reset: gnum;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8vw, 13px);
+  padding: clamp(15px, 3.6vw, 22px);
+  /* orange support keyline on the rail edge */
+  border-left: 4px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="num-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1.4vw, 9px);
+  flex: none;
+}
+[data-component="gallery"] [data-type="num-head"] [data-role="copy.heading"] {
+  font-size: clamp(18px, 4.6vw, 24px);
+}
+[data-component="gallery"] [data-type="num-rows"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: clamp(4px, 1vw, 8px);
+}
+[data-component="gallery"] [data-type="num-item"] {
+  counter-increment: gnum;
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 2.2vw, 14px);
+  min-height: 0;
+  border-top: 1px solid var(--tpl-line, #e4e4e7);
+  padding-top: clamp(4px, 1.1vw, 8px);
+}
+[data-component="gallery"] [data-type="num-item"]::before {
+  content: counter(gnum, decimal-leading-zero);
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(15px, 3.4vw, 22px);
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+  flex: none;
+  min-width: 1.7em;
+}
+
+/* ---- gallery-overlap ---- */
+/* gallery-overlap (album 3:2) — two large photos meeting in an overlap at
+   centre; the right photo is lifted over the left (left-edge cast shadow +
+   orange keyline), and a translucent frosted seam panel floats between them
+   carrying the title (on-dark). Depth = overlap + edge shadow + floating panel.
+   Blue leads (seam top rule); orange supports (overlap keyline). */
+[data-component="gallery"] [data-type="gallery-overlap"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="ovl-left"] {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 56%;
+  overflow: hidden;
+  z-index: 1;
+}
+[data-component="gallery"] [data-type="ovl-right"] {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 56%;
+  overflow: hidden;
+  z-index: 2;
+  border-left: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange support at the seam */
+  box-shadow: -22px 0 42px -14px rgba(9,11,14,0.55);      /* lifts right over left */
+}
+/* translucent seam panel floating over the overlap, carrying the title */
+[data-component="gallery"] [data-type="ovl-seam"] {
+  position: absolute;
+  z-index: 3;
+  top: 11%; bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 35%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(9px, 1.7vw, 13px);
+  padding: clamp(16px, 2.6vw, 30px);
+  background: linear-gradient(180deg, rgba(10,13,17,0.62), rgba(10,13,17,0.74));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);   /* blue lead on the seam panel */
+  box-shadow: 0 22px 50px -18px rgba(9,11,14,0.6);
+}
+
+/* ---- gallery-passepartout ---- */
+/* gallery-passepartout (portrait 3:4) — a single photo recessed inside a wide
+   museum mat, with a floating engraved-label plaque below. Blue fillet keyline
+   frames the window (lead accent); orange marker caps the plaque (support).
+   Idiom: generous negative space + centered serif label = gallery/museum feel. */
+[data-component="gallery"] [data-type="gallery-passepartout"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(14px, 3.4vw, 24px);
+  padding: clamp(20px, 5.4vw, 36px) clamp(20px, 5.4vw, 36px) clamp(16px, 4.4vw, 28px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+/* the mat + framed window */
+[data-component="gallery"] [data-type="pp-frame"] {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: clamp(11px, 2.8vw, 18px);
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03), 0 20px 46px -26px rgba(0,0,0,0.55);
+}
+[data-component="gallery"] [data-type="pp-win"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  /* thin outer keyline + blue recessed fillet = lead accent */
+  box-shadow: 0 0 0 1px var(--tpl-line, #e4e4e7),
+              inset 0 0 0 2px var(--tpl-accent, #2b2b31);
+}
+/* the floating museum plaque (narrower than the mat => reads as a lifted label) */
+[data-component="gallery"] [data-type="pp-plaque"] {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(6px, 1.4vw, 11px);
+  margin: 0 clamp(8px, 4vw, 30px);
+  padding: clamp(14px, 3.2vw, 22px) clamp(16px, 4vw, 26px) clamp(15px, 3.4vw, 23px);
+  background: #fff;
+  box-shadow: 0 16px 36px -20px rgba(0,0,0,0.42);
+}
+/* orange support marker centered on the top edge of the plaque */
+[data-component="gallery"] [data-type="pp-plaque"]::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(22px, 4.6vw, 32px);
+  height: 3px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="pp-plaque"] [data-role="copy.heading"] {
+  font-size: clamp(19px, 4.6vw, 29px);
+  line-height: 1.06;
+}
+[data-component="gallery"] [data-type="pp-plaque"] .accent-rule { margin: clamp(1px, 0.6vw, 3px) auto; }
+
+/* ---- gallery-portal ---- */
+/* gallery-portal (portrait 3:4) — an angular cut-out window reveals a crisp photo over a
+   dark scrim. The photo is the FULL-BLEED underlay, heavily dimmed by a scrim (so the
+   whole sheet is a dark field, never white); a crisp copy of the SAME photo is clipped to
+   an angular window on top. A BLUE angular frame (lead) rings the window; an ORANGE tab
+   (support) pins one corner. Title + caption live in the dark scrim zone (on-dark). */
+[data-component="gallery"] [data-type="gallery-portal"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* dimmed backdrop */
+[data-component="gallery"] [data-type="pt-back"] { position: absolute; inset: 0; z-index: 0; }
+[data-component="gallery"] [data-type="pt-back"]::after {
+  content: ""; position: absolute; inset: 0;
+  background: rgba(9,11,14,0.86);
+}
+/* blue angular frame ring (lead) */
+[data-component="gallery"] [data-type="pt-frame"] {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  clip-path: polygon(15% 6%, 98% 0, 91% 56%, 21% 70%);
+}
+/* crisp window revealing the same photo */
+[data-component="gallery"] [data-type="pt-window"] {
+  position: absolute; inset: 0; z-index: 2;
+  clip-path: polygon(18% 10%, 95% 4%, 88% 52%, 24% 66%);
+}
+/* orange corner tab (support) */
+[data-component="gallery"] [data-type="pt-tab"] {
+  position: absolute; top: 10%; left: 18%;
+  transform: translate(-50%, -50%);
+  width: 16px; height: 16px; z-index: 3;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* title in the scrim zone, bottom-left */
+[data-component="gallery"] [data-type="pt-copy"] {
+  position: absolute; left: 0; bottom: 0; z-index: 4;
+  max-width: 60%;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 9px;
+  padding: clamp(16px, 3.4vw, 26px);
+  background: linear-gradient(0deg, rgba(9,11,14,0.72), transparent 82%);
+}
+/* caption in the scrim zone, bottom-right */
+[data-component="gallery"] [data-type="pt-cap"] {
+  position: absolute; right: 0; bottom: 0; z-index: 4;
+  max-width: 36%; text-align: right;
+  padding: clamp(16px, 3.4vw, 26px) clamp(14px, 3vw, 22px);
+}
+[data-component="gallery"] [data-type="pt-cap"] [data-role="media.caption"] {
+  border-top: 2px solid var(--tpl-accent, #2b2b31); padding-top: 7px;
+}
+
+/* ---- gallery-progression ---- */
+/* gallery-progression (portrait 3:4) — a title block over a four-frame growth row:
+   each frame is taller than the last, aligned to a common baseline, with an orange
+   arrow rising across their tops. Blue leads = the numbered step nodes; orange
+   supports = the growth arrow. Focal = the ascending staircase. */
+[data-component="gallery"] [data-type="gallery-progression"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(12px, 2.4vw, 18px);
+  padding: clamp(18px, 4vw, 26px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="prog-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(8px, 1.8vw, 12px);
+}
+[data-component="gallery"] [data-type="prog-grow"] {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(7px, 1.6vw, 11px);
+  align-items: end;
+}
+[data-component="gallery"] [data-type="prog-step"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  align-self: end;
+  box-shadow: 0 4px 12px -6px rgba(9, 11, 14, 0.35);
+}
+[data-component="gallery"] [data-type="prog-step"][data-s="1"] { height: 46%; }
+[data-component="gallery"] [data-type="prog-step"][data-s="2"] { height: 64%; }
+[data-component="gallery"] [data-type="prog-step"][data-s="3"] { height: 82%; }
+[data-component="gallery"] [data-type="prog-step"][data-s="4"] { height: 100%; }
+/* blue lead: numbered step nodes (dark ink keeps AA on cyan) */
+[data-component="gallery"] [data-type="prog-node"] {
+  position: absolute;
+  left: 6px; bottom: 6px;
+  z-index: 2;
+  width: clamp(18px, 4.4vw, 24px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  color: #0b1418;
+  display: grid;
+  place-items: center;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(10px, 2.4vw, 13px);
+  box-shadow: 0 1px 6px rgba(9, 11, 14, 0.35);
+}
+[data-component="gallery"] [data-type="prog-node"]::after { content: attr(data-n); }
+/* orange support: the growth arrow rising across the frame tops */
+[data-component="gallery"] [data-type="prog-arrow"] {
+  position: absolute;
+  z-index: 3;
+  left: 7%;
+  bottom: 30%;
+  width: 80%;
+  height: 4px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  transform: rotate(-24deg);
+  transform-origin: left center;
+  pointer-events: none;
+}
+[data-component="gallery"] [data-type="prog-arrow"]::after {
+  content: "";
+  position: absolute;
+  right: -3px; top: 50%;
+  transform: translateY(-50%);
+  border-left: 14px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+/* ---- gallery-quad ---- */
+/* gallery-quad (portrait 3:4) — a slim header (eyebrow+heading+logo) over a blue lead
+   rule tipped with an orange support segment, above a 2×2 grid of equal photos. Each
+   photo carries a small bottom-left caption plate with an orange support keyline. */
+[data-component="gallery"] [data-type="gallery-quad"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 1.7vw, 14px);
+  padding: clamp(12px, 2.2vw, 18px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="quad-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+[data-component="gallery"] [data-type="quad-headrow"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-component="gallery"] [data-type="quad-headtext"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="quad-rule"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-component="gallery"] [data-type="quad-rule-b"] {
+  height: 3px;
+  flex: 1;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="quad-rule-o"] {
+  height: 3px;
+  width: 34px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="quad-cells"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="quad-cell"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="quad-cap"] {
+  position: absolute;
+  left: 0; bottom: 0;
+  right: auto;
+  max-width: 88%;
+  border-left: 2px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  padding: clamp(6px, 1.2vw, 9px) clamp(8px, 1.4vw, 11px);
+}
+
+/* ---- gallery-quote ---- */
+/* gallery-quote (album 3:2) ★ — a pull-quote (copy.body) set large over a full-bleed
+   photo darkened by a diagonal scrim. A big blue quotation mark leads as the focal
+   spark; an orange keyline (accent-rule-2) supports the attribution eyebrow. All type
+   is on-dark (white) so it clears AA over the scrim. Layers: photo → scrim → quote. */
+[data-component="gallery"] [data-type="gallery-quote"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+[data-component="gallery"] [data-type="gallery-quote"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, rgba(9,11,14,0.86) 0%, rgba(9,11,14,0.62) 46%, rgba(9,11,14,0.24) 100%);
+}
+[data-component="gallery"] [data-type="quote-copy"] {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  z-index: 2;
+  width: min(72%, 560px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 18px);
+  padding: clamp(24px, 4vw, 48px);
+}
+[data-component="gallery"] [data-type="quote-mark"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-weight: 700;
+  font-size: clamp(56px, 9vw, 104px);
+  line-height: 0.6;
+  height: clamp(30px, 5vw, 56px);
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="quote-mark"]::before { content: "\201C"; }
+[data-component="gallery"] [data-type="gallery-quote"] [data-role="copy.body"] {
+  font-family: var(--tpl-font-display, Georgia, serif);
+  font-size: clamp(17px, 2.8vw, 29px);
+  line-height: 1.28;
+  color: #fff;
+  max-width: 24ch;
+}
+[data-component="gallery"] [data-type="quote-attr"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+/* ---- gallery-scatter ---- */
+/* gallery-scatter (album 3:2) — loosely scattered polaroid frames tossed across
+   a light table, each thin-white-bordered with a caption chin and a slight tilt.
+   The centre polaroid is lifted and carries a blue edge (lead/focal); one side
+   frame gets an orange caption keyline (support). A small brand tag anchors the
+   top-left. Idiom: informal collage, layered depth via shadow + overlap. */
+[data-component="gallery"] [data-type="gallery-scatter"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 120% at 22% 8%, #fbfbfc 0%, var(--tpl-surface, #f4f4f5) 62%);
+}
+/* shared polaroid look */
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .sc-pola {
+  position: absolute;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: clamp(6px, 1vw, 9px);
+  padding: clamp(7px, 1vw, 10px);
+  background: #fff;
+  box-shadow: 0 18px 34px -18px rgba(0,0,0,0.5);
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .sc-win {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] :is([data-type="gallery-bandtriptych"], [data-type="gallery-beforeafter"], [data-type="gallery-bento"], [data-type="gallery-caption"], [data-type="gallery-captiongrid"], [data-type="gallery-chevron"], [data-type="gallery-collage"], [data-type="gallery-compare"], [data-type="gallery-contactsheet"], [data-type="gallery-cornerkicker"], [data-type="gallery-covercta"], [data-type="gallery-cta"], [data-type="gallery-depthtrio"], [data-type="gallery-diagband"], [data-type="gallery-diaggrid"], [data-type="gallery-diagonal"], [data-type="gallery-duotone"], [data-type="gallery-editorial"], [data-type="gallery-editorial-tall"], [data-type="gallery-facet"], [data-type="gallery-filmstrip"], [data-type="gallery-floatcard"], [data-type="gallery-frameinframe"], [data-type="gallery-glasscard"], [data-type="gallery-gradientmat"], [data-type="gallery-grid"], [data-type="gallery-halfgrid"], [data-type="gallery-herostrip"], [data-type="gallery-index"], [data-type="gallery-inset"], [data-type="gallery-layered"], [data-type="gallery-ledger"], [data-type="gallery-masonry"], [data-type="gallery-monopop"], [data-type="gallery-more"], [data-type="gallery-mosaic"], [data-type="gallery-mosaictall"], [data-type="gallery-nine"], [data-type="gallery-numbered"], [data-type="gallery-overlap"], [data-type="gallery-passepartout"], [data-type="gallery-portal"], [data-type="gallery-progression"], [data-type="gallery-quad"], [data-type="gallery-quote"], [data-type="gallery-scatter"], [data-type="gallery-scrimgrid"], [data-type="gallery-sequence"], [data-type="gallery-showcase"], [data-type="gallery-slash"], [data-type="gallery-spectrum"], [data-type="gallery-splitfeature"], [data-type="gallery-spread"], [data-type="gallery-stack"], [data-type="gallery-story"], [data-type="gallery-timeline"], [data-type="gallery-tintsplit"], [data-type="gallery-triptych"], [data-type="gallery-veil"], [data-type="gallery-wedge"]) .sc-pola figcaption {
+  position: relative;
+  text-align: center;
+  padding-bottom: clamp(3px, 0.8vw, 6px);
+}
+/* individual placements (tilts + overlap) */
+[data-component="gallery"] [data-type="sc-pa"] { top: 6%;  left: 30%; width: 26%; height: 51%; transform: rotate(-4deg);  z-index: 2; }
+[data-component="gallery"] [data-type="sc-pc"] { top: 7%;  right: 5%; width: 27%; height: 52%; transform: rotate(4.5deg); z-index: 3; }
+[data-component="gallery"] [data-type="sc-pd"] { bottom: 5%; left: 6%; width: 25%; height: 47%; transform: rotate(-3deg);  z-index: 2; }
+[data-component="gallery"] [data-type="sc-pe"] { bottom: 6%; right: 9%; width: 26%; height: 49%; transform: rotate(2deg);   z-index: 3; }
+/* the lifted lead polaroid, centre, blue edge */
+[data-component="gallery"] [data-type="sc-pb"] {
+  top: 22%; left: 38%; width: 30%; height: 58%;
+  transform: rotate(2.4deg);
+  z-index: 5;
+  box-shadow: 0 0 0 2px var(--tpl-accent, #2b2b31),
+              0 26px 46px -18px rgba(0,0,0,0.55);
+}
+/* orange caption keyline on a fully-visible frame = support accent */
+[data-component="gallery"] [data-type="sc-pd"] figcaption::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 0;
+  transform: translateX(-50%);
+  width: clamp(20px, 4vw, 28px);
+  height: 3px;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* brand tag anchoring the top-left corner */
+[data-component="gallery"] [data-type="sc-title"] {
+  position: absolute;
+  z-index: 7;
+  top: clamp(12px, 2.4vw, 20px);
+  left: clamp(12px, 2.4vw, 20px);
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 12px);
+  padding: clamp(8px, 1.4vw, 11px) clamp(11px, 1.8vw, 15px);
+  background: #fff;
+  box-shadow: 0 8px 20px -10px rgba(0,0,0,0.35);
+}
+
+/* ---- gallery-scrimgrid ---- */
+/* gallery-scrimgrid (portrait 3:4) — a 2x3 photo grid where every tile carries a
+   graduated bottom scrim (transparent -> dark) with its own white caption. A compact
+   header carries the title with a blue lead rule + orange support keyline. Transparency
+   tier: six graduated translucent veils reading as one system. */
+[data-component="gallery"] [data-type="gallery-scrimgrid"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 2.2vw, 13px);
+  padding: clamp(12px, 3vw, 18px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="sg-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+[data-component="gallery"] [data-type="sg-headtext"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+[data-component="gallery"] [data-type="sg-head"] [data-role="copy.heading"] {
+  font-size: clamp(19px, 4.6vw, 26px);
+}
+[data-component="gallery"] [data-type="sg-rules"] {
+  display: flex;
+  gap: 8px;
+  margin-top: 1px;
+}
+[data-component="gallery"] [data-type="sg-grid"] {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: clamp(6px, 1.6vw, 9px);
+}
+[data-component="gallery"] [data-type="sg-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* graduated scrim (slight brand-navy tone) rising from the bottom of each tile */
+[data-component="gallery"] [data-type="sg-cell"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(0deg, rgba(4, 17, 24, 0.9), rgba(4, 17, 24, 0.1) 46%, transparent 66%);
+}
+[data-component="gallery"] [data-type="sg-cap"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: clamp(7px, 1.8vw, 11px);
+}
+
+/* ---- gallery-sequence ---- */
+/* gallery-sequence (album 3:2) — a three-step scaled sequence on a light surface.
+   The center frame is enlarged to full height and lifted with a shadow; a numbered
+   step track sits above. Blue leads = the numbered nodes; orange supports = the
+   connector line. Focal = the lifted center frame. */
+[data-component="gallery"] [data-type="gallery-sequence"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(10px, 1.8vw, 16px);
+  padding: clamp(16px, 2.6vw, 26px);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="gallery"] [data-type="seq-track"] {
+  position: relative;
+  height: clamp(26px, 4vw, 34px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  place-items: center;
+}
+/* orange support: the connecting line */
+[data-component="gallery"] [data-type="seq-line"] {
+  position: absolute;
+  left: 16%; right: 16%; top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* blue lead: numbered step nodes (dark ink keeps AA on cyan) */
+[data-component="gallery"] [data-type="seq-node"] {
+  position: relative;
+  z-index: 1;
+  width: clamp(22px, 3.4vw, 30px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  color: #0b1418;
+  display: grid;
+  place-items: center;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(11px, 1.6vw, 14px);
+  box-shadow: 0 0 0 3px var(--tpl-surface, #f4f4f5);
+}
+[data-component="gallery"] [data-type="seq-node"]::after { content: attr(data-n); }
+[data-component="gallery"] [data-type="seq-photos"] {
+  display: grid;
+  grid-template-columns: 1fr 1.42fr 1fr;
+  gap: clamp(8px, 1.4vw, 14px);
+  align-items: center;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="seq-step"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  height: 82%;
+  align-self: center;
+  box-shadow: 0 6px 16px -8px rgba(9, 11, 14, 0.32);
+}
+[data-component="gallery"] [data-type="seq-step"][data-mid="1"] {
+  height: 100%;
+  box-shadow: 0 16px 32px -8px rgba(9, 11, 14, 0.48);
+  z-index: 2;
+}
+[data-component="gallery"] [data-type="seq-step"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+
+/* ---- gallery-showcase-a ---- */
+/* gallery-showcase (album 3:2) — one dominant lead photo with a bottom scrim
+   carrying the title (on-dark), plus two stacked support cuts each with a frosted
+   caption plate. Blue accent rule under the title (lead); orange support tab on the
+   lead's top edge. Layer = scrim over photo; transparency = the cap-plates. */
+[data-component="gallery"] [data-type="gallery-showcase"] {
+  display: grid;
+  grid-template-columns: 1.62fr 1fr;
+  gap: 9px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="show-lead"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="show-lead"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9,11,14,0.84), rgba(9,11,14,0.14) 48%, transparent 70%);
+}
+[data-component="gallery"] [data-type="show-tab"] {
+  position: absolute;
+  top: 0; left: 0;
+  width: 8px; height: 66px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="show-copy"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: clamp(16px, 2.6vw, 30px);
+}
+[data-component="gallery"] [data-type="show-side"] {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="show-cut"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="show-cut"] .cap-plate {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+
+/* ---- gallery-slash ---- */
+/* gallery-slash (album 3:2) — a 3x2 photo grid pulled into a uniform BLUE tint, cut
+   corner-to-corner by a bold ORANGE slash band. The band is painted as an inset paint
+   (a hard-stop diagonal gradient) so nothing overflows the frame. Blue leads (the tint
+   + accent rule); orange supports (the slash). Title on a bottom-left scrim (AA). */
+[data-component="gallery"] [data-type="gallery-slash"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="sl-grid"] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(5px, 0.9vw, 8px);
+}
+[data-component="gallery"] [data-type="sl-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* one blue tint plane across the whole grid (re-tint) */
+[data-component="gallery"] [data-type="sl-grid"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--tpl-accent, #2b2b31);
+  mix-blend-mode: color;
+  opacity: 0.6;
+}
+/* orange slash: a hard-stop diagonal stripe painted inside the frame (no overflow) */
+[data-component="gallery"] [data-type="sl-band"] {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(118deg,
+    transparent calc(50% - clamp(24px, 5vw, 34px)),
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) calc(50% - clamp(24px, 5vw, 34px)),
+    var(--tpl-accent-2, var(--tpl-accent, #2b2b31)) calc(50% + clamp(24px, 5vw, 34px)),
+    transparent calc(50% + clamp(24px, 5vw, 34px)));
+}
+/* title anchored bottom-left on its own scrim */
+[data-component="gallery"] [data-type="sl-copy"] {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 66%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(14px, 2.6vw, 22px);
+  background: linear-gradient(0deg, rgba(4, 17, 24, 0.92), rgba(4, 17, 24, 0.2) 68%, transparent);
+}
+[data-component="gallery"] [data-type="sl-copy"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 3.2vw, 30px);
+}
+
+/* ---- gallery-spectrum ---- */
+/* gallery-spectrum (album 3:2) — a 3-photo row unified by a single blue->orange
+   gradient veil (mix-blend re-tint spanning all three). Header carries the title with
+   a blue lead rule; the veil's warm end supplies the orange. Frosted caption plates
+   ride ABOVE the veil so they stay crisp. */
+[data-component="gallery"] [data-type="gallery-spectrum"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 1.6vw, 13px);
+  padding: clamp(12px, 2vw, 18px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="spec-head"] {
+  display: flex;
+  align-items: center;
+  gap: clamp(11px, 2vw, 18px);
+}
+[data-component="gallery"] [data-type="spec-headtext"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+[data-component="gallery"] [data-type="spec-head"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 3.2vw, 30px);
+}
+[data-component="gallery"] [data-type="spec-head"] .accent-rule {
+  margin-left: auto;
+}
+[data-component="gallery"] [data-type="spec-row"] {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(6px, 1vw, 9px);
+}
+[data-component="gallery"] [data-type="spec-cell"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* frosted plates sit above the veil (z-3) so captions read crisp */
+[data-component="gallery"] [data-type="spec-cap"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+}
+/* blue -> orange spectrum veil re-tinting the whole photo row as one gradient */
+[data-component="gallery"] [data-type="spec-row"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(118deg, var(--tpl-accent, #2b2b31), var(--tpl-accent-2, var(--tpl-accent, #2b2b31)));
+  mix-blend-mode: color;
+  opacity: 0.66;
+}
+
+/* ---- gallery-splitfeature ---- */
+/* gallery-splitfeature (album 3:2) — a 50/50 split: a scrim-titled feature photo on
+   the left, a stacked supporting duo on the right, over a full-width caption band
+   keying all three frames. Blue leads (band top keyline + segment numbers + feature
+   rule + eyebrow rule); orange supports (feature tab + lead-segment keyline). */
+[data-component="gallery"] [data-type="gallery-splitfeature"] {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="sf-main"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="sf-feature"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="sf-feature"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(9, 11, 14, 0.86), rgba(9, 11, 14, 0.12) 48%, transparent 70%);
+}
+[data-component="gallery"] [data-type="sf-tab"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 64px;
+  z-index: 2;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="sf-title"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(14px, 2vw, 24px);
+}
+[data-component="gallery"] [data-type="sf-duo"] {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="sf-sup"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="sf-band"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--tpl-surface, #f4f4f5);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  counter-reset: sf;
+}
+[data-component="gallery"] [data-type="sf-seg"] {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: clamp(8px, 1.3vw, 13px) clamp(10px, 1.6vw, 15px);
+}
+[data-component="gallery"] [data-type="sf-seg"] + [data-type="sf-seg"] {
+  border-left: 1px solid var(--tpl-line, #e4e4e7);
+}
+[data-component="gallery"] [data-type="sf-seg"]:first-child {
+  border-left: 3px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+[data-component="gallery"] [data-type="sf-num"] {
+  flex: none;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: clamp(9px, 1.1vw, 11px);
+  letter-spacing: 0.06em;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="sf-num"]::before {
+  counter-increment: sf;
+  content: counter(sf, decimal-leading-zero);
+}
+[data-component="gallery"] [data-type="sf-band"] [data-role="media.caption"] {
+  color: var(--tpl-ink, #27272a);
+}
+
+/* ---- gallery-spread ---- */
+/* gallery-spread (album 3:2) — a magazine two-page spread. A dominant left "page"
+   photo faces a right page that stacks a heading text block over two supporting
+   photos, split by a center gutter that reads like the book's fold. Blue leads as the
+   spine hairline running the gutter; orange supports as the keyline under the title. */
+[data-component="gallery"] [data-type="gallery-spread"] {
+  display: grid;
+  grid-template-columns: 1.18fr 16px 1fr;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="spread-left"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="spread-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+}
+/* center fold: soft page shadows either side + a blue spine hairline */
+[data-component="gallery"] [data-type="spread-gutter"] {
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(24,24,27,0.14), rgba(24,24,27,0) 42%,
+                           rgba(24,24,27,0) 58%, rgba(24,24,27,0.14));
+}
+[data-component="gallery"] [data-type="spread-gutter"]::after {
+  content: "";
+  position: absolute;
+  top: 8%; bottom: 8%; left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="spread-right"] {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 8px;
+}
+[data-component="gallery"] [data-type="spread-head"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(6px, 1vw, 11px);
+  padding: 2px clamp(10px, 1.8vw, 16px) clamp(4px, 1vw, 9px) 2px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="spread-head"] [data-role="copy.heading"] {
+  font-size: clamp(20px, 3.5vw, 30px);
+}
+[data-component="gallery"] [data-type="spread-stack"] {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---- gallery-stack-a ---- */
+/* gallery-stack (portrait 3:4) — a title strip over an offset deck of three
+   photo "prints": two rotated cards behind and a lifted, straight top print
+   (blue keyline + heaviest shadow), plus a floating white caption card that
+   overlaps the deck. Depth = rotation offsets + graduated shadows + z-order.
+   Blue leads (top-print keyline + head rule + card mark); orange supports (card edge). */
+[data-component="gallery"] [data-type="gallery-stack"] {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--tpl-page-bg, #fff);
+  padding: clamp(18px, 4.4vw, 28px);
+  gap: clamp(14px, 3.2vw, 22px);
+}
+[data-component="gallery"] [data-type="stk-head"] {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.7vw, 11px);
+}
+/* deck occupies the remaining height; children anchor absolutely inside it */
+[data-component="gallery"] [data-type="stk-deck"] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* three offset prints */
+[data-component="gallery"] [data-type="stk-c1"],
+[data-component="gallery"] [data-type="stk-c2"],
+[data-component="gallery"] [data-type="stk-c3"] {
+  position: absolute;
+  overflow: hidden;
+  background: #fff;
+  padding: 7px;
+}
+[data-component="gallery"] [data-type="stk-c3"] {
+  left: 3%; top: 9%; width: 72%; height: 72%;
+  transform: rotate(-4.5deg);
+  z-index: 1;
+  box-shadow: 0 12px 26px -10px rgba(9,11,14,0.38);
+}
+[data-component="gallery"] [data-type="stk-c2"] {
+  right: 2%; top: 5%; width: 72%; height: 72%;
+  transform: rotate(3.5deg);
+  z-index: 2;
+  box-shadow: 0 14px 30px -10px rgba(9,11,14,0.42);
+}
+[data-component="gallery"] [data-type="stk-c1"] {
+  left: 10%; right: 10%; top: 12%; height: 76%;
+  z-index: 3;
+  border: 3px solid var(--tpl-accent, #2b2b31);   /* blue lead on the top print */
+  box-shadow: 0 24px 46px -14px rgba(9,11,14,0.52), 0 6px 14px rgba(9,11,14,0.22);
+}
+/* floating caption card overlapping the bottom of the deck */
+[data-component="gallery"] [data-type="stk-card"] {
+  position: absolute;
+  z-index: 4;
+  left: 12%; right: 12%; bottom: 1%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: clamp(9px, 2.4vw, 14px) clamp(12px, 3vw, 16px);
+  background: #fff;
+  border-left: 5px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));   /* orange support edge */
+  box-shadow: 0 16px 34px -12px rgba(9,11,14,0.5);
+}
+[data-component="gallery"] [data-type="stk-mark"] {
+  width: 9px; height: 9px;
+  flex: none;
+  background: var(--tpl-accent, #2b2b31);   /* blue support dot */
+}
+
+/* ---- gallery-story ---- */
+/* gallery-story (portrait 3:4) — a narrative body intro reads down into a three-photo
+   vertical sequence threaded by a blue spine (the lead — a connective thread with
+   node markers) with frosted captions on each frame. Orange supports as the small
+   tick beside each caption. The spine turns three photos into one told sequence. */
+[data-component="gallery"] [data-type="gallery-story"] {
+  aspect-ratio: 3 / 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--tpl-page-bg, #fff);
+  padding: clamp(16px, 4vw, 26px);
+  gap: clamp(12px, 3vw, 18px);
+}
+[data-component="gallery"] [data-type="story-intro"] {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(7px, 1.8vw, 12px);
+}
+[data-component="gallery"] [data-type="story-intro"] [data-role="copy.body"] {
+  max-width: 46ch;
+}
+/* the sequence: blue spine down the left, three frames hung off it */
+[data-component="gallery"] [data-type="story-seq"] {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 8px;
+  padding-left: 30px;
+  counter-reset: story;
+}
+[data-component="gallery"] [data-type="story-seq"]::before {
+  content: "";
+  position: absolute;
+  left: 10px; top: 8px; bottom: 8px;
+  width: 2px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="gallery"] [data-type="story-shot"] {
+  position: relative;
+  min-height: 0;
+}
+/* numbered chip riding the spine — turns the three frames into an ordered sequence */
+[data-component="gallery"] [data-type="story-shot"]::before {
+  counter-increment: story;
+  content: counter(story, decimal-leading-zero);
+  position: absolute;
+  left: -29px; top: 8px;
+  width: 22px; height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  font-family: var(--tpl-font-mono, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-size: 9px;
+  color: var(--tpl-accent-ink, #fff);
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="story-frame"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="story-cap"] {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* orange support tick preceding each caption */
+[data-component="gallery"] [data-type="story-cap"]::before {
+  content: "";
+  width: 8px; height: 8px; flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-timeline ---- */
+/* gallery-timeline (album 3:2) — four photos pinned alternately above/below a
+   horizontal axis, each captioned against the line. Blue leads = the axis nodes;
+   orange supports = the continuation arrowhead at the line's end. */
+[data-component="gallery"] [data-type="gallery-timeline"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr auto 1fr;
+  column-gap: clamp(8px, 1.4vw, 14px);
+  padding: clamp(12px, 2vw, 20px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="tl-item"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="gallery-timeline"] > [data-type="tl-item"]:nth-of-type(1) { grid-column: 1; }
+[data-component="gallery"] [data-type="gallery-timeline"] > [data-type="tl-item"]:nth-of-type(2) { grid-column: 2; }
+[data-component="gallery"] [data-type="gallery-timeline"] > [data-type="tl-item"]:nth-of-type(3) { grid-column: 3; }
+[data-component="gallery"] [data-type="gallery-timeline"] > [data-type="tl-item"]:nth-of-type(4) { grid-column: 4; }
+[data-component="gallery"] [data-type="tl-item"][data-pos="top"] { grid-row: 1; }
+[data-component="gallery"] [data-type="tl-item"][data-pos="bottom"] { grid-row: 3; }
+/* captions hug the axis on both bands */
+[data-component="gallery"] [data-type="gallery-timeline"] [data-type="tl-item"][data-pos="top"] .cap-plate {
+  position: absolute; left: 0; right: 0; bottom: 0;
+}
+[data-component="gallery"] [data-type="gallery-timeline"] [data-type="tl-item"][data-pos="bottom"] .cap-plate {
+  position: absolute; left: 0; right: 0; top: 0;
+}
+/* the axis line spanning the full width */
+[data-component="gallery"] [data-type="tl-axis"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  position: relative;
+  height: clamp(18px, 2.6vw, 24px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+}
+[data-component="gallery"] [data-type="tl-axis"]::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  background: var(--tpl-line, #e4e4e7);
+}
+/* orange support: continuation arrowhead at the far end */
+[data-component="gallery"] [data-type="tl-axis"]::after {
+  content: "";
+  position: absolute;
+  right: 0; top: 50%;
+  transform: translateY(-50%);
+  border-left: 9px solid var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+/* blue lead: the axis nodes */
+[data-component="gallery"] [data-type="tl-node"] {
+  position: relative;
+  z-index: 1;
+  width: clamp(11px, 1.7vw, 15px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff);
+}
+
+/* ---- gallery-tintsplit ---- */
+/* gallery-tintsplit (album 3:2) — a 50/50 diptych: left photo left NATURAL (with a
+   frosted caption plate), right photo pulled into a translucent BLUE brand tint that
+   carries the title (white, on a scrim, AA). A single orange keyline seams the two.
+   Blue leads (the tinted half + accent rule); orange supports (the seam). */
+[data-component="gallery"] [data-type="gallery-tintsplit"] {
+  aspect-ratio: 3 / 2;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="ts-left"],
+[data-component="gallery"] [data-type="ts-right"] {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-component="gallery"] [data-type="ts-cap"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+/* right half: translucent blue brand tint (re-tint, photo detail preserved) */
+[data-component="gallery"] [data-type="ts-right"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  mix-blend-mode: color;
+  opacity: 0.62;
+}
+/* title on a bottom scrim over the tinted half */
+[data-component="gallery"] [data-type="ts-copy"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(16px, 3vw, 26px);
+  background: linear-gradient(0deg, rgba(4, 17, 24, 0.92), rgba(4, 17, 24, 0.34) 55%, transparent 82%);
+}
+[data-component="gallery"] [data-type="ts-copy"] [data-role="copy.heading"] {
+  font-size: clamp(21px, 3.4vw, 30px);
+}
+/* orange keyline seam down the centre */
+[data-component="gallery"] [data-type="ts-seam"] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: clamp(3px, 0.6vw, 5px);
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-triptych-a ---- */
+/* gallery-triptych (album 3:2) — three equal tall columns over a shared caption
+   baseline. Eyebrow+heading header with a blue lead rule and the logo; each caption
+   sits on a blue hairline with a small orange support tick. */
+[data-component="gallery"] [data-type="gallery-triptych"] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: clamp(9px, 1.6vw, 14px);
+  padding: clamp(13px, 2.1vw, 20px);
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="tri-head"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+[data-component="gallery"] [data-type="tri-headtext"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+[data-component="gallery"] [data-type="tri-cols"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr auto;
+  column-gap: 8px;
+  row-gap: 9px;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="tri-col"] {
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+}
+[data-component="gallery"] [data-type="tri-cap"] {
+  padding-top: 8px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-component="gallery"] [data-type="tri-cap"]::before {
+  content: "";
+  width: 8px; height: 8px;
+  flex: none;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+
+/* ---- gallery-veil ---- */
+/* gallery-veil (portrait 3:4) — one full-bleed photo under a translucent BLUE brand
+   veil (mix-blend re-tint, photo detail preserved). Title + white caption seat on a
+   bottom dark scrim (AA). Blue leads (the veil + accent rule); orange supports (the
+   top-edge tab). Transparency tier: the veil + the graduated scrim. */
+[data-component="gallery"] [data-type="gallery-veil"] {
+  position: relative;
+  background: var(--tpl-page-bg, #fff);
+}
+[data-component="gallery"] [data-type="veil-media"] {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+/* translucent blue veil across the whole photo (re-tint, keeps the image readable) */
+[data-component="gallery"] [data-type="veil-media"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--tpl-accent, #2b2b31);
+  mix-blend-mode: color;
+  opacity: 0.5;
+}
+/* orange support tab on the top edge */
+[data-component="gallery"] [data-type="veil-tab"] {
+  position: absolute;
+  top: 0;
+  left: clamp(20px, 6vw, 34px);
+  width: 9px;
+  height: 76px;
+  z-index: 3;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+}
+/* copy on a bottom dark scrim so white text clears AA over the tinted photo */
+[data-component="gallery"] [data-type="veil-copy"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: clamp(20px, 6vw, 36px);
+  background: linear-gradient(0deg, rgba(4, 17, 24, 0.92), rgba(4, 17, 24, 0.42) 54%, transparent 82%);
+}
+[data-component="gallery"] [data-type="veil-copy"] [data-role="media.caption"] { margin-top: 2px; }
+
+/* ---- gallery-wedge ---- */
+/* gallery-wedge (portrait 3:4) — an angular wedge of one photo drops over a second,
+   full-bleed photo. Photo A is the FULL-BLEED underlay (fills the lower zone, no page
+   gap); the wedge (photo B) is clipped across the top with a slanted lower edge. An
+   ORANGE edge (support) rides that wedge cut; BLUE leads via the eyebrow mark + rule in
+   the title, which seats on a dark scrim over photo A. Caption labels the wedge. */
+[data-component="gallery"] [data-type="gallery-wedge"] {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--tpl-dark, #18181b);
+}
+/* photo A — full-bleed underlay */
+[data-component="gallery"] [data-type="wg-back"] { position: absolute; inset: 0; z-index: 0; }
+/* orange edge — wedge shape nudged down via the polygon (not transform, so the inset:0
+   box never spills past the frame) so a sliver shows below the cut */
+[data-component="gallery"] [data-type="wg-edge"] {
+  position: absolute; inset: 0; z-index: 1;
+  background: var(--tpl-accent-2, var(--tpl-accent, #2b2b31));
+  clip-path: polygon(0 0, 100% 0, 100% calc(44% + 6px), 0 calc(62% + 6px));
+}
+/* the wedge photo */
+[data-component="gallery"] [data-type="wg-wedge"] {
+  position: absolute; inset: 0; z-index: 2;
+  clip-path: polygon(0 0, 100% 0, 100% 44%, 0 62%);
+}
+/* caption plate on the wedge, top-left */
+[data-component="gallery"] [data-type="wg-cap"] {
+  position: absolute; top: 0; left: 0; bottom: auto;
+  width: max-content; max-width: 62%;
+}
+/* title over photo A, bottom-left, with its own scrim */
+[data-component="gallery"] [data-type="wg-copy"] {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 9px;
+  padding: clamp(16px, 3.4vw, 26px);
+  background: linear-gradient(0deg, rgba(9,11,14,0.9), rgba(9,11,14,0.1) 68%, transparent);
+}
+
+
+/* ── Containment guards (July 2026 import) — long headings in narrow floating panels
+   must downsize and clip inside their own panel instead of escaping the section. */
+[data-component="gallery"] [data-type="ovl-seam"] { overflow: hidden; }
+[data-component="gallery"] [data-type="ovl-seam"] [data-role="copy.heading"] { font-size: clamp(15px, 2.6vw, 28px); }
+[data-component="gallery"] [data-type="flc-card"] { max-height: calc(100% - 2 * clamp(20px, 3.4vw, 42px)); }
+[data-component="gallery"] [data-type="flc-card"] [data-role="copy.heading"] { font-size: clamp(15px, 2.6vw, 26px); }
+[data-component="gallery"] [data-type="col-tag"] { overflow: hidden; max-height: 58%; }
+[data-component="gallery"] [data-type="col-tag"] [data-role="copy.heading"] { font-size: clamp(14px, 2.2vw, 24px); }
+[data-component="gallery"] [data-type="gallery-diaggrid"] { overflow: hidden; }
+[data-component="gallery"] [data-type="dg-copy"] [data-role="copy.heading"] { font-size: clamp(15px, 2.6vw, 28px); }

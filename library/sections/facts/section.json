@@ -1,0 +1,20 @@
+{
+  "type": "facts",
+  "label": "Property Facts",
+  "description": "Structured label/value facts preserved across visual alternatives — a table, KPI tiles, spec pairs, cards, chips, a stacked list, a dark stat band, one anchor stat with supporting facts, a dotted-leader ledger, newspaper-style columns, an editorial title-rail list, or an outlined tile grid. Use for building specs, quick facts, and at-a-glance metrics.",
+  "category": "data",
+  "defaultVariant": "facts-table",
+  "variantLabels": {
+    "facts-ledger": "Ledger",
+    "facts-columns": "Columns",
+    "facts-sidebar": "Title rail",
+    "facts-outline": "Outlined tiles"
+  },
+  "slots": [
+    { "role": "copy.eyebrow", "kind": "text", "cardinality": "one", "required": false, "label": "Eyebrow" },
+    { "role": "copy.heading", "kind": "richtext", "cardinality": "one", "required": false, "label": "Heading" },
+    { "role": "fact.label", "kind": "text", "cardinality": "many", "required": true, "label": "Fact label" },
+    { "role": "fact.value", "kind": "text", "cardinality": "many", "required": true, "label": "Fact value" }
+  ],
+  "capacities": { "fact": 6 }
+}

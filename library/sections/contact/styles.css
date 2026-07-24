@@ -1,0 +1,329 @@
+/* contact — broker/CTA layouts. Scoped to [data-component="contact"]. */
+
+[data-component="contact"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="contact"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="contact"] [data-role="copy.eyebrow"]:empty { display: none; }
+[data-component="contact"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="contact"] [data-role="copy.heading"]:empty { display: none; }
+[data-component="contact"] [data-role="contact.name"] {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="contact"] [data-role="contact.title"] { display: block; font-size: 12px; color: var(--tpl-muted, #6b6b76); }
+[data-component="contact"] [data-role="contact.phone"],
+[data-component="contact"] [data-role="contact.email"] { display: block; font-size: 13px; margin-top: 2px; }
+
+/* duo / grid: brokers as columns/cells with an accent keyline */
+[data-component="contact"] [data-type="broker-row"] { display: flex; gap: 26px; }
+[data-component="contact"] [data-type="broker-grid"] { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
+[data-component="contact"] [data-type="broker"],
+[data-component="contact"] [data-type="grid-broker"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-left: 14px;
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+}
+
+/* single centered card */
+[data-component="contact"] [data-type="contact-centered"] { align-items: center; text-align: center; }
+[data-component="contact"] [data-type="broker-solo"] { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+
+/* dark band strip */
+[data-component="contact"] [data-type="contact-band"] {
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+  padding: 26px 28px;
+}
+[data-component="contact"] [data-type="band-brokers"] { display: flex; gap: 40px; }
+[data-component="contact"] [data-type="band-broker"] { display: flex; flex-direction: column; gap: 2px; }
+[data-component="contact"] [data-type="contact-band"] [data-role="contact.name"] { color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="contact"] [data-type="contact-band"] [data-role="contact.title"] { color: rgba(255, 255, 255, 0.6); }
+[data-component="contact"] [data-type="contact-band"] [data-role="contact.phone"],
+[data-component="contact"] [data-type="contact-band"] [data-role="contact.email"] { color: rgba(255, 255, 255, 0.85); }
+
+/* centered tour CTA */
+[data-component="contact"] [data-type="cta-shell"] {
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 30px 24px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="contact"] [data-type="cta-broker"] { display: flex; flex-direction: column; gap: 2px; }
+[data-component="contact"] [data-type="cta-action"] { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+/* CTA label: a plain typographic prompt — NEVER a filled action button. This is a
+   printable brochure; a clickable-looking button has no place in print, so the label
+   reads as a small accent kicker sitting above the listing/contact line. Dark-panel
+   contexts recolor it to the light ink below. */
+[data-component="contact"] [data-role="cta.label"] {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="contact"] [data-role="cta.label"]:empty { display: none; }
+[data-component="contact"] [data-type="panel-pitch"] [data-role="cta.label"],
+[data-component="contact"] [data-type="contact-footer"] [data-role="cta.label"],
+[data-component="contact"] [data-type="rail-side"] [data-role="cta.label"] {
+  color: var(--tpl-dark-ink, #f5f5f7);
+}
+[data-component="contact"] [data-role="cta.line"] { font-size: 13px; color: var(--tpl-muted, #6b6b76); }
+[data-component="contact"] [data-role="cta.line"]:empty { display: none; }
+
+/* footer bar */
+[data-component="contact"] [data-type="contact-footer"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+  padding: 20px 26px;
+}
+[data-component="contact"] [data-type="footer-broker"] { display: flex; flex-direction: column; gap: 1px; }
+[data-component="contact"] [data-type="contact-footer"] [data-role="contact.name"] { color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="contact"] [data-type="contact-footer"] [data-role="contact.title"],
+[data-component="contact"] [data-type="contact-footer"] [data-role="contact.phone"],
+[data-component="contact"] [data-type="contact-footer"] [data-role="contact.email"] { color: rgba(255, 255, 255, 0.72); }
+[data-component="contact"] [data-type="footer-cta"] { text-align: right; }
+
+/* pitch panel: a dark pitch half (eyebrow/heading/CTA) beside a divided broker column */
+[data-component="contact"] [data-type="contact-panel"] {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="contact"] [data-type="panel-pitch"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 30px 28px;
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="contact"] [data-type="panel-pitch"] [data-role="copy.eyebrow"] { color: var(--tpl-dark-ink, #f5f5f7); opacity: 0.6; }
+[data-component="contact"] [data-type="panel-pitch"] [data-role="copy.heading"] { color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="contact"] [data-type="panel-cta"] { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; margin-top: 4px; }
+[data-component="contact"] [data-type="panel-pitch"] [data-role="cta.line"] { color: var(--tpl-dark-ink, #f5f5f7); opacity: 0.72; }
+[data-component="contact"] [data-type="panel-brokers"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 28px;
+}
+[data-component="contact"] [data-type="panel-broker"] { display: flex; flex-direction: column; gap: 2px; padding: 16px 0; }
+[data-component="contact"] [data-type="panel-broker"] + [data-type="panel-broker"] { border-top: 1px solid var(--tpl-line, #dcdce0); }
+
+/* contact plate: centered heading, brokers two-up in an accent-topped plate, boxed CTA line */
+[data-component="contact"] [data-type="contact-stamp"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+[data-component="contact"] [data-type="contact-stamp"] [data-role="copy.heading"] { max-width: 30ch; }
+[data-component="contact"] [data-type="stamp-plate"] {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-top: 3px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="contact"] [data-type="stamp-broker"] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 22px 20px;
+}
+[data-component="contact"] [data-type="stamp-broker"] + [data-type="stamp-broker"] { border-left: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="contact"] [data-type="contact-stamp"] [data-role="cta.line"] {
+  display: inline-block;
+  padding: 9px 22px;
+  border: 1.5px solid var(--tpl-accent, #2b2b31);
+  border-radius: var(--tpl-radius, 0);
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+/* Hide masked/absent optional slots so new-variant brokers render clean */
+[data-component="contact"] [data-type="rail-broker"] [data-role]:empty,
+[data-component="contact"] [data-type="split-broker"] [data-role]:empty,
+[data-component="contact"] [data-type="card-broker"] [data-role]:empty,
+[data-component="contact"] [data-type="sign-broker"] [data-role]:empty { display: none; }
+
+/* contact-rail: narrow dark rail (eyebrow/heading/CTA) beside a broker roster */
+[data-component="contact"] [data-type="rail-wrap"] {
+  display: grid;
+  grid-template-columns: 0.42fr 0.58fr;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="contact"] [data-type="rail-side"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px;
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="contact"] [data-type="rail-side"] [data-role="copy.eyebrow"] { color: var(--tpl-dark-ink, #f5f5f7); opacity: 0.6; }
+[data-component="contact"] [data-type="rail-side"] [data-role="copy.heading"] { color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="contact"] [data-type="rail-cta"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+[data-component="contact"] [data-type="rail-cta"] [data-role="cta.line"] { color: var(--tpl-dark-ink, #f5f5f7); opacity: 0.72; }
+[data-component="contact"] [data-type="rail-list"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 26px;
+}
+[data-component="contact"] [data-type="rail-broker"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+}
+[data-component="contact"] [data-type="rail-broker"] + [data-type="rail-broker"] { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="contact"] [data-type="rail-id"] { display: flex; flex-direction: column; gap: 2px; }
+[data-component="contact"] [data-type="rail-reach"] { display: flex; flex-direction: column; gap: 2px; text-align: right; }
+[data-component="contact"] [data-type="rail-reach"] [data-role="contact.phone"],
+[data-component="contact"] [data-type="rail-reach"] [data-role="contact.email"] { margin-top: 0; }
+
+/* contact-cards: uniform boxed broker cards with labeled contact lines */
+[data-component="contact"] [data-type="cards-shell"] { display: flex; flex-direction: column; gap: 14px; }
+[data-component="contact"] [data-type="cards-grid"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+[data-component="contact"] [data-type="card-broker"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--tpl-surface, #f4f4f5);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="contact"] [data-type="card-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="contact"] [data-type="card-lines"] { display: flex; flex-direction: column; gap: 10px; }
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.phone"],
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.email"] { margin-top: 0; }
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.phone"]::before,
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.email"]::before {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.phone"]::before { content: "Direct"; }
+[data-component="contact"] [data-type="card-lines"] [data-role="contact.email"]::before { content: "Email"; }
+
+/* contact-signature: editorial letterhead signature block */
+[data-component="contact"] [data-type="sign-shell"] { display: flex; flex-direction: column; gap: 18px; }
+[data-component="contact"] [data-type="sign-shell"] [data-role="copy.heading"] { max-width: 44ch; font-weight: 500; font-style: italic; }
+[data-component="contact"] [data-type="sign-list"] { display: flex; flex-wrap: wrap; gap: 26px 48px; }
+[data-component="contact"] [data-type="sign-broker"] { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+[data-component="contact"] [data-type="sign-broker"] [data-role="contact.name"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, sans-serif));
+  font-size: 20px;
+  font-weight: 600;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="contact"] [data-type="sign-broker"] [data-role="contact.title"] { margin-top: 4px; font-style: italic; }
+[data-component="contact"] [data-type="sign-reach"] { margin-top: 6px; font-size: 13px; }
+[data-component="contact"] [data-type="sign-reach"] [data-role="contact.phone"],
+[data-component="contact"] [data-type="sign-reach"] [data-role="contact.email"] { display: inline; margin-top: 0; }
+[data-component="contact"] [data-type="sign-reach"] [data-role="contact.email"]:not(:empty)::before {
+  content: "·";
+  margin: 0 8px;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="contact"] [data-type="sign-shell"] [data-role="cta.line"] {
+  padding-top: 14px;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  font-style: italic;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* contact-splitcta: two-pane close — strong CTA left, broker list right */
+[data-component="contact"] [data-type="split-wrap"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="contact"] [data-type="split-cta"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 28px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="contact"] [data-type="split-cta"] [data-role="cta.label"] {
+  align-self: flex-start;
+  margin-top: 6px;
+  font-size: 13px;
+}
+[data-component="contact"] [data-type="split-cta"] [data-role="cta.line"] { margin-top: 2px; }
+[data-component="contact"] [data-type="split-list"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 28px;
+}
+[data-component="contact"] [data-type="split-broker"] { display: flex; flex-direction: column; gap: 2px; padding: 14px 0; }
+[data-component="contact"] [data-type="split-broker"] + [data-type="split-broker"] { border-top: 1px solid var(--tpl-line, #dcdce0); }

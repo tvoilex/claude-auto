@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- @dsCard group="Spacing" name="Radii & Rules" subtitle="Square by default · lime & green section rules" viewport="700x240" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Radii & Rules</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin:0; padding:24px; background:var(--bg-1); font-family:var(--font-body); color:var(--fg-1); }
+  .radii { display:flex; gap:20px; margin-bottom:26px; }
+  .box { width:80px; height:56px; background:var(--cbre-grey-90); border:1px solid var(--border-subtle); display:flex; align-items:flex-end; justify-content:center; }
+  .b0 { border-radius:var(--radius-0); }
+  .b1 { border-radius:var(--radius-1); }
+  .b2 { border-radius:var(--radius-2); }
+  .rl { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:var(--cbre-black-50); padding-bottom:6px; }
+  .rules .lbl { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--cbre-black-50); margin:0 0 6px; }
+  .lime-rule, .green-rule { max-width:420px; }
+  .hair { border:0; border-top:1px solid var(--border-subtle); margin:8px 0 0; max-width:420px; }
+</style>
+</head>
+<body>
+  <div class="radii">
+    <div><div class="box b0"><span class="rl">0 · default</span></div></div>
+    <div><div class="box b1"><span class="rl">2px · inputs</span></div></div>
+    <div><div class="box b2"><span class="rl">4px · UI max</span></div></div>
+  </div>
+  <div class="rules">
+    <div class="lbl">2px lime section rule</div><hr class="lime-rule">
+    <div class="lbl" style="margin-top:16px">2px green section rule</div><hr class="green-rule">
+    <div class="lbl" style="margin-top:16px">1px hairline (#EAEAEA)</div><hr class="hair">
+  </div>
+</body>
+</html>

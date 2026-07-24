@@ -1,0 +1,336 @@
+/* facts — structural + token styling floor. Scoped to [data-component="facts"].
+   Brand comes entirely from --tpl-* tokens (a design system sets them); the
+   achromatic fallbacks below keep every variant clean with no DS attached.
+   Leaf content is targeted by its instantiated [data-role]; layout by block
+   [data-type]. Role EMISSION ORDER is label-then-value in every variant — the
+   kpi/band variants reorder VISUALLY with flex, never in the markup, so swaps
+   stay lossless. */
+
+[data-component="facts"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.6);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+
+[data-component="facts"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="facts"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="facts"] [data-role="copy.heading"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.08;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  margin: 0;
+}
+[data-component="facts"] [data-role="copy.heading"]:empty { display: none; }
+
+[data-component="facts"] [data-role="fact.label"] {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="facts"] [data-role="fact.value"] {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- facts-table: hairline-ruled label|value rows ------------------------- */
+[data-component="facts"] [data-type="facts-table"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="facts"] [data-type="fact-row"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="facts"] [data-type="fact-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+
+/* --- facts-kpi: equal metric tiles, value stacked over label -------------- */
+[data-component="facts"] [data-type="kpi-row"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+[data-component="facts"] [data-type="kpi-cell"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column-reverse; /* value authored first? no — label first; reverse puts value on top */
+  gap: 4px;
+  padding: 16px 18px;
+  border-left: 2px solid var(--tpl-accent, #2b2b31);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="facts"] [data-type="kpi-cell"] [data-role="fact.value"] { font-size: 26px; }
+
+/* --- facts-spec: two-column label:value pairs ----------------------------- */
+[data-component="facts"] [data-type="spec-grid"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 28px;
+}
+[data-component="facts"] [data-type="spec-pair"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dotted var(--tpl-line, #dcdce0);
+}
+
+/* --- facts-cards: six bounded cards --------------------------------------- */
+[data-component="facts"] [data-type="card-grid"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+[data-component="facts"] [data-type="fact-card"] {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  padding: 18px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="facts"] [data-type="fact-card"] [data-role="fact.value"] { font-size: 22px; }
+
+/* --- facts-chips: fluid label+value pills --------------------------------- */
+[data-component="facts"] [data-type="chip-row"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-component="facts"] [data-type="fact-chip"] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: 999px;
+}
+[data-component="facts"] [data-type="fact-chip"] [data-role="fact.value"] { font-size: 13px; }
+[data-component="facts"] [data-type="fact-chip"] [data-role="fact.label"] { font-size: 12px; }
+
+/* --- facts-stack: thick full-width slabs ---------------------------------- */
+[data-component="facts"] [data-type="stack-list"] { display: flex; flex-direction: column; gap: 3px; }
+[data-component="facts"] [data-type="stack-row"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="facts"] [data-type="stack-row"]:nth-child(even) { background: var(--tpl-surface-2, #ececee); }
+[data-component="facts"] [data-type="stack-row"] [data-role="fact.value"] { font-size: 20px; }
+
+/* --- facts-iconband: dark full-width stat band ---------------------------- */
+[data-component="facts"] [data-type="stat-band"] {
+  display: flex;
+  flex-wrap: wrap;
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="facts"] [data-type="band-cell"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 22px 20px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+[data-component="facts"] [data-type="band-cell"]:last-child { border-right: 0; }
+[data-component="facts"] [data-type="band-cell"] [data-role="fact.value"] { font-size: 28px; color: var(--tpl-dark-ink, #f5f5f7); }
+[data-component="facts"] [data-type="band-cell"] [data-role="fact.label"] { color: rgba(255, 255, 255, 0.62); }
+
+/* --- facts-anchor: one oversized stat + supporting grid ------------------- */
+[data-component="facts"] [data-type="anchor-wrap"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 28px;
+  align-items: center;
+}
+[data-component="facts"] [data-type="anchor-hero"] {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+}
+[data-component="facts"] [data-type="anchor-hero"] [data-role="fact.value"] {
+  font-size: clamp(44px, 8vw, 76px);
+  line-height: 0.92;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="facts"] [data-type="anchor-hero"] [data-role="fact.label"] { font-size: 14px; }
+[data-component="facts"] [data-type="anchor-support"] { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 22px; }
+[data-component="facts"] [data-type="anchor-cell"] {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+
+/* --- facts-ledger: accountant's ledger — label · dotted leader · right total -- */
+[data-component="facts"] [data-type="ledger-list"] {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="facts"] [data-type="ledger-list"]::before { /* one accent tick as spark */
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 34px;
+  height: 2px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="facts"] [data-type="ledger-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 7px 0; /* tight ledger rhythm */
+}
+[data-component="facts"] [data-type="ledger-row"]::before { /* the leader dots filling the gap */
+  content: "";
+  grid-column: 2;
+  align-self: end;
+  height: 0;
+  margin-bottom: 5px;
+  border-bottom: 2px dotted var(--tpl-line, #dcdce0);
+}
+[data-component="facts"] [data-type="ledger-row"] [data-role="fact.label"] {
+  grid-column: 1;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="facts"] [data-type="ledger-row"] [data-role="fact.value"] {
+  grid-column: 3;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- facts-columns: newspaper multi-column stacked pairs ------------------- */
+[data-component="facts"] [data-type="column-grid"] {
+  columns: 3 168px; /* balances to 2–3 newspaper columns by available width */
+  column-gap: 30px;
+  column-rule: 1px solid var(--tpl-line, #dcdce0); /* vertical hairlines between columns */
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* masthead accent rule — the spark */
+  padding-top: 4px;
+}
+[data-component="facts"] [data-type="column-pair"] {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="facts"] [data-type="column-pair"] [data-role="fact.label"] { /* small-caps kicker */
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="facts"] [data-type="column-pair"] [data-role="fact.value"] { /* big display line */
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: 23px;
+  line-height: 1.08;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- facts-sidebar: editorial two-pane — title rail left, ruled list right ---- */
+[data-component="facts"] [data-type="sidebar-wrap"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: calc(var(--tpl-space, 24px) * 1.4);
+  align-items: start;
+}
+[data-component="facts"] [data-type="sidebar-title"] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31); /* masthead rule over the rail — the spark */
+}
+[data-component="facts"] [data-type="sidebar-title"] [data-role="copy.heading"] {
+  font-size: clamp(19px, 2.4vw, 26px);
+  line-height: 1.14;
+  text-wrap: balance;
+}
+[data-component="facts"] [data-type="sidebar-list"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="facts"] [data-type="sidebar-row"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="facts"] [data-type="sidebar-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="facts"] [data-type="sidebar-row"] [data-role="fact.value"] { text-align: right; }
+
+/* --- facts-outline: outlined tile grid — oversized value + short accent tick -- */
+[data-component="facts"] [data-type="outline-grid"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+[data-component="facts"] [data-type="outline-tile"] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 16px 17px;
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="facts"] [data-type="outline-tile"]::before { /* short accent top-rule — the spark */
+  content: "";
+  order: 0;
+  width: 26px;
+  height: 3px;
+  margin-bottom: 7px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="facts"] [data-type="outline-tile"] [data-role="fact.value"] {
+  order: 1;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(22px, 2.6vw, 25px);
+  line-height: 1.04;
+}
+[data-component="facts"] [data-type="outline-tile"] [data-role="fact.label"] {
+  order: 2;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

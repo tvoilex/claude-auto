@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" role="img" aria-label="Savills">
+  <!-- Supporting wordmark, white — for dark bars/footers where the yellow square does not fit.
+       Per guide p6: the wordmark alone may only be used in a supporting nature when space is limited. -->
+  <text x="0" y="60" font-family="'Varela Round','Nunito','VAG Rounded Std','Segoe UI',sans-serif"
+        font-weight="700" font-size="66" letter-spacing="-1" fill="#FFFFFF">savills</text>
+</svg>

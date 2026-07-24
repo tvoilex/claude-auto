@@ -1,0 +1,353 @@
+/* timeline — structural + token styling floor. Scoped to [data-component="timeline"].
+   Brand comes entirely from --tpl-* tokens; the achromatic fallbacks keep every
+   variant clean with no design system attached. Layout is targeted by the block
+   [data-type]; content by its instantiated [data-role]. Role EMISSION ORDER is
+   year-then-label-then-body in every variant, so a swap zips slots losslessly.
+   Connector lines, spines, nodes and medallions are pure decoration (CSS
+   pseudo-elements); the node/marker and any featured year carry --tpl-accent as
+   the single spark of each variant. */
+
+[data-component="timeline"] {
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="timeline"] [data-type="timeline-shell"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.7);
+}
+
+/* --- shared header ------------------------------------------------------- */
+[data-component="timeline"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-role="copy.eyebrow"]:empty { display: none; }
+
+[data-component="timeline"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(19px, 2.6vw, 27px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="timeline"] [data-role="copy.heading"]:empty { display: none; }
+
+/* --- shared milestone leaf defaults (variants override sizes) ------------ */
+[data-component="timeline"] [data-role="milestone.year"] {
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="timeline"] [data-role="milestone.label"] {
+  color: var(--tpl-ink, #1c1c22);
+  line-height: 1.3;
+}
+[data-component="timeline"] [data-role="milestone.body"] {
+  color: var(--tpl-muted, #6b6b76);
+  font-size: 13px;
+  line-height: 1.45;
+}
+[data-component="timeline"] [data-role="milestone.body"]:empty { display: none; }
+
+/* --- timeline-horizontal: nodes connected on a horizontal baseline -------- */
+[data-component="timeline"] [data-type="hz-track"] {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+[data-component="timeline"] [data-type="hz-track"]::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--tpl-line, #dcdce0);
+}
+[data-component="timeline"] [data-type="hz-stop"] {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  padding-top: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+[data-component="timeline"] [data-type="hz-stop"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 0 0 4px var(--tpl-page-bg, #fff);
+}
+[data-component="timeline"] [data-type="hz-stop"] [data-role="milestone.year"] {
+  font-size: 24px;
+  line-height: 1;
+}
+[data-component="timeline"] [data-type="hz-stop"] [data-role="milestone.label"] {
+  font-size: 12.5px;
+  color: var(--tpl-muted, #6b6b76);
+}
+
+/* --- timeline-vertical-spine: milestones down a nodal spine --------------- */
+[data-component="timeline"] [data-type="vs-spine"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+[data-component="timeline"] [data-type="vs-spine"]::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: 2px;
+  background: var(--tpl-line, #dcdce0);
+}
+[data-component="timeline"] [data-type="vs-stop"] {
+  position: relative;
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+[data-component="timeline"] [data-type="vs-stop"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+  box-shadow: 0 0 0 3px var(--tpl-page-bg, #fff);
+}
+[data-component="timeline"] [data-type="vs-stop"] [data-role="milestone.year"] {
+  font-size: 19px;
+  line-height: 1.1;
+}
+[data-component="timeline"] [data-type="vs-stop"] [data-role="milestone.label"] {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--tpl-ink, #1c1c22);
+}
+
+/* --- timeline-awards: centered ring medallions ---------------------------- */
+[data-component="timeline"] [data-type="aw-row"] {
+  display: flex;
+  gap: 12px;
+}
+[data-component="timeline"] [data-type="aw-item"] {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+}
+[data-component="timeline"] [data-type="aw-item"]::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="aw-item"]::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="aw-item"] [data-role="milestone.year"] {
+  font-size: 20px;
+  line-height: 1;
+}
+[data-component="timeline"] [data-type="aw-item"] [data-role="milestone.label"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tpl-muted, #6b6b76);
+  line-height: 1.3;
+}
+
+/* --- timeline-split: one oversized year callout + supporting list --------- */
+[data-component="timeline"] [data-type="sp-wrap"] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+[data-component="timeline"] [data-type="sp-hero"] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 3px solid var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="sp-hero"] [data-role="milestone.year"] {
+  font-size: clamp(46px, 8vw, 78px);
+  line-height: 0.9;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="sp-hero"] [data-role="milestone.label"] {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="timeline"] [data-type="sp-support"] {
+  display: flex;
+  flex-direction: column;
+}
+[data-component="timeline"] [data-type="sp-stop"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="timeline"] [data-type="sp-stop"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="timeline"] [data-type="sp-stop"] [data-role="milestone.year"] { font-size: 17px; }
+[data-component="timeline"] [data-type="sp-stop"] [data-role="milestone.label"] {
+  font-size: 13px;
+  color: var(--tpl-muted, #6b6b76);
+  text-align: right;
+}
+
+/* --- timeline-decade-bands: bold era bands with big years ----------------- */
+[data-component="timeline"] [data-type="db-list"] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+[data-component="timeline"] [data-type="db-band"] {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 22px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="timeline"] [data-type="db-band"]:nth-child(even) { background: var(--tpl-surface-2, #ececee); }
+[data-component="timeline"] [data-type="db-band"] [data-role="milestone.year"] {
+  flex: none;
+  min-width: 2.6em;
+  font-size: clamp(28px, 4.5vw, 40px);
+  line-height: 1;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="db-band"] [data-role="milestone.label"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+
+/* --- timeline-ticker: compact dark ticker strip of years ------------------ */
+[data-component="timeline"] [data-type="tk-band"] {
+  display: flex;
+  background: var(--tpl-dark, #17171b);
+  border-radius: var(--tpl-radius, 0);
+  overflow: hidden;
+}
+[data-component="timeline"] [data-type="tk-item"] {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-component="timeline"] [data-type="tk-item"]:last-child { border-right: 0; }
+[data-component="timeline"] [data-type="tk-item"] [data-role="milestone.year"] {
+  font-size: 18px;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="tk-item"] [data-role="milestone.label"] {
+  font-size: 11.5px;
+  color: var(--tpl-dark-ink, #f5f5f7);
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- timeline-then-now: two-column then→now comparison -------------------- */
+[data-component="timeline"] [data-type="tn-wrap"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: stretch;
+  position: relative;
+}
+[data-component="timeline"] [data-type="tn-wrap"]::before {
+  content: "\2192";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--tpl-page-bg, #fff);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  color: var(--tpl-accent, #2b2b31);
+  font-size: 18px;
+  line-height: 1;
+  z-index: 1;
+}
+[data-component="timeline"] [data-type="tn-col"] {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 20px;
+  border-radius: var(--tpl-radius, 0);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="timeline"] [data-type="tn-col"] [data-role="milestone.year"] {
+  font-size: clamp(30px, 5vw, 44px);
+  line-height: 1;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="timeline"] [data-type="tn-col"] [data-role="milestone.label"] {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="timeline"] [data-type="tn-col"] [data-role="milestone.body"] { font-size: 12.5px; }
+/* the "now" column is the featured side — its year carries the accent spark */
+[data-component="timeline"] [data-type="tn-col"]:last-child {
+  background: var(--tpl-page-bg, #fff);
+  box-shadow: inset 0 0 0 2px var(--tpl-accent, #2b2b31);
+}
+[data-component="timeline"] [data-type="tn-col"]:last-child [data-role="milestone.year"] {
+  color: var(--tpl-accent, #2b2b31);
+}

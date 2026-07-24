@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Savills">
+  <!-- Typographic recreation of the Savills logo: yellow square (PMS 113C) with the
+       lowercase 'savills' wordmark in red (PMS 1797C) set toward the foot of the block.
+       Real wordmark is a proprietary VAG-Rounded-style face; a rounded stack stands in. -->
+  <rect x="0" y="0" width="100" height="100" fill="#FFE843"/>
+  <text x="9" y="74" font-family="'Varela Round','Nunito','VAG Rounded Std','Segoe UI',sans-serif"
+        font-weight="700" font-size="30" letter-spacing="-0.5" fill="#C90C0F">savills</text>
+</svg>

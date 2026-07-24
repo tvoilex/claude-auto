@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Tombstone" name="Tombstone Ad" subtitle="Transaction announcement, light + dark" viewport="900x700" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Tombstone Ad</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  body { margin:0; background:#e9e9e9; font-family:'Jost',sans-serif; padding:60px 20px; display:flex; justify-content:center; gap:30px; flex-wrap:wrap; }
+  .ad { background:#fff; box-shadow:0 12px 32px rgba(0,0,0,.18); width:380px; aspect-ratio: 3/4; padding:46px 36px 30px; box-sizing:border-box; display:flex; flex-direction:column; text-align:center; color:#00011F; }
+  .ad .strap { font-size:9px; text-transform:uppercase; color:#006A4D; font-weight:500; letter-spacing:.30em; margin-bottom:30px; }
+  .ad .pleased { font-size:14px; font-weight:500; line-height:1.4; }
+  .ad .client { font-size:26px; font-weight:700; margin:18px 0; line-height:1.1; }
+  .ad .body { font-size:14px; line-height:1.5; flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .ad .footer { font-size:11px; color:#818A8F; letter-spacing:.06em; }
+  .ad img.logo { height:22px; align-self:center; margin-top:18px; }
+  .ad hr { border:0; border-top:2px solid #69BE28; width:80px; margin:18px auto; }
+
+  .ad-dark { background:#00011F; color:#fff; }
+  .ad-dark .strap { color:#69BE28; }
+  .ad-dark .footer { color:rgba(255,255,255,.55); }
+</style>
+</head>
+<body>
+  <div class="ad">
+    <div class="strap">C O M M E R C I A L &nbsp; R E A L &nbsp; E S T A T E</div>
+    <div class="body">
+      <div class="pleased">CBRE is pleased to announce</div>
+      <div class="client">L'Oreal USA</div>
+      <div class="pleased">has leased <b>28,106&nbsp;SF</b><br>at</div>
+      <div class="client" style="font-size:22px">565 Fifth Avenue<br>New York, NY</div>
+      <hr>
+      <div style="font-size:13px">William Hedman represented L'Oreal in this transaction.</div>
+    </div>
+    <div class="footer">888.707.3908&nbsp;&nbsp;·&nbsp;&nbsp;www.cbre.com</div>
+    <img src="../../assets/cbre-logo.svg" class="logo" alt="CBRE">
+  </div>
+
+  <div class="ad ad-dark">
+    <div class="strap">C A P I T A L &nbsp; M A R K E T S</div>
+    <div class="body">
+      <div class="pleased">CBRE is pleased to announce the sale of</div>
+      <div class="client">Saint Charles Plaza</div>
+      <div class="pleased"><b>187,420&nbsp;SF</b> &middot; Class&nbsp;A Office<br>Thousand Oaks, CA</div>
+      <hr>
+      <div style="font-size:14px; font-weight:500;">$87,500,000</div>
+      <div style="font-size:11px; color:rgba(255,255,255,.55); letter-spacing:.06em; margin-top:12px;">CBRE represented the Seller exclusively.</div>
+    </div>
+    <div class="footer">312.555.0103&nbsp;&nbsp;·&nbsp;&nbsp;www.cbre.com</div>
+    <img src="../../assets/cbre-logo-reverse.svg" class="logo" alt="CBRE">
+  </div>
+</body>
+</html>

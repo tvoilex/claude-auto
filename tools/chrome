@@ -1,0 +1,29 @@
+#!/bin/sh
+# Headless-Chrome shim for the quality gate / render check / measure / calibrate stages.
+#
+# Those scripts spawn `$CHROME` with a fixed argv, so container-specific flags have to be
+# injected here: Chrome refuses to start as root without --no-sandbox, and the default
+# /dev/shm in a container is too small for its renderer.
+#
+# Point CHROME at this file (see the repo README); override the real binary with CHROME_BIN.
+set -e
+
+bin="$CHROME_BIN"
+if [ -z "$bin" ]; then
+  for candidate in \
+    /opt/pw-browsers/chromium-*/chrome-linux/chrome \
+    /opt/pw-browsers/chromium/chrome-linux/chrome \
+    /usr/bin/google-chrome \
+    /usr/bin/chromium \
+    /usr/bin/chromium-browser
+  do
+    if [ -x "$candidate" ]; then bin="$candidate"; break; fi
+  done
+fi
+
+if [ -z "$bin" ] || [ ! -x "$bin" ]; then
+  echo "tools/chrome: no Chrome/Chromium binary found — set CHROME_BIN=/path/to/chrome" >&2
+  exit 2
+fi
+
+exec "$bin" --no-sandbox --disable-dev-shm-usage "$@"

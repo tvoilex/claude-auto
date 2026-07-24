@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- @dsCard group="Components" name="Buttons" subtitle="Primary green · secondary · ghost · link" viewport="700x210" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Buttons</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin:0; padding:28px; background:var(--bg-1); color:var(--fg-1); font-family:var(--font-body); }
+  .row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+  .btn { font-weight:var(--w-medium); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+         padding:12px 22px; border:0; cursor:pointer; border-radius:var(--radius-0); font-family:var(--font-body);
+         transition: all 150ms cubic-bezier(.2,.7,.2,1); }
+  .primary   { background:var(--accent-primary); color:#fff; }
+  .primary:hover { background:#00583f; }
+  .secondary { background:transparent; color:var(--cbre-green); border:1px solid var(--cbre-green); }
+  .secondary:hover { background:var(--cbre-green); color:#fff; }
+  .ghost     { background:transparent; color:var(--fg-1); border:1px solid var(--border-subtle); }
+  .ghost:hover { border-color:var(--cbre-black); }
+  .link      { background:none; border:0; color:var(--cbre-green); text-decoration:underline; text-underline-offset:3px; letter-spacing:0; text-transform:none; font-size:14px; padding:0; }
+  .link:hover { color:var(--cbre-lime); }
+  .lbl { font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--cbre-black-50); width:96px; }
+</style>
+</head>
+<body>
+  <div class="row"><span class="lbl">Primary</span><button class="btn primary">Download OM</button><button class="btn primary">Request Tour</button></div>
+  <div class="row"><span class="lbl">Secondary</span><button class="btn secondary">View Listing</button><button class="btn ghost">Add to Shortlist</button></div>
+  <div class="row"><span class="lbl">Link</span><button class="link">Download the brochure &rarr;</button></div>
+</body>
+</html>

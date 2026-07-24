@@ -1,0 +1,365 @@
+/* floor — floor-plan / site-plan media layouts. Scoped to [data-component="floor"].
+   media.plan is an image list: one plan per variant, two in floor-compare (capacity varies).
+   Plans crop with object-fit:cover inside aspect-ratio boxes so the placeholder photo never
+   letterboxes; a design system can relax an individual box to contain for true line drawings.
+   Brand enters ONLY through --tpl-* tokens — the achromatic fallbacks keep every variant clean
+   with no DS attached. Role emission order is fact.label-then-fact.value everywhere (the stats
+   strip reorders VISUALLY with flex, never in the markup) so a layout swap stays lossless.
+   figure{margin:0} kills the browser's 40px figure indent. */
+
+[data-component="floor"] {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--tpl-space, 24px) * 0.55);
+  color: var(--tpl-ink, #1c1c22);
+  font-family: var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif);
+}
+[data-component="floor"] figure { margin: 0; }
+[data-component="floor"] img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--tpl-radius, 0);
+}
+
+/* --- shared header ---------------------------------------------------------- */
+[data-component="floor"] [data-type="floor-head"] {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+[data-component="floor"] [data-role="copy.eyebrow"] {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tpl-accent, #2b2b31);
+}
+[data-component="floor"] [data-role="copy.eyebrow"]:empty { display: none; }
+[data-component="floor"] [data-role="copy.heading"] {
+  margin: 0;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+  font-size: clamp(19px, 2.6vw, 27px);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+}
+[data-component="floor"] [data-role="copy.heading"]:empty { display: none; }
+
+/* --- caption (single) ------------------------------------------------------- */
+[data-component="floor"] [data-role="media.caption"] {
+  display: block;
+  font-size: 12px;
+  color: var(--tpl-muted, #6b6b76);
+  padding-top: 8px;
+}
+[data-component="floor"] [data-role="media.caption"]:empty { display: none; }
+
+/* --- spec / zone label + value base ----------------------------------------- */
+[data-component="floor"] [data-role="fact.label"] {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--tpl-muted, #6b6b76);
+}
+[data-component="floor"] [data-role="fact.value"] {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tpl-heading, var(--tpl-ink, #1c1c22));
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- floor-caption: plan over a caption ------------------------------------- */
+[data-component="floor"] [data-type="plan-figure"] { display: flex; flex-direction: column; }
+[data-component="floor"] [data-type="plan-figure"] img { aspect-ratio: 16 / 10; }
+
+/* --- floor-full: one large panoramic plan ----------------------------------- */
+[data-component="floor"] [data-type="full-plan"] { display: flex; flex-direction: column; }
+[data-component="floor"] [data-type="full-plan"] img { aspect-ratio: 12 / 5; }
+[data-component="floor"] [data-type="full-plan"] [data-role="media.caption"] { text-align: center; padding-top: 10px; }
+
+/* --- floor-spec: plan beside a hairline spec list --------------------------- */
+[data-component="floor"] [data-type="spec-split"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+[data-component="floor"] [data-type="spec-plan"] img { aspect-ratio: 4 / 3; }
+[data-component="floor"] [data-type="spec-list"] { display: flex; flex-direction: column; }
+[data-component="floor"] [data-type="spec-row"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="floor"] [data-type="spec-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+
+/* --- floor-stats: plan over a compact KPI strip ----------------------------- */
+[data-component="floor"] [data-type="stats-plan"] img { aspect-ratio: 16 / 9; }
+[data-component="floor"] [data-type="stats-strip"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+[data-component="floor"] [data-type="stat-cell"] {
+  flex: 1 1 120px;
+  display: flex;
+  flex-direction: column-reverse; /* label authored first; reverse lifts the value on top */
+  gap: 4px;
+  padding: 14px 16px;
+  border-top: 2px solid var(--tpl-accent, #2b2b31);
+  background: var(--tpl-surface, #f4f4f5);
+}
+[data-component="floor"] [data-type="stat-cell"] [data-role="fact.value"] { font-size: 22px; }
+
+/* --- floor-frame: plan inset in an even margin mat -------------------------- */
+[data-component="floor"] [data-type="frame-mat"] {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 3vw, 34px);
+  background: var(--tpl-surface, #f4f4f5);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="floor"] [data-type="frame-plan"] img { aspect-ratio: 3 / 2; }
+[data-component="floor"] [data-type="frame-mat"] [data-role="media.caption"] { text-align: center; padding-top: 14px; }
+
+/* --- floor-zones: plan + accent-tinted zone legend -------------------------- */
+[data-component="floor"] [data-type="zones-split"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 26px;
+  align-items: center;
+}
+[data-component="floor"] [data-type="zones-plan"] img { aspect-ratio: 4 / 3; }
+[data-component="floor"] [data-type="zones-legend"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+[data-component="floor"] [data-type="zone-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="floor"] [data-type="zone-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="floor"] [data-type="zone-swatch"] {
+  width: 14px;
+  height: 14px;
+  border-radius: calc(var(--tpl-radius, 0px) * 0.4);
+  background: var(--tpl-accent, #2b2b31);
+}
+/* one accent, tinted per row via opacity (the contract can't encode per-zone colors) */
+[data-component="floor"] [data-type="zone-row"]:nth-child(1) [data-type="zone-swatch"] { opacity: 1; }
+[data-component="floor"] [data-type="zone-row"]:nth-child(2) [data-type="zone-swatch"] { opacity: 0.72; }
+[data-component="floor"] [data-type="zone-row"]:nth-child(3) [data-type="zone-swatch"] { opacity: 0.48; }
+[data-component="floor"] [data-type="zone-row"]:nth-child(4) [data-type="zone-swatch"] { opacity: 0.28; }
+
+/* --- floor-compare: two plans side by side ---------------------------------- */
+[data-component="floor"] [data-type="compare-row"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+[data-component="floor"] [data-type="compare-cell"] img { aspect-ratio: 4 / 3; }
+[data-component="floor"] [data-type="compare-caption"] { text-align: center; }
+
+/* --- floor-legend: plan beside a numbered key legend ------------------------
+   Distinct from floor-zones (accent SWATCH squares tinted by opacity): here the
+   spark is a numbered accent BADGE minted with a CSS counter, so the rows read as
+   a keyed map legend (1,2,3…). No per-row markup for the number — the counter does it. */
+[data-component="floor"] [data-type="legend-split"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 26px;
+  align-items: center;
+}
+[data-component="floor"] [data-type="legend-plan"] { display: flex; flex-direction: column; }
+[data-component="floor"] [data-type="legend-plan"] img { aspect-ratio: 4 / 3; }
+[data-component="floor"] [data-type="legend-list"] {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: legend;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+[data-component="floor"] [data-type="legend-row"] {
+  counter-increment: legend;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="floor"] [data-type="legend-row"]:first-child { border-top: 1px solid var(--tpl-line, #dcdce0); }
+[data-component="floor"] [data-type="legend-row"]::before { /* numbered accent key badge — the spark */
+  content: counter(legend);
+  grid-column: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px; /* a key badge always reads as a disc, independent of --tpl-radius */
+  background: var(--tpl-accent, #2b2b31);
+  color: var(--tpl-accent-ink, #fff);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+[data-component="floor"] [data-type="legend-row"] [data-role="fact.label"] { grid-column: 2; }
+[data-component="floor"] [data-type="legend-row"] [data-role="fact.value"] { grid-column: 3; text-align: right; }
+
+/* --- floor-index: plan beside a dotted-leader spec ledger ------------------
+   Print-formal: label · dotted leader · right-aligned value, bracketed by hairline
+   rules with one accent tick as the spark. Distinct from floor-spec (space-between
+   rows, no leaders) — the leaders + display-face figures read as a formal index. */
+[data-component="floor"] [data-type="index-split"] {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+[data-component="floor"] [data-type="index-plan"] img { aspect-ratio: 4 / 3; }
+[data-component="floor"] [data-type="index-ledger"] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--tpl-line, #dcdce0);
+  border-bottom: 1px solid var(--tpl-line, #dcdce0);
+}
+[data-component="floor"] [data-type="index-ledger"]::before { /* one accent tick — the spark */
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--tpl-accent, #2b2b31);
+}
+[data-component="floor"] [data-type="index-row"] {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 9px 0;
+}
+[data-component="floor"] [data-type="index-row"]::before { /* leader dots filling the middle gap */
+  content: "";
+  grid-column: 2;
+  align-self: end;
+  height: 0;
+  margin-bottom: 5px;
+  border-bottom: 2px dotted var(--tpl-line, #dcdce0);
+}
+[data-component="floor"] [data-type="index-row"] [data-role="fact.label"] { grid-column: 1; }
+[data-component="floor"] [data-type="index-row"] [data-role="fact.value"] {
+  grid-column: 3;
+  text-align: right;
+  font-family: var(--tpl-font-display, var(--tpl-font-body, ui-sans-serif, system-ui, sans-serif));
+}
+
+/* --- floor-banner: full-width plan, overlaid title plate + bottom caption strip
+   The plate is an opaque surface card (accent left-rule = spark) carrying the
+   eyebrow/heading, so this variant drops the shared floor-head; the caption runs in
+   a dark strip along the plan's bottom edge. Distinct from floor-full (plain panorama
+   + centered caption below, no overlay). */
+[data-component="floor"] [data-type="banner-plan"] { position: relative; display: block; }
+[data-component="floor"] [data-type="banner-plan"] img { aspect-ratio: 21 / 9; }
+[data-component="floor"] [data-type="banner-plate"] {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  max-width: 66%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 20px 16px;
+  background: var(--tpl-surface, #f4f4f5);
+  border-left: 4px solid var(--tpl-accent, #2b2b31); /* the spark */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+[data-component="floor"] [data-type="banner-plate"] [data-role="copy.heading"] { margin: 0; }
+[data-component="floor"] [data-type="banner-strip"] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 20px;
+  background: var(--tpl-dark, #17171b);
+}
+[data-component="floor"] [data-type="banner-strip"]:has([data-role="media.caption"]:empty) { display: none; }
+[data-component="floor"] [data-type="banner-strip"] [data-role="media.caption"] {
+  padding-top: 0;
+  color: var(--tpl-dark-ink, #f5f5f7);
+}
+
+/* --- floor-portrait: tall portrait plan + slim side caption & stacked specs
+   A vertical 3/4 plan next to a full-height rail (accent left-rule = spark) holding
+   an italic caption over a few stacked label-above-value specs. Distinct from
+   floor-spec (landscape plan, inline space-between rows). */
+[data-component="floor"] [data-type="portrait-split"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
+}
+[data-component="floor"] [data-type="portrait-plan"] { display: flex; }
+[data-component="floor"] [data-type="portrait-plan"] img { aspect-ratio: 3 / 4; }
+[data-component="floor"] [data-type="portrait-side"] {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-left: 18px;
+  border-left: 2px solid var(--tpl-accent, #2b2b31); /* the spark */
+}
+[data-component="floor"] [data-type="portrait-side"] [data-role="media.caption"] {
+  padding-top: 0;
+  font-style: italic;
+}
+[data-component="floor"] [data-type="portrait-specs"] { display: flex; flex-direction: column; gap: 14px; }
+[data-component="floor"] [data-type="portrait-fact"] { display: flex; flex-direction: column; gap: 3px; }
+[data-component="floor"] [data-type="portrait-fact"] [data-role="fact.value"] { font-size: 19px; }
+
+/* --- floor-matboard: plan matted in a surface mat over a small-tile KPI band
+   The whole figure sits on a --tpl-surface mat; beneath the plan a band of small
+   page-bg tiles (value-over-label, accent figures = spark) reads like a KPI caption.
+   Distinct from floor-stats (no mat; surface cells with an accent top-rule) and
+   floor-frame (mat + centered caption, no KPIs). */
+[data-component="floor"] [data-type="matboard"] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(16px, 2.6vw, 26px);
+  background: var(--tpl-surface, #f4f4f5);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="floor"] [data-type="matboard-plan"] img { aspect-ratio: 16 / 9; }
+[data-component="floor"] [data-type="matboard-band"] { display: flex; flex-wrap: wrap; gap: 10px; }
+[data-component="floor"] [data-type="matboard-tile"] {
+  flex: 1 1 96px;
+  display: flex;
+  flex-direction: column-reverse; /* label authored first; reverse lifts the value on top */
+  gap: 3px;
+  padding: 12px 14px;
+  background: var(--tpl-page-bg, #fff);
+  border: 1px solid var(--tpl-line, #dcdce0);
+  border-radius: var(--tpl-radius, 0);
+}
+[data-component="floor"] [data-type="matboard-tile"] [data-role="fact.value"] {
+  font-size: 20px;
+  color: var(--tpl-accent, #2b2b31); /* the spark */
+}
+[data-component="floor"] [data-type="matboard-tile"] [data-role="fact.label"] { font-size: 11px; }

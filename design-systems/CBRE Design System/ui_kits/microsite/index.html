@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- @dsCard group="UI Kit — Microsite" name="UI Kit · Property Microsite" subtitle="Single-page interactive listing site" viewport="1280x720" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CBRE — Property Microsite · Saint Charles Plaza</title>
+<link rel="stylesheet" href="../../colors_and_type.css">
+<style>
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:#fff; font-family:'Jost',sans-serif; }
+  a { text-decoration:none; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" src="MicroNav.jsx"></script>
+<script type="text/babel" src="MicroHero.jsx"></script>
+<script type="text/babel" src="MicroFacts.jsx"></script>
+<script type="text/babel" src="MicroGallery.jsx"></script>
+<script type="text/babel" src="MicroLocation.jsx"></script>
+<script type="text/babel" src="MicroContact.jsx"></script>
+<script type="text/babel" data-presets="env,react">
+const heroPhoto = 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=2000&q=85';
+const gallery = [
+  'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600&q=80',
+  'https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1600&q=80',
+  'https://images.unsplash.com/photo-1604328698692-f76ea9498e76?w=1600&q=80',
+  'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1600&q=80',
+  'https://images.unsplash.com/photo-1520637836862-4d197d17c93a?w=1600&q=80',
+];
+const facts = [
+  { label:'Net Rentable', value:'187,420', unit:'Square Feet' },
+  { label:'Year Built',   value:'2003',    unit:'Renovated 2019' },
+  { label:'Floors',       value:'12',      unit:'Class A Office' },
+  { label:'Occupancy',    value:'94.5%',   unit:'18 Tenants · WALT 6.2y' },
+];
+const team = [
+  { name:'William Hedman', title:'Senior Managing Director',         phone:'212.555.0142', email:'william.hedman@cbre.com', avatar:'https://i.pravatar.cc/240?img=12' },
+  { name:'Diane Park',     title:'Vice President · Capital Markets', phone:'312.555.0103', email:'diane.park@cbre.com',     avatar:'https://i.pravatar.cc/240?img=15' },
+  { name:'Marcus Chen',    title:'Director · Institutional Group',   phone:'415.555.0188', email:'marcus.chen@cbre.com',    avatar:'https://i.pravatar.cc/240?img=33' },
+  { name:'Olivia Reyes',   title:'Senior Analyst',                   phone:'212.555.0190', email:'olivia.reyes@cbre.com',   avatar:'https://i.pravatar.cc/240?img=49' },
+];
+
+function App() {
+  return (
+    <>
+      <MicroNav propertyName="Saint Charles Plaza" />
+      <MicroHero photo={heroPhoto} kicker="A CLASS A OFFICE INVESTMENT" name="Saint Charles Plaza" address="555 Saint Charles Drive · Thousand Oaks, CA" />
+      <MicroFacts facts={facts} />
+      <MicroGallery images={gallery} />
+      <MicroLocation address="555 Saint Charles Drive, Thousand Oaks, CA 91320" neighborhood="Conejo Valley" />
+      <MicroContact team={team} />
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
