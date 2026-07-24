@@ -294,6 +294,63 @@ New, outside the package: `apps/ui/{server.mjs,index.html}` — the drop-zone fr
 New deps: a PDF text extractor, `mammoth`/`xlsx` for Office files, and
 `@langchain/langgraph-checkpoint-sqlite` (1.0.3). Vision reuses the configured provider.
 
+## Limits
+
+Stated up front, because "arbitrary files" is not a spec and the failure mode of leaving it open is
+discovering the boundary in production:
+
+- **In scope v1**: `pdf`, `docx`, `xlsx`/`csv`/`tsv`, `txt`/`md`, `json`, and `jpg`/`png`/`webp`.
+- **Out of scope v1**, each with an explicit `UNSUPPORTED_FORMAT` skip rather than silence: archives
+  (no zip expansion — it invites a zip bomb and recursive intake), `doc`/`xls` (pre-2007 binaries),
+  `pptx`, `heic`, video, and scanned PDFs with no text layer (OCR is a phase of its own).
+- **Ceilings**: 50 MB per file, 100 files per run, 200 MB per run, 60 s per worker attempt
+  (`timeout`), 6 concurrent workers. Exceeding a ceiling is a rejected upload with a reason in the
+  UI, never a truncated run.
+- **Zero-usable-data** is a first-class outcome, not a crash: `persist_dossier` fails the schema, the
+  run ends `ok:true, pass:false`, and the report says which sources were skipped and why.
+
+## Rate limits and concurrency
+
+40 files × one vision call each will hit provider limits, and the fan-out is the whole point of the
+design, so this needs a number rather than "bounded". Cap concurrent workers at **6** (the run
+config's `maxConcurrency`), let node `retryPolicy` handle 429s with exponential backoff, and keep the
+cap per-lane so a slow image lane can't starve the text lane. If throughput ever matters more than
+simplicity, the cap is the one knob to turn — not the design.
+
+## Testing
+
+The plan's weakest section until now, and for an agent it's the difference between shippable and
+"works on my pile". Four layers:
+
+1. **Recorded model responses.** Every LLM node gets fixture-backed tests: a frozen provider response
+   per case, injected the same way the candidates judge already is. This makes `triage`, `fold`,
+   `reconcile`, `select_content` and `repair` testable with **no API key**, which is the only way
+   they stay tested.
+2. **A golden canonical record.** One committed fixture pile (a small PDF, a spreadsheet, two images,
+   one deliberately corrupt file) → an expected `data.json`. Catches extraction regressions and
+   proves the skip path, the `partial` path and `extras` all work on real inputs.
+3. **Validator unit suite.** Hand-written broken artifacts — a clipped page, a rent figure in an
+   amenities section, a 30%-full page, authored copy containing an invented number — each asserting
+   the specific `Finding`. The validator is the component whose bugs are invisible, so it gets the
+   most direct tests.
+4. **The keyless `smoke` run stays the integration gate**, as it is today, plus a determinism test:
+   same pile + same seed → byte-identical `plan.json`.
+
+Non-negotiable: `pnpm typecheck`, `pnpm test` and `pnpm smoke` green at the end of every phase, all
+three without an API key.
+
+## Two definitions to keep single
+
+Duplicated thresholds are how a gate starts contradicting itself:
+
+- **"Page too empty"** already exists — `quality_check.mjs` fails a page under ~45% fill. `validate_artifact`
+  must *read that number*, not invent a second one; its extra job is contiguous blank *runs* (a 70%-full
+  page with a 4-inch hole passes the ratio and still looks broken), which is a different defect, not a
+  different threshold.
+- **"Better" for the repair loop** needs one scalar, or repair oscillates on preference. Define it as a
+  findings-weighted score (hard failures ≫ warnings, ties broken by fill variance), computed in code,
+  and keep the higher-scoring run — the same keep-better rule `reflow.ts` already applies.
+
 ## Logging and tracing
 
 **Langfuse, not LangSmith.** Not a close call: `src/telemetry.ts` already implements it properly —
@@ -377,7 +434,10 @@ extension of the idiom in the repo, not a migration.
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
 | 3 | `submit_lane_result` envelope + `inspect_content` + both lanes (text first, then image) | A folder of mixed files becomes a valid canonical record; a corrupt file is skipped and a timeout is retried, both from the envelope alone; no raw content reaches the orchestrator |
 | 4 | `select_content` brief + checkpointer + assumptions in the report | Content decisions are the agent's; runs resume after a crash; every guess is visible |
-| 5 | Tests + docs | Deterministic fixtures per node, keyless smoke, updated CLAUDE.md |
+| 5 | Docs + the golden-pile fixture and determinism test | The committed fixture pile reproduces a known record; CLAUDE.md and the READMEs match reality |
+
+Per-node fixture tests are written *with* each phase, not deferred to phase 5 — see "Testing". Phase
+5 is only what can't exist earlier: the end-to-end golden pile and the docs pass.
 
 Each phase ends green on `typecheck`, `test`, and a `smoke` run.
 
@@ -474,6 +534,11 @@ step, no dependencies beyond Node's builtins.
   dropped file (filename in a header, raw body — no multipart parsing to get wrong); `POST
   …/compose` starts the graph; `GET …/events` streams progress over SSE from the same ambient
   progress sink the CLI uses.
+- **The filename comes from the client, so it is hostile until sanitized.** `basename()`, strip
+  anything but a safe charset, reject empty/dotfile results, and resolve the final path and assert it
+  is still inside `uploads/<runId>/` before writing. A header of `../../.ssh/authorized_keys` must
+  fail, not land. Cheap to get right now, embarrassing to discover later — this is the one place the
+  UI touches the filesystem with attacker-controlled input.
 - **Layout**: dropped files land in `uploads/<runId>/`, which *is* the directory intake scans — so
   the drop zone answers "where do uploads arrive" without a separate ingestion concept. Output stays
   in `artifacts/`, renamed to `<slug>--<ds>--smart` once identity resolves.
