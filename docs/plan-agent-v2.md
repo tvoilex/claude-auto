@@ -86,10 +86,11 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
   14,000) are invisible to any per-file worker, so `fold` flags disagreements with provenance
   instead of silently picking. The image lane's `fold` dedupes near-identical shots and ranks
   candidates per role.
-- **`reconcile`** (LLM, structured out) — the orchestrator's own step: merges the two lanes' folded
-  output into one canonical record, adjudicates the conflicts `fold` flagged, and records provenance
-  per field. It never sees raw file content. Emits `needsInput` when something load-bearing is
-  missing or genuinely ambiguous → `interrupt()`.
+- **`reconcile`** (LLM, structured out) — the orchestrator's own step: resolves property identity
+  from the fragments (see "Property identity"), merges the two lanes' folded output into one
+  canonical record — keeping everything, combining and rolling up where possible — adjudicates the
+  conflicts `fold` flagged, and records provenance per field. It never sees raw file content. Emits
+  `needsInput` when something load-bearing is missing or genuinely ambiguous → `interrupt()`.
 - **`persist_dossier`** (code) — validates against `spec/data.schema.json` via the existing
   `lib-spec.mjs` rules and writes the canonical `data.json`. Hard gate: a malformed record fails
   here with a field name, exactly as `normalize.mjs` does today.
@@ -101,10 +102,12 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
 - **`run_sections_pipeline`** (tool) — thin wrapper over today's `runSmart`; the scripted pipeline
   is unchanged.
 - **`validate_artifact`** (tool, **no vision**) — reads `brochure.html` + `quality.json`, and
-  audits: every high-value field from the dossier appears in the artifact and in a *type-appropriate*
-  section (a rent figure inside `facts` is fine, inside `amenities` is a finding); page fill ratio;
-  contiguous blank runs; orphaned headings; clipping; broken images. Returns structured
-  `Finding[]` with severity and a machine-actionable `fix` hint.
+  audits: every field the brief *committed to placing* appears in the artifact and in a
+  *type-appropriate* section (a rent figure inside `facts` is fine, inside `amenities` is a finding);
+  page fill ratio; contiguous blank runs; orphaned headings; clipping; broken images; and the
+  fabrication check from "Authoring boundary". Returns structured `Finding[]` with severity and a
+  machine-actionable `fix` hint. It audits commitments, not the whole record — the record is a
+  superset by design, and what went unplaced is `dataCoverage`'s job to report.
 - **`repair`** (LLM, structured out, bounded) — turns findings into a *diff against the brief or the
   plan* (swap variant, move section, split rows, drop a low-value fact), then re-enters compose.
   Hard cap `maxRepairRounds = 2`, and it must not regress: keep the better of the two runs, the same
@@ -251,16 +254,103 @@ Vision reuses the configured provider.
 
 Each phase ends green on `typecheck`, `test`, and a `smoke` run.
 
+## Our format
+
+One correction to how this gets talked about: `mock-data/**/property.json` is the **raw input**, not
+our format — a ~300-key Salesforce record, mostly null. Our format is the canonical `data.json`
+that `normalize.mjs` produces and `lib-spec.mjs` validates (one lands in every artifact dir; see
+`artifacts/dallas-parkway--cbre--smart/data.json`). It is already section-oriented and close to
+right:
+
+```
+property{name,address,geo} · description · locationDescription · facts[{label,value}]
+amenities[str] · availability[{suite,floor,area,rent,status,use}] · contacts[{name,title,phone,email}]
+pois[{place,time}] · tenants[{name,area,note}] · financials{heading,body,kpis[],lines[]}
+market{heading,body,quote,kpis[],comps[],highlights[]} · contents[{label,page}]
+images[str] · links[str] · legal · baseDir · meta{kind,source} · contactMasked
+```
+
+**Keep it. Don't invent a new one.** Nothing in intake needs a shape this doesn't already have, and
+replacing it would mean rewriting `plan_auto.mjs`, the planner, and the validator for no gain. Make
+it *flexible where uploads are unpredictable and strict where the planner depends on it* — four
+additive changes, all optional fields, so every existing data.json stays valid:
+
+1. **`provenance{}`** — a field-path → `{sourceId, confidence, authored}` map, written by
+   `reconcile`. This is what makes the authoring boundary enforceable and conflicts auditable. Not
+   read by the planner.
+2. **`extras[{group,label,value,note}]`** — the open bucket. Anything a lane extracts that has no
+   typed home lands here with a group label rather than being dropped, so the 200-fact case is
+   lossless and the schema doesn't have to grow every time a new document type shows up. The planner
+   may map `extras` groups onto generic `facts`/`values` sections; unmapped extras are reported, not
+   silently gone.
+3. **`imageFacets[{path,subject,orientation,cropSafe,suitability[],alt}]`** — the image lane's
+   output, keyed by path. `images[]` stays a plain `string[]` because the planner reads it that way;
+   facets ride alongside so variant choice can prefer a crop-safe landscape shot for a bleed hero.
+4. **`sources[]` + `skipped[]` + `meta.schema` version** — what was read, what wasn't and why.
+
+Strict core, open edges: the validator's existing rules stay exactly as they are (that's the
+"strong" half), `extras` absorbs the unforeseen (the "flexible" half), and `persist_dossier` remains
+the hard gate.
+
+**200 facts, per your answer.** Everything extracted is kept — combined and rolled up where possible
+(duplicate labels merged, 200 suite rows becoming `availability` rows plus a computed total,
+near-identical amenity phrasings deduped), typed where it fits, `extras` otherwise. The canonical
+record is the lossless superset; `select_content` then decides what *this* brochure places, and
+`dataCoverage` reports the rest. So "store all of it" and "the brochure holds 30 facts" stop being
+in tension: the record is complete, the artifact is a curated view of it, and the difference is
+reported rather than hidden.
+
+## Authoring boundary
+
+Per your answer: the agent may write to make the piece read well and fill properly; it may not
+invent facts. Made mechanical, so it's checkable rather than a hope in a prompt:
+
+- **Authored content is allowed only in `copy.*` slot roles** — headings, ledes, connective prose,
+  section intros. Every other role (`fact.value`, `stat.*`, names, addresses, areas, rents, dates)
+  must match a fragment **verbatim** after normalization, and `provenance` records which source it
+  came from.
+- **Authored copy may restate what the record holds; it may not introduce new specifics.**
+  Enforced by scanning authored strings for numerals, money, dates and proper nouns that do not
+  appear anywhere in the record — a hit is a `FABRICATION` finding from `validate_artifact`, which
+  is a hard fail, not a warning. Derived aggregates ("three suites available") are legitimate when
+  they follow from the record, so the check compares against computed rollups too.
+- `provenance[path].authored = true` marks every generated string, so a reviewer can see exactly
+  what the agent wrote versus what came from a file.
+
+This keeps `compose.mjs`'s "no fabrication" invariant intact while letting the agent fix a
+half-empty page with prose instead of only structural moves.
+
+## Property identity (no Salesforce, no name up front)
+
+Since the property is unknown until the files are read, identity is *derived* rather than given:
+
+- `reconcile` clusters fragments by candidate identity (name, street, city, coordinates) and picks
+  the dominant cluster. Fragments outside it become **flagged sources**, reported and excluded —
+  a stray file about a different asset never merges in silently.
+- Consequence worth noting: the output directory can no longer be named up front. The run starts
+  under `artifacts/run-<id>/` and is renamed to `artifacts/<slug>--<ds>--smart/` once identity
+  resolves, keeping today's readable layout without guessing before intake.
+- Uploaded images are copied to `<run>/images/` and `baseDir` points there, mirroring the
+  `mock-data/<property>/images/` layout compose already expects.
+- The design system stays an explicit choice (hint or param). A brand file in the pile can only
+  *suggest* which existing `design-systems/` package to use — building a DS from a PDF is a
+  different tool's job, not this agent's.
+
 ## Open questions for you
 
-1. **Where do uploads arrive?** A drop directory the agent scans, or a list of paths passed in? And
-   is the Salesforce MCP in scope now, or should intake just take files for the moment?
+1. **Where do uploads arrive?** A drop directory the agent scans, or a list of paths passed in?
 2. **Vision budget** — one call per image, or batch a contact sheet? 6 images is cheap, 60 is not.
    The image lane's fan-out makes either possible; it's a cost decision, not a structural one.
 3. **Section-appropriateness ground truth** — I can derive the field→section-type mapping from the
    catalog's slot roles (mechanical, no drift), or write an explicit policy table (more control,
    needs maintenance). I lean on deriving it.
 4. **Repair aggressiveness** — is dropping a low-value fact to fix a clipped page acceptable, or
-   must every extracted fact ship even at the cost of an extra page?
+   must every extracted fact ship even at the cost of an extra page? (With `extras` and
+   `dataCoverage` the dropped fact is still recorded in the format either way.)
 5. **Interrupts** — does `apps/api` have a UI to answer a mid-run question, or should ambiguity
    always resolve to a best guess with a warning in the report?
+
+Answered and settled: source precedence is out of scope for now (2); everything extracted is stored,
+combined where possible (4 → "Our format"); authoring is bounded to `copy.*` roles with a
+fabrication check (3 → "Authoring boundary"); Salesforce is out of scope and identity is derived
+from the files (5 → "Property identity").
