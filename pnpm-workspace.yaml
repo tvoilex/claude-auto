@@ -3,5 +3,8 @@ packages:
 
 # esbuild ships its platform binary via a postinstall script; tsx / vitest / tsup
 # are dead without it, so it is explicitly allowed to build.
+# better-sqlite3 fetches (or compiles) its native addon the same way — the LangGraph
+# SQLite checkpointer that makes a crashed run resumable is dead without it.
 onlyBuiltDependencies:
   - esbuild
+  - better-sqlite3
