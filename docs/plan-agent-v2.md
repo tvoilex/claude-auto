@@ -266,8 +266,8 @@ the orchestrator's context holds folded fragments and nothing else.
   exported `writer()` helper on the `custom` channel rather than the ad-hoc ambient sink; the sink
   stays for the CLI and for the spawned `.mjs` stages, which have no graph context. stdout stays
   exactly one JSON object.
-- **Observability** — Langfuse callbacks already wired; add per-node spans and a token/cost line
-  in the report.
+- **Observability** — Langfuse (already wired) plus a structured JSONL run log; see "Logging and
+  tracing".
 - **Keyless core intact** — `smoke` must keep passing with no API key: `triage`/`reconcile`/
   `select_content` all get heuristic fallbacks (today's behaviour), same injectable-seam pattern as
   the candidates judge.
@@ -282,7 +282,7 @@ intake/text/{lane,parse,fold}.ts      intake/image/{lane,vision,fold}.ts
 validate/{graph,audit,placement,whitespace,findings,types}.ts
 brief/{select,types}.ts        repair/{diff,apply}.ts
 tools/{inspect_content,submit_lane_result,run_sections_pipeline,validate_artifact}.ts
-graph.ts (rewritten)  state.ts (new)  checkpoint.ts (new)
+graph.ts (rewritten)  state.ts (new)  checkpoint.ts (new)  log.ts (new)
 ```
 
 Touched: `run-agent.ts` (stream the new node set), `report.ts` (+`intake`, +`validation`),
@@ -293,6 +293,55 @@ New, outside the package: `apps/ui/{server.mjs,index.html}` — the drop-zone fr
 
 New deps: a PDF text extractor, `mammoth`/`xlsx` for Office files, and
 `@langchain/langgraph-checkpoint-sqlite` (1.0.3). Vision reuses the configured provider.
+
+## Logging and tracing
+
+**Langfuse, not LangSmith.** Not a close call: `src/telemetry.ts` already implements it properly —
+`LangfuseSpanProcessor` on an OTel `NodeTracerProvider`, a shared `CallbackHandler` that every
+LangChain run reports through, `traceJob()` for one root trace per run, blob masking, and a
+best-effort `flushTelemetry()` that can never fail a run. The deps are installed and the keys are in
+`.env.example`. LangSmith's one genuine advantage is a thread-aware UI that understands checkpoints,
+but taking it would mean a second dependency, a second account, and a second set of keys to render
+the same picture. Worth knowing: the two aren't exclusive — LangSmith is env-activated through the
+same LangChain callback path, so `LANGSMITH_TRACING=true` can be switched on later without touching
+code. Tracing stays a **no-op when keys are unset**, which is what keeps the keyless smoke path
+honest.
+
+**Logging is a separate concern from tracing**, and this is the part that doesn't exist yet. Three
+sinks, three distinct jobs:
+
+| Sink | Audience | Contract |
+| --- | --- | --- |
+| stdout | callers (`run-once`, the UI server) | exactly one JSON object, unchanged — the existing invariant |
+| `custom` stream channel → SSE, and stderr for the CLI | a human watching the run | one line per stage/node, already how the pipeline streams |
+| `artifacts/<run>/agent.jsonl` | whoever debugs it tomorrow | **new** — one JSON object per line, survives the process |
+
+The JSONL run log is the actual addition: `{ ts, level, runId, traceId, node, sourceId, event,
+durationMs, ...detail }`, one line per node entry/exit, per lane-worker envelope, per repair round,
+per skipped source. It's what you read after a run where 3 of 40 files went missing, and it's cheap —
+appended by the same `writer()` call that feeds the UI, so there is one emit path, not two.
+
+**Trace shape.** One root trace per run (`traceJob("brochure-run", …)`) with `sessionId = runId`,
+tags for provider/model/kind/ds, and node spans nesting automatically under it via the callback
+handler and OTel context propagation. Lane workers carry `sourceId` in span metadata — without it a
+40-branch fan-out is unnavigable and you can't find the one file that failed. The Langfuse `traceId`
+goes into the JSONL log, into the `ComposeReport`, and into the UI as a link; a trace nobody can
+reach from the failure is a trace nobody reads.
+
+**What must not leave the machine.** Uploaded files are somebody's confidential financials. Today's
+mask only handles base64 and oversized blobs, which is not enough once intake exists. So:
+`LANGFUSE_TRACE_CONTENT=off | fragments | full`, default **`fragments`** — raw document text and
+image bytes are dropped, while structured fragments, codes and field names (small, and the thing you
+actually debug) are kept. `full` is opt-in for local work.
+
+**Usage accounting.** No budget ceiling doesn't mean no visibility: Langfuse already collects
+per-span token usage, so the report grows a `usage` block (tokens, cost, per-node breakdown, vision
+call count). That's how we find out the image lane costs 20× the text lane before it becomes a
+surprise.
+
+**One operational note.** The UI server is long-lived, unlike the CLI: it must `flushTelemetry()` at
+the end of each run rather than relying on process exit, and `shutdownTelemetry()` on SIGTERM.
+Otherwise the last run's spans die with the container.
 
 ## Verified against the installed runtime
 
@@ -324,7 +373,7 @@ extension of the idiom in the repo, not a migration.
 | --- | --- | --- |
 | 0 | `apps/ui` — drop zone, DS picker, SSE log, artifact preview, wired to today's pipeline | You can drop files and get a brochure without touching a terminal |
 | 0.5 | Spike: `defer` + `Command` + conditional edges on a throwaway graph | The fan-in primitive works before the whole intake design leans on it |
-| 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone | The skeleton runs; nothing regresses; smoke still green |
+| 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone; `log.ts` (JSONL + `writer()`) and the root trace wired from the first node | The skeleton runs; nothing regresses; smoke still green; every later phase is debuggable from day one |
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
 | 3 | `submit_lane_result` envelope + `inspect_content` + both lanes (text first, then image) | A folder of mixed files becomes a valid canonical record; a corrupt file is skipped and a timeout is retried, both from the envelope alone; no raw content reaches the orchestrator |
 | 4 | `select_content` brief + checkpointer + assumptions in the report | Content decisions are the agent's; runs resume after a crash; every guess is visible |
@@ -461,5 +510,6 @@ judge can be on by default.
 | 8 | Models | openai — `gpt-5.4-mini` mechanical, `gpt-5.6-luna` judgement ("Models") |
 | 9 | Section-appropriateness ground truth | Derived from the catalog's slot roles, not a hand-written table — mechanical, cannot drift |
 | 10 | Repair aggressiveness | May drop a low-value fact to fix a clipped page; the drop is recorded in `extras` + `dataCoverage`, so nothing is lost silently |
+| 11 | Tracing backend | Langfuse — already implemented in `telemetry.ts`; LangSmith remains env-activatable later without code changes ("Logging and tracing") |
 
 Nothing is blocking. Items 2 and 9 are the two I'd expect to revisit once we see real files.
