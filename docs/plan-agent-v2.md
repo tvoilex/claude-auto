@@ -77,9 +77,10 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
   one context — 40 text files in a single lane context is the same problem at half scale. The lane's
   `fold` step reduces its own fragments before anything goes up.
 - **`inspect_content`** (one tool, two modes — `text` | `image`) — invoked once per file inside a
-  lane. Returns fragments, **never prose and never page dumps**. This return contract is what
-  actually protects the orchestrator's context; the lane split alone doesn't, since a lane free to
-  return raw text leaks straight through it.
+  lane; it *reads*. The worker then reports through `submit_lane_result` and nothing else, so what
+  crosses the boundary is a validated envelope — **never prose and never page dumps**. That contract
+  is what actually protects the orchestrator's context; the lane split alone doesn't, since a lane
+  free to return raw text leaks straight through it. See "Lane return contract" below.
 - **`fold`** (per lane) — reduces that lane's fragments and, in the text lane, is the one place that
   sees *all* text fragments at once: cross-file conflicts (a rent roll says 12,582 SF, a flyer says
   14,000) are invisible to any per-file worker, so `fold` flags disagreements with provenance
@@ -111,6 +112,62 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
 - **`report`** (LLM, structured out) — the existing `ComposeReport` plus `intake` and `validation`
   blocks, authoritative fields merged in code.
 
+## Lane return contract
+
+A lane worker has exactly one way to finish: call **`submit_lane_result`**. It is the only tool
+bound to a worker besides its reader, its result is the worker's entire output, and a worker turn
+that ends without it is not a result — it is a schema failure the lane retries. Free-form text from
+a worker is never read. This is what makes the context split real rather than conventional.
+
+```ts
+const LaneResult = z.discriminatedUnion("isError", [
+  z.object({
+    isError: z.literal(false),
+    sourceId: z.string(),                       // which file this describes
+    fragments: z.array(FieldFragment).or(z.array(ImageFacet)),
+    partial: z.boolean().default(false),        // read some of it, not all
+    warnings: z.array(z.string().max(200)).default([]),
+  }),
+  z.object({
+    isError: z.literal(true),
+    sourceId: z.string(),
+    code: ErrorCode,                            // enum — the machine signal
+    reason: z.string().max(300),                // one line, for the report; never parsed
+    isRepeatable: z.boolean(),                  // worker's advice, not the decision
+  }),
+]);
+```
+
+**Enforcement, three layers.** The tool is bound with forced tool choice so the model cannot answer
+in prose; the args are validated against the zod schema at the tool boundary, and a mismatch is
+re-prompted with the validation error (bounded, 2 attempts) so malformed JSON never reaches the
+orchestrator; and the lane's `fold` drops any worker branch that produced no valid envelope, logging
+it as an internal error rather than treating silence as an empty success.
+
+**`isRepeatable` is advisory.** It comes from a model, so it cannot be the retry decision — a worker
+that always claims `true` would loop forever. The `code` enum is the real signal, retry policy lives
+in one place in the orchestrator, and every source has a hard attempt cap (2) regardless of what the
+envelope claims:
+
+| `code` | Repeatable | Orchestrator does |
+| --- | --- | --- |
+| `TIMEOUT`, `RATE_LIMIT`, `PROVIDER_ERROR`, `SPAWN_FAILED` | yes | retry with backoff, up to the cap, then degrade to non-repeatable |
+| `ENCRYPTED`, `CORRUPT`, `UNSUPPORTED_FORMAT`, `EMPTY`, `NOT_RELEVANT` | no | skip the source, record it in `dataNotes`, carry on |
+| `SCHEMA_INVALID` | internal | re-prompt the worker; never surfaced as a data problem |
+
+A skipped source is a `dataNotes` line in the final report, not a failed run — the same
+`ok`-vs-`pass` split the pipeline already honours. A run fails only when what remains cannot make a
+valid record, which `persist_dossier` decides against the schema.
+
+**`partial` earns its place.** A 40-page PDF that yielded 8 pages is neither success nor error;
+collapsing it to either loses information the report should carry and `reconcile` should weigh
+(a partial source loses a conflict tie-break against a complete one). Hence success-with-`partial`
+rather than a strict binary.
+
+Same envelope for both lanes, one generic in `intake/types.ts`, so the orchestrator's fan-in handles
+one shape and `validate_artifact`/`run_sections_pipeline` can adopt it later without a second
+convention.
+
 ## State
 
 ```ts
@@ -120,6 +177,8 @@ const AgentState = new StateSchema({
   textFrags:  withReducer(z.array(FieldFragment), concat),  // text lane fan-in
   imageFrags: withReducer(z.array(ImageFacet), concat),     // image lane fan-in
   conflicts: z.array(Conflict).default([]),     // raised by fold, adjudicated by reconcile
+  skipped:  withReducer(z.array(SkippedSource), concat),    // non-repeatable errors → dataNotes
+  attempts: withReducer(z.record(z.string(), z.number()), max),  // per-source retry cap
   dossier:  z.custom<Dossier | null>().default(null),  // canonical record + provenance
   brief:    z.custom<ContentBrief | null>().default(null),
   run:      z.custom<SmartComposeResult | null>().default(null),
@@ -169,7 +228,7 @@ intake/{graph,triage,reconcile,types}.ts
 intake/text/{lane,parse,fold}.ts      intake/image/{lane,vision,fold}.ts
 validate/{graph,audit,placement,whitespace,findings,types}.ts
 brief/{select,types}.ts        repair/{diff,apply}.ts
-tools/{inspect_content,run_sections_pipeline,validate_artifact}.ts
+tools/{inspect_content,submit_lane_result,run_sections_pipeline,validate_artifact}.ts
 graph.ts (rewritten)  state.ts (new)  checkpoint.ts (new)
 ```
 
@@ -186,7 +245,7 @@ Vision reuses the configured provider.
 | --- | --- | --- |
 | 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone | The skeleton runs; nothing regresses; smoke still green |
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
-| 3 | `inspect_content` + both intake lanes (text lane first, then image) | A folder of mixed files becomes a valid canonical record; neither lane's raw content reaches the orchestrator |
+| 3 | `submit_lane_result` envelope + `inspect_content` + both lanes (text first, then image) | A folder of mixed files becomes a valid canonical record; a corrupt file is skipped and a timeout is retried, both from the envelope alone; no raw content reaches the orchestrator |
 | 4 | `select_content` brief + interrupts + checkpointer | Content decisions are the agent's; runs resume; ambiguity asks |
 | 5 | Tests + docs | Deterministic fixtures per node, keyless smoke, updated CLAUDE.md |
 
