@@ -48,7 +48,7 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
                     │  └────────────────────────────────────────┘     │        │
                     └─────────────────────────────────────────────────┼────────┘
                                    ┌─────────────────────────────────┘
-                                   ▼           └──▶ [interrupt: ask user]
+                                   ▼
                              persist_dossier   → data/<record>.json (canonical)
                                    ▼
                     ┌──────────── compose subgraph ────────────┐
@@ -89,8 +89,9 @@ START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──�
 - **`reconcile`** (LLM, structured out) — the orchestrator's own step: resolves property identity
   from the fragments (see "Property identity"), merges the two lanes' folded output into one
   canonical record — keeping everything, combining and rolling up where possible — adjudicates the
-  conflicts `fold` flagged, and records provenance per field. It never sees raw file content. Emits
-  `needsInput` when something load-bearing is missing or genuinely ambiguous → `interrupt()`.
+  conflicts `fold` flagged, and records provenance per field. It never sees raw file content. It
+  **never pauses**: genuine ambiguity resolves to a best guess plus an `Assumption` record
+  (what it chose, what it rejected, which sources disagreed), and those surface in the report.
 - **`persist_dossier`** (code) — validates against `spec/data.schema.json` via the existing
   `lib-spec.mjs` rules and writes the canonical `data.json`. Hard gate: a malformed record fails
   here with a field name, exactly as `normalize.mjs` does today.
@@ -187,6 +188,7 @@ const AgentState = new StateSchema({
   run:      z.custom<SmartComposeResult | null>().default(null),
   findings: z.array(Finding).default([]),
   rounds:   z.number().default(0),              // repair counter, incremented in code
+  assumptions: withReducer(z.array(Assumption), concat),  // best guesses, surfaced in the report
   result:   z.custom<ComposeReport | null>().default(null),
 });
 ```
@@ -200,12 +202,13 @@ the orchestrator's context holds folded fragments and nothing else.
 
 ## Production concerns, deliberately
 
-- **Durability** — `checkpointer` keyed on thread = job id. `SqliteSaver` locally, `PostgresSaver`
-  when `apps/api` runs more than one instance. A crash after intake resumes at compose; re-reading
-  60 PDFs is the thing we most need never to repeat.
-- **Human-in-the-loop** — `interrupt()` in `reconcile` replaces the current exit-code-3
-  `needs_input` convention for the interactive path. The one-shot `run-once.ts` entry keeps exit
-  code 3, so `apps/api` is unaffected.
+- **Durability** — `checkpointer` keyed on thread = run id, `SqliteSaver` under the UI's state dir.
+  A crash after intake resumes at compose; re-reading 60 PDFs is the thing we most need never to
+  repeat. Also what makes a repair round cheap, since it replays from the compose node.
+- **No mid-run pause** — every run completes unattended. Ambiguity becomes an `Assumption`
+  (chosen value, rejected alternatives, disagreeing sources) reported at the end, never a question
+  that blocks the graph. `interrupt()` stays unused for now; the checkpointer means adding it later
+  is a small change if best-guessing turns out to hurt.
 - **Bounded everything** — per-node `retryPolicy` for spawn/API flakiness (idempotent nodes only),
   `recursionLimit` sized to the real worst case, `maxRepairRounds`, a wall-clock budget carried in
   state and reported.
@@ -214,8 +217,8 @@ the orchestrator's context holds folded fragments and nothing else.
 - **Determinism preserved** — LLM decisions (brief, repair diffs, judge winner) are *recorded into
   `plan.json`*, so a re-run from that plan is byte-identical without any model call. The
   `planPath` re-entry we already support keeps working.
-- **Streaming** — `streamMode: ["updates", "custom"]`; the ambient progress sink stays, so
-  `apps/api` job steps and the CLI keep their live log. stdout stays exactly one JSON object.
+- **Streaming** — `streamMode: ["updates", "custom"]`; the ambient progress sink stays, so the UI's
+  live log and the CLI both keep streaming. stdout stays exactly one JSON object.
 - **Observability** — Langfuse callbacks already wired; add per-node spans and a token/cost line
   in the report.
 - **Keyless core intact** — `smoke` must keep passing with no API key: `triage`/`reconcile`/
@@ -239,6 +242,8 @@ Touched: `run-agent.ts` (stream the new node set), `report.ts` (+`intake`, +`val
 `prompt.ts` (per-node prompts), `config.ts` (limits, concurrency, checkpointer). Unchanged:
 everything in `scripts/`, `planner/`, `pipeline.ts`, `reflow.ts`.
 
+New, outside the package: `apps/ui/{server.mjs,index.html}` — the drop-zone front door, no deps.
+
 New deps: a PDF text extractor, `mammoth`/`xlsx` for Office files, `@langgraph/checkpoint-sqlite`.
 Vision reuses the configured provider.
 
@@ -246,10 +251,11 @@ Vision reuses the configured provider.
 
 | # | Deliverable | Proves |
 | --- | --- | --- |
+| 0 | `apps/ui` — drop zone, DS picker, SSE log, artifact preview, wired to today's pipeline | You can drop files and get a brochure without touching a terminal |
 | 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone | The skeleton runs; nothing regresses; smoke still green |
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
 | 3 | `submit_lane_result` envelope + `inspect_content` + both lanes (text first, then image) | A folder of mixed files becomes a valid canonical record; a corrupt file is skipped and a timeout is retried, both from the envelope alone; no raw content reaches the orchestrator |
-| 4 | `select_content` brief + interrupts + checkpointer | Content decisions are the agent's; runs resume; ambiguity asks |
+| 4 | `select_content` brief + checkpointer + assumptions in the report | Content decisions are the agent's; runs resume after a crash; every guess is visible |
 | 5 | Tests + docs | Deterministic fixtures per node, keyless smoke, updated CLAUDE.md |
 
 Each phase ends green on `typecheck`, `test`, and a `smoke` run.
@@ -336,21 +342,52 @@ Since the property is unknown until the files are read, identity is *derived* ra
   *suggest* which existing `design-systems/` package to use — building a DS from a PDF is a
   different tool's job, not this agent's.
 
-## Open questions for you
+## Front door — a very simple UI
 
-1. **Where do uploads arrive?** A drop directory the agent scans, or a list of paths passed in?
-2. **Vision budget** — one call per image, or batch a contact sheet? 6 images is cheap, 60 is not.
-   The image lane's fan-out makes either possible; it's a cost decision, not a structural one.
-3. **Section-appropriateness ground truth** — I can derive the field→section-type mapping from the
-   catalog's slot roles (mechanical, no drift), or write an explicit policy table (more control,
-   needs maintenance). I lean on deriving it.
-4. **Repair aggressiveness** — is dropping a low-value fact to fix a clipped page acceptable, or
-   must every extracted fact ship even at the cost of an extra page? (With `extras` and
-   `dataCoverage` the dropped fact is still recorded in the format either way.)
-5. **Interrupts** — does `apps/api` have a UI to answer a mid-run question, or should ambiguity
-   always resolve to a best guess with a warning in the report?
+The way files arrive, and the only interface for now. Deliberately small: no framework, no build
+step, no dependencies beyond Node's builtins.
 
-Answered and settled: source precedence is out of scope for now (2); everything extracted is stored,
-combined where possible (4 → "Our format"); authoring is bounded to `copy.*` roles with a
-fabrication check (3 → "Authoring boundary"); Salesforce is out of scope and identity is derived
-from the files (5 → "Property identity").
+- **One page**: a drop zone, the list of what you dropped, a design-system picker, a Run button, a
+  live log, and the finished artifact (the HTML in an iframe plus the per-page PNGs).
+- **Server**: `node:http` in `apps/ui/server.mjs`. `POST /api/runs` opens a run; one `PUT` per
+  dropped file (filename in a header, raw body — no multipart parsing to get wrong); `POST
+  …/compose` starts the graph; `GET …/events` streams progress over SSE from the same ambient
+  progress sink the CLI uses.
+- **Layout**: dropped files land in `uploads/<runId>/`, which *is* the directory intake scans — so
+  the drop zone answers "where do uploads arrive" without a separate ingestion concept. Output stays
+  in `artifacts/`, renamed to `<slug>--<ds>--smart` once identity resolves.
+- Both directories are gitignored; `uploads/` needs a retention sweep eventually, not now.
+
+Until the intake lanes exist (phase 3), Run works only when the drop contains a `property.json` or a
+canonical `data.json` — anything else gets a plain "intake not built yet" rather than a confusing
+failure.
+
+## Models
+
+Provider `openai`. `gpt-5.4-mini` for the mechanical nodes (triage, per-file workers, folds),
+`gpt-5.6-luna` for the judgement-heavy ones (`reconcile`, `select_content`, `repair`). Two
+gotchas already encoded in `config.ts` and worth not rediscovering: leave `LLM_EFFORT` unset for
+mini, which supports only its single default effort; and luna needs the Responses API for any effort
+above `none`, because it refuses tools + reasoning on chat completions — `makeModel()` flips
+`useResponsesApi` for exactly that reason. Since per-node model choice is new, `makeModel()` grows a
+`{ model, effort }` override argument rather than reading env only.
+
+No budget ceiling, so: **one vision call per image**, no contact-sheet batching, and the candidates
+judge can be on by default.
+
+## Decisions so far
+
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Where uploads arrive | Drop zone in our UI → `uploads/<runId>/`, which intake scans |
+| 2 | Source precedence for conflicts | Out of scope for now — `fold` still flags disagreements, `reconcile` picks and records an `Assumption` |
+| 3 | May the agent author content | Yes for beauty/fill, never facts → bounded to `copy.*` roles + `FABRICATION` check ("Authoring boundary") |
+| 4 | What happens to 200 extracted facts | All stored, combined and rolled up where possible; `extras` absorbs the unhomed ("Our format") |
+| 5 | Salesforce / property identity | Salesforce out of scope; identity derived by clustering fragments ("Property identity") |
+| 6 | Vision budget | One call per image, no batching — no budget ceiling |
+| 7 | Mid-run questions | Never pause. Best guess + `Assumption` in the report; `interrupt()` left unused |
+| 8 | Models | openai — `gpt-5.4-mini` mechanical, `gpt-5.6-luna` judgement ("Models") |
+| 9 | Section-appropriateness ground truth | Derived from the catalog's slot roles, not a hand-written table — mechanical, cannot drift |
+| 10 | Repair aggressiveness | May drop a low-value fact to fix a clipped page; the drop is recorded in `extras` + `dataCoverage`, so nothing is lost silently |
+
+Nothing is blocking. Items 2 and 9 are the two I'd expect to revisit once we see real files.
