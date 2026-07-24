@@ -39,12 +39,16 @@ only where you genuinely accumulate, isolate phases in subgraphs, and put hard s
 ## Graph shape
 
 ```
-                    ┌──────────────── intake subgraph ────────────────┐
-START ──▶ triage ──▶│ Send(file) ⇄ inspect_content  (parallel, N files)│
-                    │              ▼                                   │
-                    │           reconcile ──▶ [interrupt: ask user]     │
-                    └──────────────┬──────────────────────────────────┘
-                                   ▼
+                    ┌──────────────────── intake subgraph ─────────────────────┐
+                    │  ┌─ text lane ────────────────────────────┐              │
+START ──▶ triage ──▶│  │ Send(file) ⇄ inspect_content  ──▶ fold │──┐           │
+                    │  └────────────────────────────────────────┘  │           │
+                    │  ┌─ image lane ───────────────────────────┐  ▼           │
+                    │  │ Send(image) ⇄ inspect_content ──▶ fold │─▶ reconcile   │
+                    │  └────────────────────────────────────────┘     │        │
+                    └─────────────────────────────────────────────────┼────────┘
+                                   ┌─────────────────────────────────┘
+                                   ▼           └──▶ [interrupt: ask user]
                              persist_dossier   → data/<record>.json (canonical)
                                    ▼
                     ┌──────────── compose subgraph ────────────┐
@@ -58,14 +62,33 @@ START ──▶ triage ──▶│ Send(file) ⇄ inspect_content  (parallel, N
 
 - **`triage`** (LLM, structured out) — one look at the file manifest (names, mime, size, a cheap
   text head). Assigns each file a `role`: `record | financials | rentroll | image | brand | noise`,
-  and picks an extraction strategy. No content read yet, so it stays cheap.
-- **`inspect_content`** (tool, fanned out with `Send`) — one file per branch, bounded concurrency.
-  Text formats parse deterministically; images go to a vision call that returns a structured
-  `ImageFacet` (subject, orientation, crop-safety, suitability for hero/gallery/map, alt text) —
-  this is the one place vision is allowed. Returns a `ContentFragment[]`, never prose.
-- **`reconcile`** (LLM, structured out) — merges fragments into one canonical record, resolves
-  conflicts (three files disagree on RSF), and records provenance per field. Emits
-  `needsInput` when something load-bearing is missing or genuinely ambiguous → `interrupt()`.
+  and routes it to a lane. No content read yet, so it stays cheap.
+- **Two specialist lanes**, isolated from the orchestrator and from each other. The split is by
+  modality, not just for context size — each lane is a different job:
+
+  | | text lane | image lane |
+  | --- | --- | --- |
+  | Reads | pdf, docx, xlsx, csv, json, txt | jpg, png, webp, heic |
+  | Method | deterministic parsers first, LLM only for ambiguity | one vision call per image |
+  | Returns | `FieldFragment[]` — value + unit + provenance + confidence | `ImageFacet[]` — subject, orientation, crop-safety, hero/gallery/map suitability, alt text |
+  | Model | cheap text tier | vision-capable tier |
+
+  Each lane **fans out per file** with `Send` (bounded concurrency) rather than holding every file in
+  one context — 40 text files in a single lane context is the same problem at half scale. The lane's
+  `fold` step reduces its own fragments before anything goes up.
+- **`inspect_content`** (one tool, two modes — `text` | `image`) — invoked once per file inside a
+  lane. Returns fragments, **never prose and never page dumps**. This return contract is what
+  actually protects the orchestrator's context; the lane split alone doesn't, since a lane free to
+  return raw text leaks straight through it.
+- **`fold`** (per lane) — reduces that lane's fragments and, in the text lane, is the one place that
+  sees *all* text fragments at once: cross-file conflicts (a rent roll says 12,582 SF, a flyer says
+  14,000) are invisible to any per-file worker, so `fold` flags disagreements with provenance
+  instead of silently picking. The image lane's `fold` dedupes near-identical shots and ranks
+  candidates per role.
+- **`reconcile`** (LLM, structured out) — the orchestrator's own step: merges the two lanes' folded
+  output into one canonical record, adjudicates the conflicts `fold` flagged, and records provenance
+  per field. It never sees raw file content. Emits `needsInput` when something load-bearing is
+  missing or genuinely ambiguous → `interrupt()`.
 - **`persist_dossier`** (code) — validates against `spec/data.schema.json` via the existing
   `lib-spec.mjs` rules and writes the canonical `data.json`. Hard gate: a malformed record fails
   here with a field name, exactly as `normalize.mjs` does today.
@@ -94,7 +117,9 @@ START ──▶ triage ──▶│ Send(file) ⇄ inspect_content  (parallel, N
 const AgentState = new StateSchema({
   messages: MessagesValue,                      // supervisor-level conversation only
   sources:  z.array(SourceFile).default([]),    // manifest from triage
-  fragments: withReducer(z.array(Fragment), concat),   // fan-in from inspect_content
+  textFrags:  withReducer(z.array(FieldFragment), concat),  // text lane fan-in
+  imageFrags: withReducer(z.array(ImageFacet), concat),     // image lane fan-in
+  conflicts: z.array(Conflict).default([]),     // raised by fold, adjudicated by reconcile
   dossier:  z.custom<Dossier | null>().default(null),  // canonical record + provenance
   brief:    z.custom<ContentBrief | null>().default(null),
   run:      z.custom<SmartComposeResult | null>().default(null),
@@ -104,9 +129,12 @@ const AgentState = new StateSchema({
 });
 ```
 
-`fragments` is the only accumulating channel and the only one written by parallel branches — an
-explicit concat reducer, so nothing is silently overwritten. Subgraphs keep their own `messages`, so
-extraction chatter never reaches the compose scope.
+The two fragment channels are the only accumulating ones and the only ones written by parallel
+branches — explicit concat reducers, so nothing is silently overwritten when the lanes fan in. They
+are separate channels because the lanes run concurrently and carry different shapes; merging them
+into one array would need a discriminated union for no benefit. Each lane is a compiled subgraph
+with its own `messages`, so extraction chatter never reaches the orchestrator or the compose scope —
+the orchestrator's context holds folded fragments and nothing else.
 
 ## Production concerns, deliberately
 
@@ -137,7 +165,8 @@ extraction chatter never reaches the compose scope.
 New under `apps/agents/generator-sections/src/`:
 
 ```
-intake/{graph,triage,inspect,vision,reconcile,fragments,types}.ts
+intake/{graph,triage,reconcile,types}.ts
+intake/text/{lane,parse,fold}.ts      intake/image/{lane,vision,fold}.ts
 validate/{graph,audit,placement,whitespace,findings,types}.ts
 brief/{select,types}.ts        repair/{diff,apply}.ts
 tools/{inspect_content,run_sections_pipeline,validate_artifact}.ts
@@ -157,7 +186,7 @@ Vision reuses the configured provider.
 | --- | --- | --- |
 | 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone | The skeleton runs; nothing regresses; smoke still green |
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
-| 3 | `inspect_content` + intake subgraph (text formats, then vision) | A folder of mixed files becomes a valid canonical record |
+| 3 | `inspect_content` + both intake lanes (text lane first, then image) | A folder of mixed files becomes a valid canonical record; neither lane's raw content reaches the orchestrator |
 | 4 | `select_content` brief + interrupts + checkpointer | Content decisions are the agent's; runs resume; ambiguity asks |
 | 5 | Tests + docs | Deterministic fixtures per node, keyless smoke, updated CLAUDE.md |
 
@@ -168,6 +197,7 @@ Each phase ends green on `typecheck`, `test`, and a `smoke` run.
 1. **Where do uploads arrive?** A drop directory the agent scans, or a list of paths passed in? And
    is the Salesforce MCP in scope now, or should intake just take files for the moment?
 2. **Vision budget** — one call per image, or batch a contact sheet? 6 images is cheap, 60 is not.
+   The image lane's fan-out makes either possible; it's a cost decision, not a structural one.
 3. **Section-appropriateness ground truth** — I can derive the field→section-type mapping from the
    catalog's slot roles (mechanical, no drift), or write an explicit policy table (more control,
    needs maintenance). I lean on deriving it.
