@@ -148,6 +148,18 @@ re-prompted with the validation error (bounded, 2 attempts) so malformed JSON ne
 orchestrator; and the lane's `fold` drops any worker branch that produced no valid envelope, logging
 it as an internal error rather than treating silence as an empty success.
 
+**It is a schema, not an action — so no `ToolNode`.** `submit_lane_result` doesn't *do* anything; its
+only job is to force a shape. So the worker node binds it with forced `tool_choice`, makes one model
+call, and reads `tool_calls[0].args` directly. Routing it through a `ToolNode` would add a
+tool-execution round trip per file to invoke a function that just echoes its input. Same contract
+the user asked for, one model call instead of two.
+
+Likewise the *read* inside a lane is deterministic code, not a model decision — `triage` already
+routed the file, so the worker parses it (or sends the image bytes) and spends its single model call
+on structuring, not on deciding to open the file. `inspect_content` remains a real tool because the
+orchestrator and the agent-driven path need to re-read a specific source on demand; it is just not a
+per-file ReAct loop.
+
 **`isRepeatable` is advisory.** It comes from a model, so it cannot be the retry decision — a worker
 that always claims `true` would loop forever. The `code` enum is the real signal, retry policy lives
 in one place in the orchestrator, and every source has a hard attempt cap (2) regardless of what the
@@ -155,9 +167,17 @@ envelope claims:
 
 | `code` | Repeatable | Orchestrator does |
 | --- | --- | --- |
-| `TIMEOUT`, `RATE_LIMIT`, `PROVIDER_ERROR`, `SPAWN_FAILED` | yes | retry with backoff, up to the cap, then degrade to non-repeatable |
+| `TIMEOUT`, `RATE_LIMIT`, `PROVIDER_ERROR`, `SPAWN_FAILED` | yes | node `retryPolicy` retries with backoff; on exhaustion the node's `errorHandler` degrades it to a skip |
 | `ENCRYPTED`, `CORRUPT`, `UNSUPPORTED_FORMAT`, `EMPTY`, `NOT_RELEVANT` | no | skip the source, record it in `dataNotes`, carry on |
 | `SCHEMA_INVALID` | internal | re-prompt the worker; never surfaced as a data problem |
+
+**The runtime owns the retry, and `errorHandler` owns the crash case.** Repeatable failures are
+handled by the worker node's `retryPolicy`, not by orchestrator bookkeeping. And a worker that
+*throws* — a parser segfault, a wall-clock `timeout`, a provider 500 — never reports anything, so
+the model can't be the one to classify it: the node's `errorHandler` (which runs only after
+`retryPolicy` is exhausted, and may return a state update) synthesizes the `isError` envelope from
+the caught `NodeError`. That closes the hole where a dead branch would otherwise look like an empty
+success, and it means `TIMEOUT`/`SPAWN_FAILED` are observed facts rather than a model's claim.
 
 A skipped source is a `dataNotes` line in the final report, not a failed run — the same
 `ok`-vs-`pass` split the pipeline already honours. A run fails only when what remains cannot make a
@@ -175,23 +195,33 @@ convention.
 ## State
 
 ```ts
+// ReducedValue is the accumulating-channel primitive in 1.4.x — there is no `withReducer`.
+const concat = <T>(schema: z.ZodType<T[]>) =>
+  new ReducedValue(schema, { reducer: (a: T[], b: T[]) => [...a, ...b] });
+
 const AgentState = new StateSchema({
   messages: MessagesValue,                      // supervisor-level conversation only
   sources:  z.array(SourceFile).default([]),    // manifest from triage
-  textFrags:  withReducer(z.array(FieldFragment), concat),  // text lane fan-in
-  imageFrags: withReducer(z.array(ImageFacet), concat),     // image lane fan-in
+  textFrags:  concat(z.array(FieldFragment).default([])),   // text lane fan-in
+  imageFrags: concat(z.array(ImageFacet).default([])),      // image lane fan-in
   conflicts: z.array(Conflict).default([]),     // raised by fold, adjudicated by reconcile
-  skipped:  withReducer(z.array(SkippedSource), concat),    // non-repeatable errors → dataNotes
-  attempts: withReducer(z.record(z.string(), z.number()), max),  // per-source retry cap
+  skipped:  concat(z.array(SkippedSource).default([])),     // non-repeatable errors → dataNotes
   dossier:  z.custom<Dossier | null>().default(null),  // canonical record + provenance
   brief:    z.custom<ContentBrief | null>().default(null),
   run:      z.custom<SmartComposeResult | null>().default(null),
   findings: z.array(Finding).default([]),
   rounds:   z.number().default(0),              // repair counter, incremented in code
-  assumptions: withReducer(z.array(Assumption), concat),  // best guesses, surfaced in the report
+  assumptions: concat(z.array(Assumption).default([])),  // best guesses, surfaced in the report
   result:   z.custom<ComposeReport | null>().default(null),
 });
 ```
+
+`UntrackedValue` is the escape hatch for anything bulky we don't want in every checkpoint (a
+lane's intermediate text buffer, say) — it lives in state but isn't persisted, which keeps
+checkpoints small enough that `durability: "async"` stays cheap.
+
+Retry accounting is *not* a state channel: node-level `retryPolicy` already owns it (see below), so
+the hand-rolled `attempts` map an earlier draft had is deleted.
 
 The two fragment channels are the only accumulating ones and the only ones written by parallel
 branches — explicit concat reducers, so nothing is silently overwritten when the lanes fan in. They
@@ -202,23 +232,40 @@ the orchestrator's context holds folded fragments and nothing else.
 
 ## Production concerns, deliberately
 
-- **Durability** — `checkpointer` keyed on thread = run id, `SqliteSaver` under the UI's state dir.
-  A crash after intake resumes at compose; re-reading 60 PDFs is the thing we most need never to
-  repeat. Also what makes a repair round cheap, since it replays from the compose node.
+- **Durability** — `checkpointer` keyed on thread = run id, `SqliteSaver` from
+  `@langchain/langgraph-checkpoint-sqlite` under the UI's state dir (`MemorySaver` in tests).
+  `durability: "async"` is the default and right here — `checkpointDuring` is deprecated, don't
+  reach for it. A crash after intake resumes at compose; re-reading 60 PDFs is the thing we most
+  need never to repeat.
 - **No mid-run pause** — every run completes unattended. Ambiguity becomes an `Assumption`
   (chosen value, rejected alternatives, disagreeing sources) reported at the end, never a question
   that blocks the graph. `interrupt()` stays unused for now; the checkpointer means adding it later
   is a small change if best-guessing turns out to hurt.
-- **Bounded everything** — per-node `retryPolicy` for spawn/API flakiness (idempotent nodes only),
-  `recursionLimit` sized to the real worst case, `maxRepairRounds`, a wall-clock budget carried in
-  state and reported.
+- **Bounded everything, using the runtime's own knobs** — `addNode(…, { retryPolicy, timeout,
+  cachePolicy, errorHandler })` covers per-node retries, a hard wall-clock cap per attempt (a
+  hanging PDF parse can't stall the run), result caching, and post-retry recovery.
+  `StateGraph.setNodeDefaults()` sets them graph-wide — but **defaults are not inherited by
+  subgraphs**, so each lane must set its own. Plus `recursionLimit` sized to the real worst case and
+  `maxRepairRounds`.
+- **Re-runs are free via `cachePolicy`, not a hand-rolled cache** — a worker node gets
+  `cachePolicy: { keyFunc: hashOf(file), ttl }` and a `cache` passed at `compile()`. Dropping the
+  same pile twice, or looping through a repair round, re-reads nothing. This replaces the
+  content-hash cache an earlier draft was going to build by hand.
+- **Fan-in by `defer: true`, not by a manual barrier** — a deferred node waits for its whole branch
+  to finish, which is exactly what `fold` and `reconcile` need. Caveat worth a spike before we rely
+  on it: there are open reports of `defer` interacting badly with `Command` + conditional edges, and
+  our repair loop uses both. Fallback is a plain fan-in node over the concat channels, which is what
+  the reducers already make correct.
 - **Structured output everywhere** — every LLM node uses `withStructuredOutput` + zod. No prose
   parsing anywhere in the control flow.
 - **Determinism preserved** — LLM decisions (brief, repair diffs, judge winner) are *recorded into
   `plan.json`*, so a re-run from that plan is byte-identical without any model call. The
   `planPath` re-entry we already support keeps working.
-- **Streaming** — `streamMode: ["updates", "custom"]`; the ambient progress sink stays, so the UI's
-  live log and the CLI both keep streaming. stdout stays exactly one JSON object.
+- **Streaming** — `streamMode: ["updates", "custom"]` with `subgraphs: true`, so the UI can show
+  per-lane progress instead of a black box during intake. Progress lines are emitted with the
+  exported `writer()` helper on the `custom` channel rather than the ad-hoc ambient sink; the sink
+  stays for the CLI and for the spawned `.mjs` stages, which have no graph context. stdout stays
+  exactly one JSON object.
 - **Observability** — Langfuse callbacks already wired; add per-node spans and a token/cost line
   in the report.
 - **Keyless core intact** — `smoke` must keep passing with no API key: `triage`/`reconcile`/
@@ -244,14 +291,39 @@ everything in `scripts/`, `planner/`, `pipeline.ts`, `reflow.ts`.
 
 New, outside the package: `apps/ui/{server.mjs,index.html}` — the drop-zone front door, no deps.
 
-New deps: a PDF text extractor, `mammoth`/`xlsx` for Office files, `@langgraph/checkpoint-sqlite`.
-Vision reuses the configured provider.
+New deps: a PDF text extractor, `mammoth`/`xlsx` for Office files, and
+`@langchain/langgraph-checkpoint-sqlite` (1.0.3). Vision reuses the configured provider.
+
+## Verified against the installed runtime
+
+Checked against `@langchain/langgraph@1.4.8`'s own type definitions rather than from memory, because
+the docs site is unreachable from this environment (403) and the 1.x state API is recent enough that
+blog posts still show the old `Annotation` style. Corrections already applied above:
+
+| Claimed earlier | Actually |
+| --- | --- |
+| `withReducer(schema, concat)` | No such export. `new ReducedValue(schema, { reducer })`; siblings are `UntrackedValue` (in state, not checkpointed) and `DeltaValue` |
+| `@langgraph/checkpoint-sqlite` | `@langchain/langgraph-checkpoint-sqlite` |
+| `checkpointDuring` | Deprecated → `durability: "exit" \| "async" \| "sync"` |
+| Hand-rolled per-source cache | `cachePolicy: { keyFunc, ttl }` on the node + `cache` at `compile()` |
+| Hand-rolled `attempts` channel | `retryPolicy` on the node; `errorHandler` for post-exhaustion recovery |
+| Manual fan-in barrier | `defer: true` on the node (with the caveat noted above) |
+| Ambient sink for UI progress | `writer()` on `streamMode: "custom"`, `subgraphs: true` for per-lane visibility |
+| `ToolNode` for `submit_lane_result` | Forced `tool_choice` + read `tool_calls[0].args` — it's a schema, not an action |
+
+Also confirmed present and used as planned: `Send` (fan-out), `Command` (goto + update from the
+repair node), `RetryPolicy`, `CachePolicy`, `TimeoutPolicy`, `StateSchema`/`MessagesValue`, and
+`interrupt` (deliberately unused — see the no-pause decision).
+
+The existing `graph.ts` already uses the 1.x `StateSchema` + `MessagesValue` API, so this is an
+extension of the idiom in the repo, not a migration.
 
 ## Phases
 
 | # | Deliverable | Proves |
 | --- | --- | --- |
 | 0 | `apps/ui` — drop zone, DS picker, SSE log, artifact preview, wired to today's pipeline | You can drop files and get a brochure without touching a terminal |
+| 0.5 | Spike: `defer` + `Command` + conditional edges on a throwaway graph | The fan-in primitive works before the whole intake design leans on it |
 | 1 | `state.ts`, rewritten `graph.ts` with today's single tool re-hosted on the new backbone | The skeleton runs; nothing regresses; smoke still green |
 | 2 | `validate_artifact` + `repair` loop | Vision-free validation catches a real misplacement/blank page and fixes it |
 | 3 | `submit_lane_result` envelope + `inspect_content` + both lanes (text first, then image) | A folder of mixed files becomes a valid canonical record; a corrupt file is skipped and a timeout is retried, both from the envelope alone; no raw content reaches the orchestrator |
