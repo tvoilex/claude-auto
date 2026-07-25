@@ -2,8 +2,15 @@
 // reading anything. Names, sizes, extensions, a content hash, and — for text-ish files only — a
 // few hundred characters off the top.
 //
-// The hash is the point of doing this before anything else: it is the cache key that makes
-// dropping the same pile twice, or looping through a repair round, re-read nothing.
+// The hash is the point of doing this before anything else: it is what makes dropping the same pile
+// twice re-read nothing. It is not the whole cache key — the lane adds who read the file and
+// `INTAKE_CACHE_VERSION`, because a hash proves the FILE did not change and nothing else proves the
+// code that read it did not. And it is only across runs: a repair round re-enters compose through
+// `planPath`, never intake.
+//
+// This is also where the per-run ceilings are enforced, and where they BELONG. A file over a ceiling
+// is rejected here with a reason that names it; the lane's fan-out deliberately truncates nothing, so
+// no ceiling can reach the fold disguised as "the worker produced no valid envelope".
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";

@@ -1,14 +1,21 @@
-// Durability. A crash after intake must resume at compose: re-reading 60 PDFs is the thing we most
-// need never to repeat.
+// Durability. A crash AFTER intake resumes at compose: re-reading 60 PDFs is the thing we most need
+// never to repeat. A crash DURING intake still replays it — every lane runs inside the one `intake`
+// node, so that is the checkpoint granularity, and the read cache below is what softens it.
 //
 // SqliteSaver keyed on thread = run id, under the package's own state dir. `durability: "async"` is
 // the default and the right one here (checkpointDuring is deprecated — don't reach for it): the
 // write does not block the step, and the only thing a lost tail costs is one node's work.
 //
 // The read cache is separate and file-backed on purpose. LangGraph ships an in-memory cache, which
-// makes a repair round free but does nothing for the case the plan actually describes — "dropping
-// the same pile twice" — because that is a second process. Keyed on the file's content hash, so it
-// is correct across runs by construction.
+// does nothing for the case the plan actually describes — "dropping the same pile twice" — because
+// that is a second process. It is consumed by the intake LANES (`intake/graph.ts` is the only
+// `cachePolicy` in the package; a cache is read off the compiled graph that owns the task, so it has
+// to reach them, not this graph's parent), and its key is the file's content hash PLUS who read it
+// plus `INTAKE_CACHE_VERSION` — the hash alone proves the file did not change and nothing else proves
+// the code that read it did not.
+//
+// Nothing re-enters intake mid-run: a repair round re-enters COMPOSE through `planPath`. The cache
+// pays off across runs, which is the only place it was ever needed.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
