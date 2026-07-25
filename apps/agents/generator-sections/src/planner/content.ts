@@ -19,10 +19,19 @@ export interface ContentPrep {
   mapImg: string | null;
   planImg: string | null;
   photos: string[];
-  /** Next unused photo as an artifact-relative src, or null when exhausted. */
-  takePhoto: () => string | null;
+  /** Next unused photo as an artifact-relative src, or null when exhausted. `section` is recorded. */
+  takePhoto: (section?: string) => string | null;
   photosRemaining: () => number;
   toSrc: (rel: string) => string;
+  /** How the map and floor-plan images were identified: by vision, by filename, or not at all. */
+  imageEvidence: { map: string; floorplan: string };
+  /** Every image the plan consumed, with the section it went to and the evidence for the choice. */
+  imagePlacements: { path: string; section: string; role: string; evidence: string }[];
+  /** Record an image placement the builders make directly (map, floor plan, hero). */
+  noteImage: (path: string | null, section: string, role: string) => void;
+  /** Vision's alt text for an image, or null when nothing looked at it. */
+  altOf: (path: string) => string | null;
+  facetOf: Map<string, NonNullable<DataJson["imageFacets"]>[number]>;
 }
 
 const SENT_SPLIT = /(?<=[.!?]["'”’)]?)\s+(?=["'“‘(]?[A-Z0-9])/;
@@ -129,12 +138,64 @@ export function prepareContent(
       .map((seg) => seg.replace(/ /g, "%20"))
       .join("/");
   };
+  // Images are routed by WHAT THEY ARE, not by what they are called. The vision lane already
+  // classified them (`imageRoles`, ranked by the lane's own fold); the filename regex is the fallback
+  // for a keyless run, where nothing looked at the image and the name is the only signal in existence.
+  //
+  // This is the difference between "hsjoah12673.png" reaching the Floor Plan section and becoming the
+  // cover photo: the classification existed either way — it just was not being read.
   const allImages = data.images || [];
-  const mapImg = allImages.find((f) => /map/i.test(f)) || null;
-  const planImg = allImages.find((f) => /plan|floor/i.test(f)) || null;
-  const photos = allImages.filter((f) => f !== mapImg && f !== planImg);
+  const roles = data.imageRoles ?? {};
+  const facetOf = new Map((data.imageFacets ?? []).map((f) => [f.path, f]));
+  const known = (role: string): string[] => (roles[role] ?? []).filter((p) => allImages.includes(p));
+  const byName = (pattern: RegExp) => allImages.find((f) => pattern.test(f)) ?? null;
+
+  const mapImg = known("map")[0] ?? (facetOf.size ? null : byName(/map/i));
+  const planImg = known("floorplan")[0] ?? (facetOf.size ? null : byName(/plan|floor/i));
+  /** How each of those two was decided, for the report and the skip reasons. */
+  const sawIt = (path: string | null) => !!path && facetOf.get(path)?.seen === true;
+  const imageEvidence = {
+    map: sawIt(mapImg) ? "vision" : mapImg ? "the filename" : "none",
+    floorplan: sawIt(planImg) ? "vision" : planImg ? "the filename" : "none",
+  };
+
+  // Everything not spoken for, in hero order when we know it: a bleed cover crops hard, so a
+  // crop-safe landscape shot goes first. A logo or an unusable frame is never a photo.
+  const reserved = new Set([mapImg, planImg].filter(Boolean) as string[]);
+  const heroOrder = known("hero");
+  const photos = allImages
+    .filter((f) => !reserved.has(f))
+    .filter((f) => {
+      const suitability = facetOf.get(f)?.suitability;
+      return !suitability || !suitability.some((role) => role === "logo" || role === "unusable");
+    })
+    .sort((a, b) => {
+      const rank = (p: string) => (heroOrder.indexOf(p) < 0 ? heroOrder.length : heroOrder.indexOf(p));
+      return rank(a) - rank(b);
+    });
+
+  /** Every image the plan consumed, and on what evidence — assembled as sections take them. */
+  const imagePlacements: { path: string; section: string; role: string; evidence: string }[] = [];
+  const evidenceFor = (path: string): string => {
+    const facet = facetOf.get(path);
+    if (!facet) return "no facet — the filename was all there was";
+    const roleList = (facet.suitability ?? []).join("/") || "unclassified";
+    // Keyless, the facet exists but nothing looked at the image: its role came from the name. Saying
+    // "vision" there would be the report vouching for a guess.
+    if (facet.seen !== true) return `${roleList} — inferred from the filename, no vision call`;
+    return `vision: ${roleList}${facet.cropSafe ? " · crop-safe" : ""}`;
+  };
+  const note = (path: string | null, section: string, role: string) => {
+    if (path) imagePlacements.push({ path, section, role, evidence: evidenceFor(path) });
+  };
+
   let photoCursor = 0;
-  const takePhoto = () => (photoCursor < photos.length ? toSrc(photos[photoCursor++]!) : null);
+  const takePhoto = (section = "gallery") => {
+    if (photoCursor >= photos.length) return null;
+    const path = photos[photoCursor++]!;
+    note(path, section, "photo");
+    return toSrc(path);
+  };
 
   return {
     name,
@@ -153,5 +214,10 @@ export function prepareContent(
     takePhoto,
     photosRemaining: () => photos.length - photoCursor,
     toSrc,
+    imageEvidence,
+    imagePlacements,
+    noteImage: note,
+    altOf: (path: string) => facetOf.get(path)?.alt ?? null,
+    facetOf,
   };
 }

@@ -688,6 +688,35 @@ The lesson worth keeping: a keyless suite cannot test what a model does at a bou
 test what we do with what a model returns — so the boundary has to be repairable, and every repair has
 to be visible in the envelope it repaired.
 
+## Images: the classification nobody read
+
+The vision lane always returned `suitability` — floorplan, map, hero, logo, portrait — and the image
+fold always ranked the candidates per role. Both were written into the record and consumed by nothing:
+the planner picked its map and its floor plan by running `/map/i` and `/plan|floor/i` over the
+filenames, and `cropSafe` never reached the cover decision at all.
+
+The consequence, measured on a pile whose files are named the way a camera and a CRM name them:
+
+```
+                       before (filename)          after (role)
+hsjoah12673.png   →    hero — THE COVER      →    floor · vision: floorplan
+zz00019x.png      →    story                 →    map · vision: map
+IMG_4823.jpg      →    gallery               →    hero · vision: hero/gallery · crop-safe
+Floor Plan section →   skipped               →    placed
+alt attributes    →    0                     →    one per placed image
+```
+
+The fix was to read what was already there. The filename regex stays as the keyless fallback — with no
+vision call the name is the only signal that exists — and the report now says which of the two decided
+each placement, because "the agent guessed from a filename" and "the agent looked" are different facts
+and only one of them is worth trusting.
+
+The vision worker also proposes a `slug` now — a filename-safe name for what it saw. It names things
+for humans: alt text, the report's source list, the UI's labels. It deliberately does NOT rename
+anything on disk and never decides routing: `sourceId` is the key for provenance, the skip list, dedupe
+and the timeline spans, and encoding a classification into a name so a regex can find it again is the
+bug this section is about.
+
 ## Watching it work
 
 Two views of one event stream, added after the first live runs made it obvious that "the log scrolled

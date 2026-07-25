@@ -55,6 +55,23 @@ export interface FallbackInput {
   skippedSources?: { sourceId: string; code: string; reason: string }[];
 }
 
+/**
+ * One line per placed image: what it is called, where it went, and how that was decided.
+ *
+ * Grouped by evidence rather than listed per file, because six photographs decided the same way is
+ * one fact, and a reader only needs the exceptions spelled out.
+ */
+function imageNotes(plan: PlanReport | null | undefined): string[] {
+  const images = plan?.images ?? [];
+  if (!images.length) return [];
+  const byEvidence = new Map<string, string[]>();
+  for (const image of images) {
+    const line = `${image.path} → ${image.section}`;
+    byEvidence.set(image.evidence, [...(byEvidence.get(image.evidence) ?? []), line]);
+  }
+  return [...byEvidence].map(([evidence, lines]) => `images placed by ${evidence}: ${lines.join(", ")}`);
+}
+
 /** Build the narrative fields deterministically. assembleReport still overwrites status,
  * timing, paths and every count from the run itself. */
 export function deterministicNarrative({
@@ -163,7 +180,10 @@ export function deterministicNarrative({
           ? "No kit front — the design system's brochure kit did not apply to this run."
           : null,
     },
-    dataNotes: plan?.dataNotes ?? [],
+    // Where each image went and on what evidence. It rides in dataNotes rather than a new report
+    // field because it answers the same question those lines answer: "why does the artifact look
+    // like this?" — and "the agent guessed from a filename" is the answer worth seeing.
+    dataNotes: [...(plan?.dataNotes ?? []), ...imageNotes(plan)],
     repairs,
     warnings,
     dataCoverageNote: coverageSentence(plan),

@@ -117,6 +117,75 @@ describe("planSmart contract", () => {
   });
 });
 
+describe("images are routed by what they ARE, not by what they are called", () => {
+  // The case this exists for: a CRM or a camera names a floor plan "hsjoah12673.png". Vision
+  // classifies it correctly, and until the planner read that classification the Floor Plan section
+  // was skipped and the blueprint went into the photo pool — where it could become the cover.
+  const opaque: DataJson = {
+    ...FIXTURE,
+    baseDir: tmpdir(),
+    images: ["hsjoah12673.png", "zxq0091.jpg", "kkk772.jpg", "aa11bb.png"],
+    imageFacets: [
+      { path: "hsjoah12673.png", suitability: ["floorplan"], alt: "Floor plan of level 12", slug: "level-12-floor-plan", seen: true, cropSafe: false, orientation: "landscape" },
+      { path: "zxq0091.jpg", suitability: ["hero", "gallery"], alt: "Glass tower from the plaza", slug: "glass-tower-from-the-plaza", seen: true, cropSafe: true, orientation: "landscape" },
+      { path: "kkk772.jpg", suitability: ["gallery"], alt: "The lobby", slug: "the-lobby", seen: true, cropSafe: false, orientation: "landscape" },
+      { path: "aa11bb.png", suitability: ["logo"], alt: "The brand mark", slug: "brand-mark", seen: true, cropSafe: false, orientation: "square" },
+    ],
+    imageRoles: { hero: ["zxq0091.jpg"], gallery: ["zxq0091.jpg", "kkk772.jpg"], floorplan: ["hsjoah12673.png"], logo: ["aa11bb.png"] },
+  };
+
+  const placed = (data: DataJson) => {
+    const { plan, report } = planSmart(input({ data }));
+    const sections = plan.pages.flatMap((page) => page.sections);
+    return { plan, report, sections, of: (type: string) => sections.filter((s) => s.type === type) };
+  };
+
+  it("puts an opaquely-named floor plan in the Floor Plan section", () => {
+    const { of, report } = placed(opaque);
+    const floor = of("floor");
+    expect(floor).toHaveLength(1);
+    expect(JSON.stringify(floor[0]!.content)).toContain("hsjoah12673.png");
+    // And the report says WHY it went there, so a reader can tell knowledge from a guess.
+    expect(report.images.find((i) => i.path === "hsjoah12673.png")).toMatchObject({ section: "floor", evidence: "vision: floorplan" });
+  });
+
+  it("never lets a logo become a photograph", () => {
+    const { sections } = placed(opaque);
+    expect(JSON.stringify(sections.filter((s) => s.type !== "floor").map((s) => s.content))).not.toContain("aa11bb.png");
+  });
+
+  it("prefers the crop-safe shot for the cover", () => {
+    const { of } = placed(opaque);
+    expect(JSON.stringify(of("hero")[0]!.content)).toContain("zxq0091.jpg");
+  });
+
+  it("writes alt text for every placed image, from what vision saw", () => {
+    const { plan } = placed(opaque);
+    expect(plan.alt).toBeTruthy();
+    expect(Object.values(plan.alt!)).toContain("Floor plan of level 12");
+    expect(Object.values(plan.alt!)).toContain("Glass tower from the plaza");
+  });
+
+  it("falls back to the filename when nothing looked at the images", () => {
+    // A keyless run has no facets at all: the name is the only signal that exists, and the report
+    // must say so rather than implying a vision call happened.
+    const keyless: DataJson = { ...FIXTURE, baseDir: tmpdir(), images: ["site-map.png", "floor-plan-3.png", "shot.jpg", "shot-2.jpg"], pois: [{ place: "Union Station", time: "6 min" }] };
+    const { of, report } = placed(keyless);
+    expect(JSON.stringify(of("floor")[0]!.content)).toContain("floor-plan-3.png");
+    expect(JSON.stringify(of("map")[0]!.content)).toContain("site-map.png");
+    expect(report.images.find((i) => i.path === "floor-plan-3.png")!.evidence).toMatch(/filename/);
+    expect(report.placed.find((p) => p.type === "floor")!.why).toContain("the filename");
+  });
+
+  it("says which kind of evidence was missing when there is no floor plan at all", () => {
+    const noPlan: DataJson = { ...FIXTURE, baseDir: tmpdir(), images: ["zxq0091.jpg"], imageFacets: [{ path: "zxq0091.jpg", suitability: ["hero"], seen: true }], imageRoles: { hero: ["zxq0091.jpg"] } };
+    const { report } = placed(noPlan);
+    expect(report.skips.find(([type]) => type === "floor")![1]).toBe("no image the vision lane classified as a floor plan");
+    const bare: DataJson = { ...FIXTURE, baseDir: tmpdir(), images: ["zxq0091.jpg"] };
+    expect(placed(bare).report.skips.find(([type]) => type === "floor")![1]).toMatch(/keyless run/);
+  });
+});
+
 describe("planSmart kit front", () => {
   const kitContext: PlanContext = {
     ...NEUTRAL_CONTEXT,

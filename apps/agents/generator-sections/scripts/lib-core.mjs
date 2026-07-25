@@ -107,7 +107,7 @@ export function contractCssForTypes(types) {
 /** Instantiate a variant into concrete section markup with content filled by role.
  *  content = { 'copy.eyebrow': 'Text', 'fact.label': ['a','b'], 'fact.value': ['1','2'], ... }
  *  Many-roles are filled in document order; empty repeat-unit clones are pruned. */
-export function instantiate(def, variant, sectionId, content = {}) {
+export function instantiate(def, variant, sectionId, content = {}, opts = {}) {
   const body = parse(variant.template);
   const kindOf = Object.fromEntries(def.slots.map((s) => [s.role, s.kind]));
   const cardOf = Object.fromEntries(def.slots.map((s) => [s.role, s.cardinality]));
@@ -142,8 +142,15 @@ export function instantiate(def, variant, sectionId, content = {}) {
       value = content[role];
     }
     if (value == null || value === '') return; // leave empty; may be pruned
-    if (kind === 'image') el.setAttribute('src', String(value));
-    else el.innerHTML = String(value);
+    if (kind === 'image') {
+      const src = String(value);
+      el.setAttribute('src', src);
+      // Alt text comes from the plan's `alt` sidecar (src → text), written from what the vision lane
+      // saw. When nothing looked at the image the attribute is left OFF rather than set to "" —
+      // alt="" asserts "decorative, skip me", which is a lie about a building photograph.
+      const alt = opts.altBySrc?.[src];
+      if (alt) el.setAttribute('alt', String(alt));
+    } else el.innerHTML = String(value);
   });
   // Prune unfilled repeat items: a wrapper whose every `many`-role leaf is empty is a
   // leftover capacity clone. Containers keep at least one filled item so they survive.
@@ -188,7 +195,7 @@ export function instantiate(def, variant, sectionId, content = {}) {
  *  own self-contained media box escape the page's print margin and reach the sheet edge. */
 export function renderSection(def, variantId, sectionId, content = {}, opts = {}) {
   const variant = def.variants.find((v) => v.id === variantId) || def.variants.find((v) => v.id === def.defaultVariant);
-  const inner = instantiate(def, variant, sectionId, content);
+  const inner = instantiate(def, variant, sectionId, content, opts);
   const bleedAttr = opts.bleed ? ' data-bleed' : '';
   return `<section class="sec-${def.type}" data-section data-component="${def.type}" data-variant="${variant.id}"${bleedAttr}>\n${inner}\n</section>`;
 }

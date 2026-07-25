@@ -50,6 +50,7 @@ export function planReportFixture(overrides: Partial<PlanReport> = {}): PlanRepo
     kitFront: true,
     backCover: true,
     brief: null,
+    images: [],
     ...overrides,
   };
 }

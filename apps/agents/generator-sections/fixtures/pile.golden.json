@@ -158,7 +158,10 @@
           "hero",
           "gallery"
         ],
-        "alt": "exterior plaza"
+        "alt": "exterior plaza",
+        "slug": "exterior-plaza",
+        "seen": false,
+        "confidence": 0.3
       },
       {
         "path": "images/lobby.webp",
@@ -169,9 +172,22 @@
           "hero",
           "gallery"
         ],
-        "alt": "lobby"
+        "alt": "lobby",
+        "slug": "lobby",
+        "seen": false,
+        "confidence": 0.3
       }
     ],
+    "imageRoles": {
+      "hero": [
+        "images/exterior-plaza.webp",
+        "images/lobby.webp"
+      ],
+      "gallery": [
+        "images/exterior-plaza.webp",
+        "images/lobby.webp"
+      ]
+    },
     "extras": [
       {
         "group": "Westgate Commons — Market Overview",

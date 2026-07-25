@@ -16,6 +16,7 @@ packing and variant choice stay in code**, so the same inputs always produce the
 | Goal | Mechanism |
 | --- | --- |
 | Read anything | Two modality lanes fanning out per file: deterministic parsers for pdf/docx/xlsx/csv/txt/md/json, one vision call per image. Everything extracted is kept — typed where it fits, `extras` otherwise |
+| Place a photo by what it shows | Images route on the vision lane's classification, not on their filenames: a floor plan called `hsjoah12673.png` lands in the Floor Plan section, and the report says whether that was seen or inferred |
 | Fit all the data | Variants scored by real capacity vs content cardinality; availability/tenants rows split into "(continued)" sections instead of silent trims |
 | No empty page space | Measured per-variant height models + exact DP page-breaking + a post-render reflow, then an audit for the contiguous holes a fill ratio cannot see |
 | Say only what is true | Authored prose is confined to `copy.*` roles, and every number, date and name inside it must be in the record or follow from it |

@@ -21,6 +21,21 @@ export interface DataJson {
   contacts?: { name: string; title?: string; phone?: string; email?: string }[];
   contactMasked?: boolean;
   images?: string[];
+  /** What each image IS, from the vision lane. Alt text and slugs live here; routing reads roles. */
+  imageFacets?: {
+    path: string;
+    subject?: string;
+    orientation?: "landscape" | "portrait" | "square";
+    cropSafe?: boolean;
+    suitability?: string[];
+    alt?: string;
+    slug?: string;
+    /** False when nothing looked at the image and the role came from its filename. */
+    seen?: boolean;
+    confidence?: number;
+  }[];
+  /** role → image paths, best first. The lane's fold ranked these; the planner does not re-rank. */
+  imageRoles?: Record<string, string[]>;
   links?: string[];
   legal?: string | null;
   financials?: {
@@ -144,11 +159,27 @@ export interface PlanReport {
   backCover: boolean;
   /** What the brief asked for and what the planner did with it — reported, never silent. */
   brief: { emphasis: string[]; excluded: string[]; honoured: string[]; ignored: string[]; notes: string[] } | null;
+  /**
+   * Where every image went, and WHY it went there.
+   *
+   * "hsjoah12673.png → floor (vision: floorplan)" vs "→ gallery (filename only, no vision call)".
+   * Without the evidence a reader cannot tell whether the agent knew or guessed, which is the only
+   * question worth asking when a photograph lands somewhere odd.
+   */
+  images: { path: string; section: string; role: string; evidence: string }[];
 }
 
 /** The plan.json shape compose.mjs consumes (plus this package's `grow` extension). */
 export interface PlanJson {
   title: string;
+  /**
+   * src → alt text, for every image the plan placed.
+   *
+   * A sidecar rather than a content role: the same photograph used twice has the same alt, and the
+   * role vocabulary should not grow a parallel entry for every media family. compose.mjs looks alt up
+   * by src when filling an image slot.
+   */
+  alt?: Record<string, string>;
   /** The brief this plan was built from, recorded so a re-run from the plan needs no model call.
    * compose.mjs reads only title/page/brand/chrome/pages, so an extra key is inert to it. */
   brief?: ContentBrief;

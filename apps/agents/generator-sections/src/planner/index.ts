@@ -93,6 +93,7 @@ export function planSmart(input: PlannerInput): PlanOutput {
     seed,
     theme,
     build,
+    prep,
     heroOwnsPage,
     packed,
     dropped,

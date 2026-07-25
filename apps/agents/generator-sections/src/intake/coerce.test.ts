@@ -12,7 +12,7 @@
 // lane exists to prevent.
 import { describe, expect, it } from "vitest";
 import { imageLaneResultSchema, textLaneResultSchema } from "../tools/submit_lane_result";
-import { SchemaError, clip, coerceImageArgs, coerceTextArgs, suitabilityFromName } from "./coerce";
+import { SchemaError, clip, coerceImageArgs, coerceTextArgs, slugify, suitabilityFromName } from "./coerce";
 import { runImageWorker } from "./image/vision";
 import { RepeatableError } from "./text/parse";
 import type { SourceFile } from "./types";
@@ -122,6 +122,36 @@ describe("the image lane boundary", () => {
     expect(suitabilityFromName("CBRE-logo.svg")).toEqual(["logo"]);
     expect(suitabilityFromName("team.jpg")).toEqual(["portrait"]);
     expect(suitabilityFromName("kitchen-panorama.jpg")).toEqual(["hero", "gallery"]);
+  });
+});
+
+describe("the proposed name", () => {
+  it("is filename-safe whatever the model wrote", () => {
+    expect(slugify("Glass Office Tower, from the Plaza!", "x")).toBe("glass-office-tower-from-the-plaza");
+    expect(slugify("  LEVEL 12 — Floor Plan  ", "x")).toBe("level-12-floor-plan");
+    expect(slugify("café façade", "x")).toBe("cafe-facade");
+    // Six words is the cap: a name is a label, not a caption.
+    expect(slugify("one two three four five six seven eight", "x")).toBe("one-two-three-four-five-six");
+    expect(slugify("lobby.jpg", "x")).toBe("lobby");
+  });
+
+  it("falls back to the filename, and never to a string of digits", () => {
+    // "hsjoah12673" is not a name — but a slug of digits is no better, so a name with no letters
+    // in it at all is refused and the file keeps whatever the drop called it.
+    expect(slugify("", "hsjoah12673.png")).toBe("hsjoah12673");
+    expect(slugify("2024 08 11", "4823.jpg")).toBe("image");
+    expect(slugify("", "")).toBe("image");
+  });
+
+  it("is derived when the model omits it, and noted", () => {
+    const { args, notes } = coerceImageArgs({ facets: [{ subject: "Glass office tower from the plaza", dedupeKey: "k" }] }, imageFile("IMG_4823.jpg"));
+    expect(imageLaneResultSchema.parse(args).facets[0]!.slug).toBe("glass-office-tower-from-the-plaza");
+    expect(notes.some((n) => /no slug/.test(n))).toBe(true);
+  });
+
+  it("marks a described image as seen — the model cannot claim otherwise", () => {
+    const { args } = coerceImageArgs({ facets: [{ subject: "a tower", dedupeKey: "k", seen: false }] }, imageFile("a.jpg"));
+    expect(imageLaneResultSchema.parse(args).facets[0]!.seen).toBe(true);
   });
 });
 

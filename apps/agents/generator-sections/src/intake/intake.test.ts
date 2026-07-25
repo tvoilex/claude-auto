@@ -290,6 +290,8 @@ describe("foldImages", () => {
     path: "images/a.webp",
     sourceId: "images/a.webp",
     subject: "tower",
+    slug: "tower",
+    seen: true,
     orientation: "landscape",
     cropSafe: true,
     suitability: ["hero", "gallery"],

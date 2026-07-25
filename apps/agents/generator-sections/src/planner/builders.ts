@@ -28,6 +28,8 @@ export interface BuildOutput {
   kitFrontWanted: boolean;
   backWanted: boolean;
   dataCoverage: DataCoverage;
+  /** Every image the build consumed, with the section it went to and the evidence for the choice. */
+  images: { path: string; section: string; role: string; evidence: string }[];
   /** What the brief asked for and what happened to each request. Null when there was no brief. */
   briefOutcome: { emphasis: string[]; excluded: string[]; honoured: string[]; ignored: string[]; notes: string[] } | null;
 }
@@ -84,7 +86,7 @@ function poolCap(ctx: Ctx, type: string, pool: string[], familyRole: string): nu
 // ---- hero -----------------------------------------------------------------------------
 function buildHero(ctx: Ctx): BuiltSection {
   const { prep, data, kind } = ctx;
-  const photo = prep.takePhoto();
+  const photo = prep.takePhoto("hero");
   const eyebrow =
     (data.facts || []).find((f) => /property sub type|land use/i.test(f.label))?.value.split(",")[0]!.trim() ||
     KINDS[kind];
@@ -220,7 +222,7 @@ function buildAmenities(ctx: Ctx): BuiltSection | null {
 function buildStory(ctx: Ctx): BuiltSection | null {
   const { prep } = ctx;
   if (!prep.storyBody) return skip(ctx, "story", "no locationDescription in data");
-  const photo = prep.takePhoto();
+  const photo = prep.takePhoto("story");
   const selection = ctx.sel.select(
     "story",
     photo
@@ -338,7 +340,15 @@ function availabilityContent(rows: { suite: string; area?: string; rent?: string
 function buildMap(ctx: Ctx): BuiltSection | null {
   const { data, prep } = ctx;
   if (!data.pois?.length) return skip(ctx, "map", "no pois in data (add data.pois + a map image to enable)");
-  if (!prep.mapImg) return skip(ctx, "map", "pois present but no image matching /map/i");
+  if (!prep.mapImg) {
+    return skip(
+      ctx,
+      "map",
+      prep.facetOf.size
+        ? "pois present but no image the vision lane classified as a map"
+        : "pois present but no image matching /map/i (keyless run — nothing looked at the images)",
+    );
+  }
   const selection = ctx.sel.select("map", ["map-split", "map-list", "map-frame", "map-band", "map-cards"], {
     families: { poi: data.pois.length },
   });
@@ -349,19 +359,31 @@ function buildMap(ctx: Ctx): BuiltSection | null {
     "poi.place": data.pois.map((p) => p.place),
     "poi.time": data.pois.map((p) => p.time),
   };
-  return section(selection, "map", content, 0.6, { why: `${data.pois.length} POIs + ${prep.mapImg}` });
+  prep.noteImage(prep.mapImg, "map", "map");
+  return section(selection, "map", content, 0.6, {
+    why: `${data.pois.length} POIs + ${prep.mapImg} (${prep.imageEvidence.map})`,
+  });
 }
 
 function buildFloor(ctx: Ctx): BuiltSection | null {
   const { prep } = ctx;
-  if (!prep.planImg) return skip(ctx, "floor", "no image matching /plan|floor/i");
+  if (!prep.planImg) {
+    return skip(
+      ctx,
+      "floor",
+      prep.facetOf.size
+        ? "no image the vision lane classified as a floor plan"
+        : "no image matching /plan|floor/i (keyless run — nothing looked at the images, so the name is all there is)",
+    );
+  }
   const selection = ctx.sel.select("floor", ["floor-caption", "floor-frame", "floor-banner"]);
+  prep.noteImage(prep.planImg, "floor", "floorplan");
   return section(
     selection,
     "floor",
     { "copy.eyebrow": "Floor Plan", "copy.heading": "Floor Plan", "media.plan": [prep.toSrc(prep.planImg)] },
     0.6,
-    { why: prep.planImg },
+    { why: `${prep.planImg} (${prep.imageEvidence.floorplan})` },
   );
 }
 
@@ -380,7 +402,7 @@ function buildGallery(ctx: Ctx): BuiltSection | null {
   const selection = ctx.sel.select("gallery", pool, { families: { media: remaining } });
   const shots: string[] = [];
   let p: string | null;
-  while ((p = prep.takePhoto())) shots.push(p);
+  while ((p = prep.takePhoto("gallery"))) shots.push(p);
   const cap = roleCapacity(ctx.catalog, "gallery", selection.id, "media.photo");
   const shown = Math.min(cap, shots.length);
   if (shown < shots.length) {
@@ -720,6 +742,7 @@ export function buildSections(
     kitFrontWanted: opts.kitFrontWanted,
     backWanted: opts.backWanted,
     dataCoverage: ctx.coverage,
+    images: prep.imagePlacements,
     briefOutcome: brief
       ? { emphasis: brief.emphasis, excluded: [...excluded], honoured, ignored, notes: brief.notes }
       : null,

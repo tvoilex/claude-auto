@@ -109,7 +109,10 @@ const pagesHtml = (plan.pages || [])
           throw new Error(`Unknown variant "${sec.variant}" for type "${sec.type}"`);
         }
         usedTypes.push(sec.type);
-        const html = renderSection(def, sec.variant, sec.sectionId || `s${sid++}`, sec.content || {}, { bleed: !!sec.bleed });
+        const html = renderSection(def, sec.variant, sec.sectionId || `s${sid++}`, sec.content || {}, {
+          bleed: !!sec.bleed,
+          altBySrc: plan.alt || {},
+        });
         // Optional "grow": the section absorbs the page's free height (same treatment the
         // kit-cover gives its hero). Plans without the flag compose byte-identically.
         return sec.grow ? html.replace('<section class="', '<section class="size-generous ') : html;

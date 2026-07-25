@@ -34,6 +34,8 @@ const facet = (path: string): ImageFacet => ({
   path,
   sourceId: path,
   subject: "harbour tower",
+  slug: "harbour-tower",
+  seen: true,
   orientation: "landscape",
   cropSafe: true,
   suitability: ["hero"],

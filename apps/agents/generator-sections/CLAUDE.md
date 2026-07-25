@@ -134,6 +134,25 @@ it as a rollup — counts and column sums are computed and allowed, because "thr
 is a fact about the record. Numbers are hard failures; proper nouns are warnings, because
 capitalised-word detection is noisy and a noisy hard failure trains everyone to ignore the real ones.
 
+**Images are routed by WHAT THEY ARE, never by what they are called.** The vision lane classifies
+each image (`suitability`) and its fold ranks the candidates per role; `reconcile` writes that ranking
+to `record.imageRoles` and the planner reads it. The filename regex survives only as the keyless
+fallback, where nothing looked at the image and the name is the only signal in existence. This is not
+cosmetic: a floor plan called `hsjoah12673.png` used to skip the Floor Plan section and become the
+COVER PHOTO — the classification existed the whole time and nobody read it. Never encode a
+classification into a filename and re-parse it out; `plan-view-of-the-plaza.jpg` matches `/plan/`.
+
+**`seen` is ours, like `path` and `sourceId`.** A reply from the vision model means the image was
+looked at; `heuristicFacet` sets it false. The report's evidence line depends on it — "vision:
+floorplan" versus "floorplan — inferred from the filename, no vision call" — and a run that vouches
+for a guess is worse than one that says nothing.
+
+**Alt text rides in `plan.alt`, a src → text sidecar.** Written by `emit` from the facets, read by
+`lib-core.mjs` when it fills an image slot. A sidecar rather than a role, because the same photograph
+used twice has the same alt and the role vocabulary should not grow a parallel entry per media family.
+When nothing looked at the image the attribute is left OFF rather than set to `""` — `alt=""` asserts
+"decorative, skip me", which is a lie about a building photograph.
+
 **Section-appropriateness is derived, never tabled.** Two mechanical sources: where the planner put
 this target's other values in THIS plan (needs two, since a lone misplacement would otherwise vouch
 for itself), and the catalog's slot-role names matched against the record's field names.

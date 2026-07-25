@@ -65,6 +65,35 @@ export function suitabilityFromName(name: string): ImageFacet["suitability"] {
   return ["hero", "gallery"];
 }
 
+/**
+ * A filename-safe name, deterministically. A model may propose anything; this decides what lands.
+ *
+ * It does NOT decide which section the image goes in — `suitability` does. That separation is the
+ * point: encoding a classification into a name and re-parsing it out is how "plan-view-of-the-plaza"
+ * becomes a floor plan.
+ */
+export function slugify(value: string, fallback: string): string {
+  const slug = value
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\.[a-z0-9]{2,4}$/, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .split("-")
+    .filter(Boolean)
+    .slice(0, 6)
+    .join("-")
+    .slice(0, 48)
+    .replace(/-+$/, "");
+  if (slug && /[a-z]/.test(slug)) return slug;
+  // An opaque name — "hsjoah12673" — is not a name, and a slug of digits is no better than none.
+  // The empty-fallback guard is what stops the recursion: without it, a value and a fallback that
+  // both slug to nothing call each other until the stack runs out.
+  if (!fallback) return "image";
+  return slugify(fallback, "") || "image";
+}
+
 const readableName = (name: string): string =>
   name
     .replace(/\.\w+$/, "")
@@ -89,6 +118,7 @@ export function coerceImageArgs(raw: unknown, file: { sourceId: string; name: st
     if (!subject && alt) notes.push("no subject — took the first clause of the alt text");
     if (!subject && !alt) notes.push("neither subject nor alt came back — described from the filename");
     if (typeof facet.dedupeKey !== "string" || !facet.dedupeKey.trim()) notes.push("no dedupeKey — derived one from the file's hash");
+    if (typeof facet.slug !== "string" || !facet.slug.trim()) notes.push("no slug — named it from the subject");
 
     const suitability = asArray(facet.suitability).filter(
       (s): s is ImageFacet["suitability"][number] => typeof s === "string" && (IMAGE_SUITABILITY as readonly string[]).includes(s),
@@ -104,7 +134,10 @@ export function coerceImageArgs(raw: unknown, file: { sourceId: string; name: st
       cropSafe: facet.cropSafe === true,
       suitability: suitability.length ? [...new Set(suitability)] : suitabilityFromName(file.name),
       alt: clip(alt || subject || named, 200),
+      slug: slugify(typeof facet.slug === "string" && facet.slug.trim() ? facet.slug : subject || alt, file.name),
       dedupeKey: typeof facet.dedupeKey === "string" && facet.dedupeKey.trim() ? facet.dedupeKey.trim() : `file:${file.sha256.slice(0, 12)}`,
+      // A reply from the vision model means the image WAS looked at. Not the model's to claim.
+      seen: true,
       confidence: clamp01(facet.confidence, 0.6),
     };
   });

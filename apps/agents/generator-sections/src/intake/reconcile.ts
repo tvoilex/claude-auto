@@ -22,6 +22,7 @@ import type {
   TriagedSource,
 } from "./types";
 import { TARGET_FIELDS } from "./types";
+import { foldImages } from "./image/fold";
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 const lower = (s: string) => norm(s).toLowerCase();
@@ -148,6 +149,27 @@ interface MergeContext {
   assumptions: Assumption[];
 }
 
+/**
+ * A slug that is unique across the record, deterministically.
+ *
+ * Two photographs of the same lobby legitimately produce the same words, and a name is only useful
+ * if it identifies one file. Suffixing in path order keeps a re-run stable.
+ */
+function uniqueSlug(slug: string, path: string, taken: Map<string, string>): string {
+  const existing = taken.get(slug);
+  if (!existing || existing === path) {
+    taken.set(slug, path);
+    return slug;
+  }
+  for (let n = 2; ; n += 1) {
+    const candidate = `${slug}-${n}`;
+    if (!taken.has(candidate)) {
+      taken.set(candidate, path);
+      return candidate;
+    }
+  }
+}
+
 /** Build the canonical record from folded fragments. Everything is kept; nothing is reformatted. */
 export function mergeRecord(
   fragments: FieldFragment[],
@@ -158,6 +180,7 @@ export function mergeRecord(
   const ctx: MergeContext = { provenance: {}, assumptions: [] };
   const record: Record<string, unknown> = {};
   const excluded = new Set(identity.flagged.map((f) => f.sourceId));
+  const slugsTaken = new Map<string, string>();
   const usable = fragments.filter((f) => !excluded.has(f.sourceId));
 
   const byTarget = new Map<FieldTarget, FieldFragment[]>();
@@ -272,7 +295,14 @@ export function mergeRecord(
       cropSafe: f.cropSafe,
       suitability: f.suitability,
       alt: f.alt,
+      slug: uniqueSlug(f.slug, f.path, slugsTaken),
+      seen: f.seen,
+      confidence: f.confidence,
     }));
+    // WHICH image can fill WHICH role, ranked — the planner's routing input. Recomputed with
+    // foldImages so there is one definition of "best hero": the lane's fold already ranked these,
+    // and a second ordering written by hand in the planner would drift from it.
+    record.imageRoles = foldImages(usableFacets).ranked;
     usableFacets.forEach((facet, i) => {
       ctx.provenance[`images[${i}]`] = { sourceId: facet.sourceId, confidence: facet.confidence, authored: false };
     });

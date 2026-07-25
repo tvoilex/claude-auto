@@ -11,7 +11,7 @@ import { logEvent } from "../../log";
 import { recordVisionCall, underNode } from "../../usage";
 import { imageLaneResultSchema, submitImageLaneResult } from "../../tools/submit_lane_result";
 import { RepeatableError } from "../text/parse";
-import { SchemaError, coerceImageArgs, suitabilityFromName } from "../coerce";
+import { SchemaError, coerceImageArgs, slugify, suitabilityFromName } from "../coerce";
 import { imageFacetSchema, type ImageFacet, type LaneResult, type SourceFile } from "../types";
 
 const VISION_PROMPT = `You look at ONE photograph from a commercial property pile and describe what it can be USED for.
@@ -23,6 +23,9 @@ const VISION_PROMPT = `You look at ONE photograph from a commercial property pil
 - suitability: every role it could legitimately fill. A floor plan is "floorplan", a street map is
   "map", a logo is "logo", a headshot is "portrait", a blurred or broken frame is "unusable".
 - alt: one sentence a screen reader would read.
+- slug: what you would NAME this file — kebab-case, no extension, a few words. "IMG_4823.png" tells a
+  reader nothing; "level-12-floor-plan" tells them everything. It names the file for a human; it never
+  decides which section the shot goes in — suitability does that.
 - dedupeKey: a short signature of subject + framing, so two near-identical frames collapse. Same
   scene from the same angle = same key.
 
@@ -104,7 +107,10 @@ export function heuristicFacet(file: SourceFile, why?: string): ImageFacet {
     cropSafe: false, // never claim crop-safety unseen: a bad bleed hero is a ruined cover
     suitability,
     alt: file.name.replace(/[-_]+/g, " ").replace(/\.\w+$/, ""),
+    // Nobody looked at it, so the only honest name is the one it arrived with.
+    slug: slugify(file.name, file.name),
     dedupeKey: `file:${file.sha256.slice(0, 12)}`,
+    seen: false,
     confidence: 0.3,
   };
 }

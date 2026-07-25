@@ -4,6 +4,7 @@
 import type { Catalog } from "../catalog";
 import { roleCapacity } from "../catalog";
 import type { BuildOutput } from "./builders";
+import type { ContentPrep } from "./content";
 import type { PackResult } from "./pack";
 import {
   KINDS,
@@ -42,6 +43,8 @@ export interface EmitInput {
   seed: number;
   theme: Theme;
   build: BuildOutput;
+  /** The same prep the builders used — `toSrc` must agree with the srcs already in the content. */
+  prep: ContentPrep;
   heroOwnsPage: boolean;
   packed: PackResult;
   dropped: string[];
@@ -51,7 +54,7 @@ export interface EmitInput {
 }
 
 export function emitPlan(input: EmitInput): { plan: PlanJson; report: PlanReport } {
-  const { catalog, data, context, kind, seed, theme, build, heroOwnsPage, packed } = input;
+  const { catalog, data, context, kind, seed, theme, build, heroOwnsPage, packed, prep } = input;
   const name = data.property.name;
   const address = data.property.address || "";
 
@@ -97,8 +100,15 @@ export function emitPlan(input: EmitInput): { plan: PlanJson; report: PlanReport
     });
   });
 
+  // Keyed by the artifact-relative src, because that is what compose.mjs sees in the plan.
+  const alt: Record<string, string> = {};
+  for (const facet of data.imageFacets ?? []) {
+    if (facet.alt && facet.alt.trim()) alt[prep.toSrc(facet.path)] = facet.alt.trim();
+  }
+
   const plan: PlanJson = {
     title: `${name} — ${KINDS[kind]}`,
+    ...(Object.keys(alt).length ? { alt } : {}),
     page: { width: "8.5in", height: "11in" },
     brand: context.brand,
     ...(chrome ? { chrome } : {}),
@@ -122,6 +132,7 @@ export function emitPlan(input: EmitInput): { plan: PlanJson; report: PlanReport
     dataNotes: input.dataNotes,
     mappingNotes: context.mappingNotes,
     dataCoverage: build.dataCoverage,
+    images: build.images,
     pages: reportPages,
     calibrationStale: input.calibrationStale,
     facetsStale: input.facetsStale,

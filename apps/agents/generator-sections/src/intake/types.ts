@@ -147,9 +147,15 @@ export const imageFacetSchema = z.object({
     .describe("True when the subject survives an aggressive crop — no critical detail near the edges. Bleed heroes need this."),
   suitability: z.array(z.enum(IMAGE_SUITABILITY)).min(1).describe("Every role this shot could legitimately fill"),
   alt: z.string().max(200).describe("Alt text a screen reader would read"),
+  slug: z
+    .string()
+    .max(48)
+    .describe('A filename-safe name for what this shows, kebab-case, no extension — "glass-office-tower-from-plaza"'),
   dedupeKey: z
     .string()
     .describe("Short signature of the shot's content so near-identical frames collapse — same subject + framing = same key"),
+  /** Did anything actually LOOK at this image? Stamped by us, never by the worker. */
+  seen: z.boolean().default(true),
   confidence: z.number().min(0).max(1),
 });
 export type ImageFacet = z.infer<typeof imageFacetSchema>;
