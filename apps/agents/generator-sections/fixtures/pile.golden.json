@@ -1,0 +1,326 @@
+{
+  "record": {
+    "property": {
+      "name": "Westgate Commons"
+    },
+    "description": "Westgate Commons is a nine-storey office building completed in 1998 and repositioned in 2021, offering efficient floor plates, a renovated two-storey lobby and structured parking beneath the building. The property serves professional-services and technology tenants who want a full-floor identity without a downtown footprint.",
+    "locationDescription": "Positioned at the intersection of Westgate Parkway and Loop 12, the building sits four minutes from the interstate and a nine-minute walk from the Westgate transit stop, with surrounding retail, hotels and restaurants inside a ten-minute radius. Access to both airports is under half an hour.",
+    "facts": [
+      {
+        "label": "Submarket Vacancy",
+        "value": "11.4%"
+      },
+      {
+        "label": "Class A Asking Rent",
+        "value": "$29.40 PSF"
+      },
+      {
+        "label": "Trailing 12-Month Absorption",
+        "value": "412,000 SF"
+      },
+      {
+        "label": "Under Construction",
+        "value": "180,000 SF"
+      },
+      {
+        "label": "Total Building Area",
+        "value": "214,600 SF"
+      },
+      {
+        "label": "Year Built",
+        "value": "1998"
+      },
+      {
+        "label": "Floors",
+        "value": "9"
+      },
+      {
+        "label": "Parking",
+        "value": "3.2 / 1,000 SF"
+      },
+      {
+        "label": "Tenancy",
+        "value": "Multi-Tenant"
+      },
+      {
+        "label": "Building Status",
+        "value": "Existing"
+      },
+      {
+        "label": "Building Ownership",
+        "value": "Westgate Holdings LP"
+      },
+      {
+        "label": "Property Manager",
+        "value": "Ridgeline Asset Services"
+      },
+      {
+        "label": "Total Available Area",
+        "value": "37,120 SF"
+      }
+    ],
+    "availability": [
+      {
+        "suite": "210",
+        "floor": "2",
+        "area": "2,480 SF",
+        "rent": "$26.50",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "315",
+        "floor": "3",
+        "area": "3,940 SF",
+        "rent": "$26.50",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "400",
+        "floor": "4",
+        "area": "8,120 SF",
+        "rent": "$27.75",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "505",
+        "floor": "5",
+        "area": "1,860 SF",
+        "rent": "$25.00",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "610",
+        "floor": "6",
+        "area": "4,310 SF",
+        "rent": "$28.00",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "700",
+        "floor": "7",
+        "area": "8,120 SF",
+        "rent": "$28.50",
+        "status": "Under Offer",
+        "use": "Office"
+      },
+      {
+        "suite": "815",
+        "floor": "8",
+        "area": "2,240 SF",
+        "rent": "$26.00",
+        "status": "Available",
+        "use": "Office"
+      },
+      {
+        "suite": "900",
+        "floor": "9",
+        "area": "6,050 SF",
+        "rent": "$31.00",
+        "status": "Available",
+        "use": "Office"
+      }
+    ],
+    "contacts": [
+      {
+        "name": "Marcus Idowu",
+        "title": "Senior Vice President",
+        "phone": "+1 214 555 0182",
+        "email": "marcus.idowu@example.com"
+      }
+    ],
+    "amenities": [
+      "Conference and training centre",
+      "Fitness centre with showers",
+      "Structured covered parking",
+      "Tenant lounge and coffee bar",
+      "On-site property management",
+      "Electric vehicle charging"
+    ],
+    "links": [
+      "https://example.com/listings/westgate-commons"
+    ],
+    "images": [
+      "images/exterior-plaza.webp",
+      "images/lobby.webp"
+    ],
+    "imageFacets": [
+      {
+        "path": "images/exterior-plaza.webp",
+        "subject": "exterior-plaza.webp (not looked at — no vision call)",
+        "orientation": "landscape",
+        "cropSafe": false,
+        "suitability": [
+          "hero",
+          "gallery"
+        ],
+        "alt": "exterior plaza"
+      },
+      {
+        "path": "images/lobby.webp",
+        "subject": "lobby.webp (not looked at — no vision call)",
+        "orientation": "landscape",
+        "cropSafe": false,
+        "suitability": [
+          "hero",
+          "gallery"
+        ],
+        "alt": "lobby"
+      }
+    ],
+    "extras": [
+      {
+        "group": "Westgate Commons — Market Overview",
+        "label": "Parkway Center",
+        "value": "$41,200,000 · $212 PSF"
+      },
+      {
+        "group": "Westgate Commons — Market Overview",
+        "label": "Loop 12 Tech Campus",
+        "value": "$28,750,000 · $196 PSF"
+      },
+      {
+        "group": "Westgate Commons — Market Overview",
+        "label": "Northgate III",
+        "value": "$33,100,000 · $204 PSF"
+      }
+    ],
+    "meta": {
+      "kind": "brochure",
+      "source": "intake"
+    }
+  },
+  "sources": [
+    {
+      "sourceId": "images/exterior-plaza.webp",
+      "role": "image",
+      "lane": "image",
+      "partial": true,
+      "fragments": 1
+    },
+    {
+      "sourceId": "images/lobby.webp",
+      "role": "image",
+      "lane": "image",
+      "partial": true,
+      "fragments": 1
+    },
+    {
+      "sourceId": "market-overview.pdf",
+      "role": "record",
+      "lane": "text",
+      "partial": false,
+      "fragments": 9
+    },
+    {
+      "sourceId": "property-summary.md",
+      "role": "record",
+      "lane": "text",
+      "partial": false,
+      "fragments": 17
+    },
+    {
+      "sourceId": "rent-roll.csv",
+      "role": "rentroll",
+      "lane": "text",
+      "partial": false,
+      "fragments": 8
+    },
+    {
+      "sourceId": "scan-of-flyer.pdf",
+      "role": "record",
+      "lane": "text",
+      "partial": false,
+      "fragments": 0
+    },
+    {
+      "sourceId": "tenant-roster.docx",
+      "role": "rentroll",
+      "lane": "text",
+      "partial": false,
+      "fragments": 3
+    }
+  ],
+  "skipped": [
+    {
+      "sourceId": "notes.zip",
+      "code": "NOT_RELEVANT",
+      "reason": "archives are not expanded — a zip bomb and recursive intake are not worth the convenience"
+    },
+    {
+      "sourceId": "scan-of-flyer.pdf",
+      "code": "CORRUPT",
+      "reason": "the PDF could not be opened: Invalid PDF structure."
+    }
+  ],
+  "identity": {
+    "name": "Westgate Commons",
+    "address": null,
+    "cluster": [
+      "market-overview.pdf",
+      "property-summary.md",
+      "rent-roll.csv",
+      "tenant-roster.docx"
+    ],
+    "flagged": []
+  },
+  "assumptions": [
+    {
+      "about": "total available area",
+      "chose": "37,120 SF",
+      "rejected": [],
+      "because": "summed the 8 suite areas — no source stated a total"
+    },
+    {
+      "about": "description",
+      "chose": "Westgate Commons is a nine-storey office building completed in 1998 and repositioned in 2021, offering efficient floor plates, a renovated two-storey lobby and…",
+      "rejected": [
+        "The Westgate submarket absorbed 412,000 SF over the trailing twelve months, with Class A asking rents rising to $29.40 per square foot on a full-service basis.… (market-overview.pdf)"
+      ],
+      "because": "2 sources disagreed; kept what the merge settled on and recorded the rest"
+    }
+  ],
+  "provenance": [
+    "amenities[0]",
+    "amenities[1]",
+    "amenities[2]",
+    "amenities[3]",
+    "amenities[4]",
+    "amenities[5]",
+    "availability[0]",
+    "availability[1]",
+    "availability[2]",
+    "availability[3]",
+    "availability[4]",
+    "availability[5]",
+    "availability[6]",
+    "availability[7]",
+    "contacts[0]",
+    "description",
+    "extras[0]",
+    "extras[1]",
+    "extras[2]",
+    "facts[0]",
+    "facts[10]",
+    "facts[11]",
+    "facts[12]",
+    "facts[1]",
+    "facts[2]",
+    "facts[3]",
+    "facts[4]",
+    "facts[5]",
+    "facts[6]",
+    "facts[7]",
+    "facts[8]",
+    "facts[9]",
+    "images[0]",
+    "images[1]",
+    "links[0]",
+    "locationDescription",
+    "property.name"
+  ]
+}

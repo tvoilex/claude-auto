@@ -27,7 +27,9 @@
     "facets": "tsx src/facets/run.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke:graph": "tsx src/smoke-graph.ts"
+    "smoke:graph": "tsx src/smoke-graph.ts",
+    "fixture:golden": "tsx src/fixtures.ts",
+    "determinism": "tsx src/determinism.ts"
   },
   "dependencies": {
     "@langchain/anthropic": "^1.5.1",

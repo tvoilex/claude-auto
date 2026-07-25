@@ -136,6 +136,8 @@ async function boot() {
   $("dropHint").textContent = `or click to choose — ${env.limits.textExtensions.join(", ")}, ${env.limits.imageExtensions.join(", ")}`;
   if (!env.intakeReady) {
     $("gate").textContent = "Intake lanes are not built yet: the drop needs a property.json or a canonical data.json to compose.";
+  } else {
+    $("gate").textContent = "Drop documents and photographs — intake reads them into a record.";
   }
 }
 

@@ -1,6 +1,9 @@
 # Plan — turn generator-sections into a real LangGraph agent
 
-Status: **proposal, awaiting review.** Nothing below is implemented yet.
+Status: **implemented.** Every phase below is built, tested and running; the plan is kept as
+written so the design intent stays readable, with an "As built" section at the end recording where
+reality differed and why. Start there if you are looking for the current state rather than the
+original argument.
 
 ## Goal
 
@@ -578,3 +581,116 @@ judge can be on by default.
 | 11 | Tracing backend | Langfuse — already implemented in `telemetry.ts`; LangSmith remains env-activatable later without code changes ("Logging and tracing") |
 
 Nothing is blocking. Items 2 and 9 are the two I'd expect to revisit once we see real files.
+
+---
+
+# As built
+
+Everything in the plan above exists. The phases landed in order (0, 0.5, 1, 2, 3, 4, 5), each
+green on `typecheck`, `test`, `smoke` and `smoke:graph` before the next began. What follows is only
+the delta: where the plan was wrong, where reality was more interesting, and what a reader should
+know that the plan could not have known.
+
+## The runtime, corrected again
+
+The plan's "Verified against the installed runtime" table was right about the API surface and wrong
+about three behaviours. All three fail SILENTLY, which is why they are now pinned in
+`src/runtime-contract.test.ts` rather than described in prose:
+
+| The plan said | Actually |
+| --- | --- |
+| `writer()` on the `custom` channel | The exported `writer()` reads `config.configurable.writer`, which the runtime never sets, so it no-ops. `runtime.writer` / `getWriter(runtime)` are the live surfaces — and the subgraph namespace rides along, which is what makes per-lane progress possible |
+| `cachePolicy: { keyFunc, ttl }` | `keyFunc` receives an **args array**; `args[0]` is the node input. Read as the input itself, every file keys to `undefined` and the second file is served the first one's result |
+| `defer` + `Command` "needs a spike" | The combination works. The real trap is elsewhere: a branch that ends in `errorHandler` does **not** traverse `worker → fold`, so a plain state update leaves a deferred fan-in unscheduled and the dead file vanishes from both the record and the skip list. The handler returns `Command({goto:"fold"})` |
+| — | Resume is `invoke(null, config)`. Passing input again restarts the thread from START, i.e. re-reads every PDF: the one thing the checkpointer exists to prevent |
+
+## Deliberate departures
+
+**Keyless everywhere, not just in the pipeline.** The plan kept `smoke` keyless. Every LLM node
+ended up with a deterministic fallback instead — `interpret` parses the request, `triage` routes by
+name and extension, the text worker extracts mechanically, `select_content` commits to the record's
+spine, `repair` proposes mechanical moves, and the report's narrative is written from the run. That
+is not a convenience: it means `smoke:graph` exercises the real backbone rather than a shortcut
+around it, and the golden-record and determinism checks need no key or network.
+
+**The mechanical extractor is the model's floor, not its replacement.** A worker is given the
+deterministic extraction and asked to correct it. Starting from a correct partial answer beats
+starting from a blank page, and it gives the output something to be compared against.
+
+**Section-appropriateness needed one more rule.** Deriving it from the plan's own evidence (decision
+9) has a hole the plan did not foresee: a LONE misplacement is the very evidence that endorses its
+own home. A plan-observed family now needs two values to vouch for it, with the catalog's
+name-matched families as the fallback. Still nothing hand-written.
+
+**`measure_sections.mjs` grew one field.** The plan said `scripts/` stays unchanged. It reports each
+section's deepest content leaf now, because without it the audit cannot see the defect the plan
+most wanted caught: a `grow`n section's box fills the page while its content stops halfway, so the
+fill ratio, the section-gap scan and the eye all disagree. Related: `reflow` only grows
+media-bearing sections now — growing a table turned a visible 54% under-fill into an invisible one.
+
+**The read cache is file-backed.** LangGraph's `InMemoryCache` makes a repair round free but does
+nothing for the case the plan describes — "dropping the same pile twice" is a second process.
+
+**Cost is `null`, not estimated.** The usage block carries tokens, a per-node breakdown and a
+vision-call count. Cost would need a price table nobody in this repo maintains, so it is honestly
+absent rather than confidently wrong.
+
+**Two things the plan asked for are not built, on purpose.** There is no mid-run `interrupt()` (the
+no-pause decision) and no Salesforce MCP (out of scope, decision 5). Both are noted here so their
+absence reads as a decision.
+
+## What the bugs were, since they are the useful part
+
+Every one of these was found by running the thing, not by reading it. They are in the commit
+messages in full; the pattern is worth stating once. **Every silent failure was a case where
+something incorrect looked exactly like something correct**:
+
+- SheetJS turning `$26.50` into `26.5` looked like a rent.
+- A PDF whose text is hard-wrapped looked like a document with no prose in it.
+- A spreadsheet's flattened text view looked like prose, and produced a property named
+  "Suite Floor Available Area (RSF) Asking Rent Status Use".
+- `"repositioned in 2021"` matched `/position/` and looked like a location paragraph.
+- Two sources AGREEING looked like one source, because the fold deduped before counting.
+- An assumption naming a value the merge had not chosen looked like an explanation.
+- A lane worker that died looked like a file with nothing in it.
+- A `grow`n section looked like a full page.
+- A `planPath` re-run audited plan-derived commitments and looked like a PASS on an artifact the
+  original run had just failed — because the brief recorded in `plan.json` was never read back.
+- The mechanical brief committed to eight facts where the densest variant shows six, so one
+  commitment could never land and the report blamed the brochure for a mistake in the brief.
+
+## Where things are
+
+```
+src/graph.ts              the backbone: interpret → [intake → persist] → select_content →
+                          compose → validate ⇄ repair → finalize → report
+src/state.ts              the state schema (concat reducers on the two lane channels only)
+src/log.ts                the JSONL run log + the live line, from one emit path
+src/interpret.ts          request → compose arguments (LLM + deterministic parse)
+src/intake/               scan · triage · text lane (parse/extract/worker/fold) · image lane
+                          (vision/fold) · reconcile · persist_dossier
+src/brief/                select_content and the ContentBrief contract
+src/validate/             the vision-free audit: artifact · placement · whitespace · fabrication ·
+                          findings (the one score) · audit
+src/repair/               diff (model proposes) · apply (code validates and applies)
+src/tools/                inspect_content · submit_lane_result · run_sections_pipeline ·
+                          validate_artifact
+src/checkpoint.ts         SqliteSaver + the file-backed read cache
+src/usage.ts              token accounting, per node
+src/fixtures.ts           the golden record (`pnpm fixture:golden [--write]`)
+src/determinism.ts        the end-to-end byte-identity check (`pnpm determinism`)
+apps/ui/                  the front door: drop zone, DS picker, SSE log, artifact preview
+fixtures/pile/            the committed pile: md · csv · pdf · docx · 2 images · a fake pdf · a zip
+```
+
+## Running it
+
+```bash
+export CHROME="$PWD/tools/chrome"
+pnpm ui                          # the front door on :4321
+pnpm smoke                       # the deterministic pipeline, keyless
+pnpm smoke:graph                 # the whole backbone, keyless, with structural assertions
+pnpm test                        # 245 tests, keyless
+pnpm determinism                 # same pile + same seed → byte-identical plan and html
+pnpm --filter @composer/generator-sections fixture:golden   # the pile still reads the same
+```

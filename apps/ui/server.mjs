@@ -144,13 +144,14 @@ function listDesignSystems() {
 }
 
 // -------------------------------------------------------------- what can this drop compose?
-// Phase 0 honesty: the intake lanes do not exist yet, so a pile of PDFs cannot become a
-// record. Say exactly that instead of failing three stages later with something confusing.
+// Three ways in, in order of how much the agent has to infer:
+//   • a canonical data.json is already our format — nothing to guess;
+//   • a raw property.json is mock-data's shape, which normalize.mjs owns and has always owned;
+//   • anything else goes through intake, which reads the pile into a record.
+// A drop with nothing readable in it says so, rather than failing three stages later.
 function composability(run) {
   const names = run.files.map((f) => f.placedAs);
   if (!names.length) return { ok: false, reason: "nothing dropped yet" };
-  const hasRawRecord = names.some((n) => basename(n) === "property.json");
-  if (hasRawRecord) return { ok: true, mode: "raw property.json" };
   for (const name of names) {
     if (extOf(name) !== "json") continue;
     try {
@@ -162,11 +163,19 @@ function composability(run) {
       /* not JSON we can read — keep looking */
     }
   }
+  if (names.some((n) => basename(n) === "property.json")) return { ok: true, mode: "raw property.json" };
+
+  const readable = run.files.filter((f) => isText(f.placedAs) || isImage(f.placedAs));
+  if (!readable.length) {
+    return {
+      ok: false,
+      reason: `nothing here is a format v1 reads (${run.files.map((f) => f.name).join(", ")}) — see the accepted list under the drop zone`,
+    };
+  }
+  const images = readable.filter((f) => isImage(f.placedAs)).length;
   return {
-    ok: false,
-    reason:
-      "intake not built yet — this drop has no property.json and no canonical data.json. " +
-      "Reading arbitrary files (PDF/DOCX/XLSX/images) into a record is phase 3 of the plan.",
+    ok: true,
+    mode: `intake — ${readable.length - images} document(s)${images ? ` + ${images} image(s)` : ""}`,
   };
 }
 
@@ -368,7 +377,7 @@ const server = createServer(async (req, res) => {
           textExtensions: LIMITS.textExtensions,
           imageExtensions: LIMITS.imageExtensions,
         },
-        intakeReady: false,
+        intakeReady: true,
       });
     }
 

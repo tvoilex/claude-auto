@@ -60,9 +60,14 @@ The browser script exists because the HTTP one cannot catch UI-only faults — t
 of the page passed every HTTP assertion while uploading nothing, because it handed a *live*
 `FileList` to an async loop and then reset the input out from under it.
 
-## Scope
+## What a drop can be
 
-Until the intake lanes land (phase 3 of `docs/plan-agent-v2.md`), **Run** works only when the
-drop contains a `property.json` or a canonical `data.json`; anything else gets a plain "intake
-not built yet" instead of a confusing failure three stages later. `GET /api/env` reports this
-as `intakeReady`, and the page shows it under the Run button.
+Three ways in, in order of how much has to be inferred:
+
+1. a canonical `data.json` — already our format, nothing to guess;
+2. a raw `property.json` — mock-data's shape, which `normalize.mjs` owns and always has;
+3. anything else — documents and photographs, read by intake into a record.
+
+A drop with nothing readable in it says so under the Run button, naming the files, rather than
+failing three stages later. `GET /api/env` reports `intakeReady` so the page can tell you which
+world it is in.

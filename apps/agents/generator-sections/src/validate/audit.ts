@@ -141,7 +141,12 @@ export async function validateArtifact(input: ValidateInput): Promise<Validation
 
   const artifact = readArtifact(htmlPath);
   const planned = flattenPlan(plan);
-  const brief = input.brief ?? EMPTY_BRIEF;
+  // Precedence matters: the run's own brief, then the one RECORDED IN THE PLAN, then plan-derived.
+  // The middle step is what makes "the brief is recorded into plan.json" mean something — without
+  // it, a planPath re-run audited a different (larger, plan-derived) set of commitments and could
+  // report PASS on the very artifact the original run had just failed.
+  const recorded = (plan as PlanShape & { brief?: ContentBrief }).brief;
+  const brief = input.brief ?? recorded ?? EMPTY_BRIEF;
   const commitments = brief.commitments.length ? brief.commitments : commitmentsFromPlan(plan, record);
 
   const placement = auditPlacement({ catalog, commitments, record, planned, placed: artifact.values });

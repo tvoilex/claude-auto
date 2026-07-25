@@ -8,7 +8,7 @@
 // packing and variant choice stay in code where they are testable and byte-identical across runs —
 // so the model decides what the brochure is ABOUT and never how it is laid out.
 import { SystemMessage } from "@langchain/core/messages";
-import { loadCatalog } from "../catalog";
+import { loadCatalog, roleCapacity } from "../catalog";
 import { hasApiKey, makeModel } from "../config";
 import { logEvent } from "../log";
 import { contentBriefSchema, EMPTY_BRIEF, SECTION_TYPES, type ContentBrief, type SectionType } from "./types";
@@ -85,8 +85,10 @@ export function heuristicBrief(record: Record<string, unknown>): ContentBrief {
   const rows = (key: string) => ((record[key] as Record<string, unknown>[] | undefined) ?? []);
 
   if ((record.property as { name?: string })?.name) commit("property.name", null, "summary", "the property's identity");
-  // Facts: the planner shows a handful, so commit to the ones a reader looks for first.
-  const facts = rows("facts").slice(0, 8);
+  // Facts: commit to no more than the catalog can actually SHOW. Committing to eight when the
+  // densest facts variant holds six guarantees two audit failures that say nothing about the
+  // artifact — the mistake would be in the brief, and the report would blame the brochure.
+  const facts = rows("facts").slice(0, maxFactCapacity());
   for (const fact of facts) {
     const label = String(fact.label ?? "");
     if (label) commit("facts", label, supported.has("facts") ? "facts" : "summary", "a headline fact");
@@ -156,6 +158,14 @@ export async function selectContent(record: Record<string, unknown>, deps: Selec
     });
     return floor;
   }
+}
+
+/** The most facts any facts variant can display — the honest ceiling for a fact commitment. */
+export function maxFactCapacity(): number {
+  const catalog = loadCatalog();
+  const def = catalog.byType.facts;
+  if (!def) return 6;
+  return Math.max(...def.variants.map((v) => roleCapacity(catalog, "facts", v.id, "fact.label")), 1);
 }
 
 /** Does the record actually hold what a commitment names? */

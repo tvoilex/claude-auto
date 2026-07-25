@@ -1,68 +1,116 @@
 # @composer/generator-sections
 
-A LangGraph JS agent that composes editor-ready, brand-true HTML brochures from property data +
-a design system, with a smart planning brain:
+Drop a pile of files. Get a print-ready, brand-true HTML brochure — and a report that says what
+landed, what did not, and what the agent guessed.
+
+```
+START → interpret → [intake → persist_dossier] → select_content → compose
+                                                       ↓
+                                    validate ⇄ repair → finalize → report → END
+```
+
+A deterministic backbone with LLM nodes at the decision points. The model decides what to compose
+from, what the piece is about, how to repair it and how to describe it; **capacity scoring, page
+packing and variant choice stay in code**, so the same inputs always produce the same artifact.
 
 | Goal | Mechanism |
 | --- | --- |
+| Read anything | Two modality lanes fanning out per file: deterministic parsers for pdf/docx/xlsx/csv/txt/md/json, one vision call per image. Everything extracted is kept — typed where it fits, `extras` otherwise |
 | Fit all the data | Variants scored by real capacity vs content cardinality; availability/tenants rows split into "(continued)" sections instead of silent trims |
-| No empty page space | Measured per-variant height models (`data/calibration.json`) + exact DP page-breaking + a post-render reflow round on real measured heights |
-| Cohesive look | Per-variant style facets (`data/facets.json`) + a document theme + adjacency penalties; seeded jitter keeps runs deterministic |
-
-The v4 skill's compose/quality scripts do the rendering and gating, spawned in place; this
-package owns planning, packing, and the reflow loop. An optional candidates judge
-(`candidates: 2-4` tool arg or `CANDIDATES=` env, default off) composes several seeds and has
-the LLM pick the most cohesive from rendered pages.
+| No empty page space | Measured per-variant height models + exact DP page-breaking + a post-render reflow, then an audit for the contiguous holes a fill ratio cannot see |
+| Say only what is true | Authored prose is confined to `copy.*` roles, and every number, date and name inside it must be in the record or follow from it |
+| Prove it | A vision-free audit of the finished artifact: every committed field in a type-appropriate section, no clipping, no blank bands, no orphaned headings, no invented figures |
 
 ## Quick start
 
 ```bash
-pnpm install                                               # repo root
-cp apps/api/agents/from-section/.env.example apps/api/agents/from-section/.env  # add a key
+pnpm install                        # repo root
+export CHROME="$PWD/tools/chrome"   # the quality gate and every measurement spawn Chrome
 
-pnpm --filter @composer/generator-sections smoke         # LLM-free full pipeline
-pnpm --filter @composer/generator-sections agent "smart CBRE brochure for rock creek village"
+pnpm ui                             # → http://localhost:4321 — drop files, pick a brand, press Run
+pnpm smoke                          # the deterministic pipeline, no API key
+pnpm smoke:graph                    # the whole backbone, no API key
+pnpm agent "smart CBRE brochure for the Dallas Parkway property"
 ```
 
-Exit codes: 0 pass · 1 fail · 2 error · 3 needs_input. Stdout carries exactly one JSON
-`ComposeReport`; progress streams on stderr.
+**Everything above runs without an API key.** Every LLM node has a deterministic fallback, so a
+keyless run exercises the real graph rather than a shortcut around it. A key makes the decisions
+better — it does not make them possible.
 
-## ComposeReport
+Copy `.env.example` to `.env` for a key. Exit codes: 0 pass · 1 fail · 2 error · 3 needs_input.
+Stdout carries exactly one JSON `ComposeReport`; progress streams on stderr; the durable record is
+`artifacts/<run>/agent.jsonl`.
 
-The sibling agent's report shape plus:
+## What comes back
 
 ```jsonc
 {
-  // … status / summary / sections / cover / dataNotes / repairs / warnings / timing / artifact …
-  "dataCoverage": {
-    "fullyPlaced": ["availability", "facts"],
-    "split": [{ "section": "availability", "into": 2, "rows": 15 }],
-    "trimmed": [{ "section": "amenities", "shown": 8, "of": 11, "reason": "chip layout capacity" }]
-  },
-  "theme": { "tone": "light", "structure": "rule-led", "note": "dark accents budgeted to 1 section" },
-  "candidates": { "count": 3, "winnerSeed": 12007, "rationale": "…" }  // null when the judge is off
+  "status": "pass",
+  "summary": "…what was composed, the verdict, the one thing worth attention",
+  "sections": { "included": ["hero", "facts", "availability"],
+                "skipped": [{ "section": "map", "reason": "no pois in data", "enabledBy": "data.pois + a map image" }],
+                "relocatedByDesign": [{ "section": "contact", "movedTo": "cover broker strip" }] },
+  "dataCoverage": { "fullyPlaced": ["availability"], "split": [{ "section": "availability", "into": 2, "rows": 15 }],
+                    "trimmed": [{ "section": "amenities", "shown": 6, "of": 13, "reason": "chip capacity" }] },
+  "validation": { "pass": true, "score": 8.18, "fills": [0.91, 0.72, 0.93],
+                  "thresholds": { "fillMin": 0.45, "fillMinSource": "quality_check.mjs FILL_MIN" },
+                  "commitments": { "total": 24, "placed": 24, "misplaced": 0, "missing": 0 },
+                  "findings": [{ "kind": "BLANK_RUN", "severity": "warn", "page": 4, "detail": "…", "fix": "grow-section" }] },
+  "intake": { "sources": [{ "sourceId": "rent-roll.csv", "role": "rentroll", "lane": "text", "fragments": 8 }],
+              "skipped": [{ "sourceId": "scan-of-flyer.pdf", "code": "CORRUPT", "reason": "…" }],
+              "identity": { "name": "Westgate Commons", "flagged": [] } },
+  "assumptions": [{ "about": "total available area", "chose": "37,120 SF", "rejected": [],
+                    "because": "summed the 8 suite areas — no source stated a total" }],
+  "brief": { "emphasis": ["availability"], "commitments": 24, "authoredLines": 2, "notes": ["…"] },
+  "usage": { "tokens": 18432, "byNode": { "text-lane": 9100, "select_content": 6200 }, "visionCalls": 2, "costUsd": null },
+  "repairs": ["round 1: rewrite summary copy.body (page 2) to drop the unsupported specific"],
+  "artifact": { "dir": "…", "html": "…/brochure.html", "previews": ["…/check-p1.png"] },
+  "traceId": "…", "runLog": "…/agent.jsonl"
 }
 ```
+
+The run **never pauses to ask a question.** Genuine ambiguity resolves to a best guess plus an
+`Assumption` recording what was chosen, what was rejected and which sources disagreed.
+
+## Scope, stated up front
+
+In scope: `pdf`, `docx`, `xlsx`/`xlsm`, `csv`/`tsv`, `txt`/`md`, `json`, `jpg`/`png`/`webp`.
+
+Out of scope, each skipped with a stated reason rather than silence: archives (no zip expansion),
+`doc`/`xls` (pre-2007 binaries), `pptx`, `heic`, video, and scanned PDFs with no text layer (OCR is
+a phase of its own). Ceilings: 50 MB per file, 100 files and 200 MB per run, 60 s per worker
+attempt, 6 concurrent workers — all in `intake-limits.json`, which the UI reads too.
+
+Zero usable data is a first-class outcome: the record fails the schema gate with a field name, the
+run ends `ok:true, pass:false`, and the report says which sources were skipped and why.
+
+## Checking it still works
+
+```bash
+pnpm typecheck
+pnpm test                                                    # keyless
+pnpm determinism                                             # same pile + seed → identical bytes
+pnpm --filter @composer/generator-sections fixture:golden     # the committed pile reads the same
+```
+
+`fixtures/pile/` is the committed drop — a markdown summary, a rent roll, a one-page PDF, a .docx,
+two photographs, a file that lies about being a PDF and an archive — and `fixtures/pile.golden.json`
+is exactly what intake makes of it. A change to any reader shows up there as a diff; accepting it is
+a deliberate `--write` in the same commit.
 
 ## Regenerating measurement data
 
 ```bash
-pnpm --filter @composer/generator-sections calibrate   # renders every variant at several
-                                                         # content volumes, fits height models
-pnpm --filter @composer/generator-sections facets      # heuristic tags; --llm refines
-                                                         # density/structure from rendered sheets
+pnpm --filter @composer/generator-sections calibrate   # per-variant height models (needs Chrome)
+pnpm --filter @composer/generator-sections facets      # style tags; --llm refines from renders
 ```
 
-Both files record the library catalog's sha256; a mismatch (library changed since generation)
-degrades planning gracefully and surfaces a warning in the report.
+Both record the catalog's sha256; a mismatch degrades planning gracefully and warns in the report.
+After any edit under `library/`, run `pnpm catalog` first, then recalibrate.
 
-## TODO / Roadmap
+## Where to read next
 
-- [ ] **The agent should decide which data to include in the pipeline.** Today the LLM agent
-      (`runAgent`) only *orchestrates*: it calls `compose_smart` with the given paths and narrates
-      the result — the deterministic planner (`planSmart`) is what actually selects sections/content
-      from the record via capacity heuristics. In the future the agent should own that content
-      decision: read the raw data record and choose what to feed the pipeline (which sections/fields
-      matter, what to emphasize or drop for this property), then hand that selection to the planner.
-      This is the missing "LLM data-selection step" — an analysis pass in front of `planSmart`, with
-      a graceful fallback to the current heuristic selection when no model/key is available.
+- `docs/plan-agent-v2.md` — the design, its reasoning, and an "As built" section on where the
+  implementation departed from it.
+- `CLAUDE.md` — the invariants and contracts to preserve when changing this package.
+- `apps/ui/README.md` — the front door's HTTP surface and its two deliberate security choices.

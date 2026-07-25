@@ -21,7 +21,7 @@ const ok = (name, pass, detail = "") => {
 const env = await (await fetch(`${BASE}/api/env`)).json();
 ok(
   "GET /api/env lists design systems + ceilings",
-  env.designSystems.length >= 2 && env.limits.maxFileBytes === 52428800 && env.intakeReady === false,
+  env.designSystems.length >= 2 && env.limits.maxFileBytes === 52428800 && env.intakeReady === true,
   `ds=${env.designSystems.map((d) => d.dir).join(",")} intakeReady=${env.intakeReady}`,
 );
 
