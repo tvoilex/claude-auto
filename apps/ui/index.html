@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brochure composer — drop zone</title>
+<style>
+  :root{
+    --ink:#15171c; --muted:#6b7280; --line:#e3e5ea; --bg:#f6f7f9; --panel:#fff;
+    --accent:#006a4d; --accent-ink:#fff; --ok:#1a7f45; --bad:#b3261e; --warn:#8a5a00;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --ink:#e8e9ec; --muted:#9aa2af; --line:#2b2f38; --bg:#12141a; --panel:#191c23;
+           --accent:#3fbf8f; --accent-ink:#08120e; --ok:#4ac97e; --bad:#ff8a80; --warn:#e0b054; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  header{padding:22px 24px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{margin:0;font-size:19px;letter-spacing:-.01em}
+  header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+  main{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:18px;padding:18px 24px 40px;align-items:start}
+  @media (max-width:900px){ main{grid-template-columns:1fr} }
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  section.card h2{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+  #drop{border:2px dashed var(--line);border-radius:var(--radius);padding:26px 16px;text-align:center;
+    color:var(--muted);cursor:pointer;transition:border-color .12s,background .12s}
+  #drop.hot{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--ink)}
+  #drop strong{color:var(--ink)}
+  #drop small{display:block;margin-top:6px;font-size:12px}
+  ul#files{list-style:none;margin:12px 0 0;padding:0;max-height:230px;overflow:auto}
+  ul#files li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+  ul#files li:last-child{border-bottom:0}
+  ul#files .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px}
+  ul#files .sz{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;flex:none}
+  ul#files .note{flex-basis:100%;color:var(--warn);font-size:11.5px}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  label.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:130px}
+  select,button{font:inherit;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 10px}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;padding:9px 18px;cursor:pointer}
+  button.primary:disabled{opacity:.45;cursor:not-allowed}
+  button.ghost{cursor:pointer}
+  #gate{margin-top:10px;font-size:12.5px;color:var(--warn);min-height:1.2em}
+  #status{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:10px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .dot.run{background:var(--warn);animation:pulse 1s infinite alternate}
+  .dot.pass{background:var(--ok)} .dot.fail,.dot.error{background:var(--bad)}
+  @keyframes pulse{from{opacity:.35}to{opacity:1}}
+  pre#log{margin:0;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line);
+    border-radius:8px;padding:10px;height:280px;overflow:auto;font-family:var(--mono);font-size:11.5px;
+    line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  #summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
+  #summary div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  #summary dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  #summary dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+  iframe#preview{width:100%;height:78vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+  #pngs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+  #pngs img{height:150px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .hidden{display:none}
+  code{font-family:var(--mono);font-size:12px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Brochure composer</h1>
+  <p>Drop the pile, pick a brand, press Run. Uploads land in <code id="uploadDir">uploads/&lt;runId&gt;/</code> — the directory intake scans.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>1 · The drop</h2>
+    <div id="drop" tabindex="0" role="button" aria-label="Drop files here or click to choose">
+      <strong>Drop files here</strong>
+      <small id="dropHint">or click to choose</small>
+    </div>
+    <input type="file" id="picker" multiple class="hidden">
+    <ul id="files"></ul>
+
+    <h2 style="margin-top:18px">2 · The brand</h2>
+    <div class="row">
+      <label class="field">Design system
+        <select id="ds"></select>
+      </label>
+      <label class="field" style="max-width:130px">Kind
+        <select id="kind"></select>
+      </label>
+    </div>
+    <div class="row">
+      <button class="primary" id="run" disabled>Run</button>
+      <button class="ghost" id="reset">New run</button>
+    </div>
+    <div id="gate"></div>
+    <div id="status"><span class="dot" id="dot"></span><span id="statusText">no run yet</span></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button id="tabLog" aria-selected="true">Live log</button>
+      <button id="tabArtifact" aria-selected="false">Artifact</button>
+    </div>
+
+    <div id="panelLog">
+      <pre id="log">Waiting for a run…</pre>
+    </div>
+
+    <div id="panelArtifact" class="hidden">
+      <dl id="summary"></dl>
+      <div id="pngs"></div>
+      <p id="artifactLinks" style="font-size:12.5px;color:var(--muted)"></p>
+      <iframe id="preview" title="Composed brochure"></iframe>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const state = { runId: null, files: [], composable: null, sse: null, busy: false };
+
+const fmtBytes = (n) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+let LIMITS = { maxFileBytes: 52428800, maxFilesPerRun: 100 };
+
+async function boot() {
+  const env = await (await fetch("/api/env")).json();
+  LIMITS = env.limits;
+  $("ds").innerHTML = env.designSystems.map((d) => `<option value="${d.dir}">${d.brand}${d.hasKit ? " · kit" : ""}</option>`).join("");
+  $("kind").innerHTML = env.kinds.map((k) => `<option value="${k}">${k}</option>`).join("");
+  $("dropHint").textContent = `or click to choose — ${env.limits.textExtensions.join(", ")}, ${env.limits.imageExtensions.join(", ")}`;
+  if (!env.intakeReady) {
+    $("gate").textContent = "Intake lanes are not built yet: the drop needs a property.json or a canonical data.json to compose.";
+  }
+}
+
+async function ensureRun() {
+  if (state.runId) return state.runId;
+  const res = await fetch("/api/runs", { method: "POST" });
+  const { runId, uploadDir } = await res.json();
+  state.runId = runId;
+  $("uploadDir").textContent = `${uploadDir}/`;
+  openStream(runId);
+  return runId;
+}
+
+function openStream(runId) {
+  state.sse?.close();
+  const sse = new EventSource(`/api/runs/${runId}/events`);
+  state.sse = sse;
+  sse.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.type === "log") appendLog(msg.line);
+    if (msg.type === "error") {
+      setStatus("error", msg.error);
+      appendLog(`✗ ${msg.error}`);
+      state.busy = false;
+      refreshRunButton();
+    }
+    if (msg.type === "done") {
+      setStatus(msg.status, describe(msg.result));
+      showArtifact(msg.result);
+      state.busy = false;
+      refreshRunButton();
+    }
+  };
+}
+
+function appendLog(line) {
+  const log = $("log");
+  if (log.textContent.startsWith("Waiting")) log.textContent = "";
+  log.textContent += `${line}\n`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function setStatus(kind, text) {
+  $("dot").className = `dot ${kind}`;
+  $("statusText").textContent = text;
+}
+
+const describe = (r) =>
+  !r ? "no result" : `${r.pass ? "PASS" : r.ok ? "FAIL" : "ERROR"}${r.pipeline ? ` in ${r.pipeline.totalSeconds}s` : ""}${r.error ? ` — ${r.error}` : r.pipeline?.note ? ` — ${r.pipeline.note}` : ""}`;
+
+async function upload(fileList) {
+  const runId = await ensureRun();
+  for (const file of fileList) {
+    if (file.size > LIMITS.maxFileBytes) {
+      appendLog(`✗ ${file.name}: ${fmtBytes(file.size)} is over the ${fmtBytes(LIMITS.maxFileBytes)} per-file ceiling`);
+      continue;
+    }
+    const res = await fetch(`/api/runs/${runId}/files`, {
+      method: "PUT",
+      headers: { "x-filename": encodeURIComponent(file.name), "content-type": "application/octet-stream" },
+      body: file,
+    });
+    const body = await res.json();
+    if (!res.ok) {
+      appendLog(`✗ ${file.name}: ${body.error}`);
+      continue;
+    }
+    state.files = state.files.filter((f) => f.placedAs !== body.placedAs).concat(body);
+    state.composable = body.composable;
+    renderFiles();
+  }
+  refreshRunButton();
+}
+
+function renderFiles() {
+  $("files").innerHTML = state.files
+    .map(
+      (f) =>
+        `<li><span class="nm">${f.placedAs}</span><span class="sz">${fmtBytes(f.bytes)}</span>${f.note ? `<span class="note">↳ ${f.note}</span>` : ""}</li>`,
+    )
+    .join("");
+}
+
+function refreshRunButton() {
+  const ready = !!state.composable?.ok && !state.busy;
+  $("run").disabled = !ready;
+  if (state.busy) $("gate").textContent = "";
+  else if (state.composable && !state.composable.ok) $("gate").textContent = state.composable.reason;
+  else if (state.composable?.ok) $("gate").textContent = `ready — ${state.composable.mode}`;
+}
+
+function showArtifact(result) {
+  if (!result) return;
+  const cells = [
+    ["verdict", result.pass ? "PASS" : result.ok ? "FAIL" : "ERROR"],
+    ["time", result.pipeline ? `${result.pipeline.totalSeconds}s` : "—"],
+    ["pages", String(result.previews.length || "—")],
+    ["theme", result.theme ?? "—"],
+  ];
+  if (result.dataCoverage) {
+    const dc = result.dataCoverage;
+    cells.push(["split", dc.split.map((s) => `${s.section} ${s.rows}→${s.into}`).join(", ") || "none"]);
+    cells.push(["trimmed", dc.trimmed.map((t) => `${t.section} ${t.shown}/${t.of}`).join(", ") || "none"]);
+  }
+  if (result.reflow?.ran) cells.push(["reflow", result.reflow.kept ? "kept" : "reverted"]);
+  $("summary").innerHTML = cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $("pngs").innerHTML = result.previews.map((p, i) => `<img src="/files/${p}" alt="page ${i + 1}" loading="lazy">`).join("");
+  $("artifactLinks").innerHTML = result.html
+    ? `<a href="/files/${result.html}" target="_blank" rel="noreferrer">open brochure.html</a> · <code>${result.artifactDir}</code>`
+    : `<code>${result.artifactDir ?? "no artifact"}</code>`;
+  if (result.html) $("preview").src = `/files/${result.html}`;
+  if (result.html || result.previews.length) selectTab("artifact");
+}
+
+function selectTab(which) {
+  const isLog = which === "log";
+  $("tabLog").ariaSelected = String(isLog);
+  $("tabArtifact").ariaSelected = String(!isLog);
+  $("panelLog").classList.toggle("hidden", !isLog);
+  $("panelArtifact").classList.toggle("hidden", isLog);
+}
+
+// ------------------------------------------------------------------------------ wiring
+const drop = $("drop");
+for (const ev of ["dragenter", "dragover"]) {
+  drop.addEventListener(ev, (e) => {
+    e.preventDefault();
+    drop.classList.add("hot");
+  });
+}
+for (const ev of ["dragleave", "drop"]) {
+  drop.addEventListener(ev, () => drop.classList.remove("hot"));
+}
+// Both intake paths snapshot the FileList into an array FIRST. A FileList is live: the
+// picker's is emptied by the input.value reset below, and a DataTransfer's is only guaranteed
+// readable during the event. Passing either straight into an async upload loop means the loop
+// finds it empty and silently uploads nothing.
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  const picked = [...(e.dataTransfer?.files ?? [])];
+  if (picked.length) upload(picked);
+});
+drop.addEventListener("click", () => $("picker").click());
+drop.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") $("picker").click();
+});
+$("picker").addEventListener("change", (e) => {
+  const picked = [...(e.target.files ?? [])];
+  e.target.value = ""; // lets the same file be re-picked; empties the live FileList
+  if (picked.length) upload(picked);
+});
+
+$("run").addEventListener("click", async () => {
+  state.busy = true;
+  refreshRunButton();
+  setStatus("run", "composing…");
+  selectTab("log");
+  const res = await fetch(`/api/runs/${state.runId}/compose`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ds: $("ds").value, kind: $("kind").value }),
+  });
+  if (!res.ok) {
+    const body = await res.json();
+    setStatus("error", body.error);
+    appendLog(`✗ ${body.error}`);
+    state.busy = false;
+    refreshRunButton();
+  }
+});
+
+$("reset").addEventListener("click", () => {
+  state.sse?.close();
+  Object.assign(state, { runId: null, files: [], composable: null, sse: null, busy: false });
+  renderFiles();
+  refreshRunButton();
+  $("log").textContent = "Waiting for a run…";
+  $("uploadDir").textContent = "uploads/<runId>/";
+  setStatus("", "no run yet");
+  selectTab("log");
+});
+
+$("tabLog").addEventListener("click", () => selectTab("log"));
+$("tabArtifact").addEventListener("click", () => selectTab("artifact"));
+
+boot();
+</script>
+</body>
+</html>

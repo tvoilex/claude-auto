@@ -1,0 +1,26 @@
+{
+  "_comment": "Intake ceilings and format scope. Plain JSON because it has TWO consumers that cannot import each other: src/config.ts (resolveJsonModule) and apps/ui/server.mjs (dependency-free node:http). Duplicating them is how the UI starts accepting a file intake will reject.",
+  "maxFileBytes": 52428800,
+  "maxFilesPerRun": 100,
+  "maxRunBytes": 209715200,
+  "workerTimeoutMs": 60000,
+  "maxConcurrency": 6,
+  "maxRepairRounds": 2,
+  "textExtensions": ["pdf", "docx", "xlsx", "xlsm", "csv", "tsv", "txt", "md", "json"],
+  "imageExtensions": ["jpg", "jpeg", "png", "webp"],
+  "outOfScope": {
+    "zip": "archives are not expanded — a zip bomb and recursive intake are not worth the convenience",
+    "rar": "archives are not expanded",
+    "7z": "archives are not expanded",
+    "tar": "archives are not expanded",
+    "gz": "archives are not expanded",
+    "doc": "pre-2007 binary Word — out of scope for v1 (convert to .docx)",
+    "xls": "pre-2007 binary Excel — out of scope for v1 (convert to .xlsx)",
+    "ppt": "PowerPoint is out of scope for v1",
+    "pptx": "PowerPoint is out of scope for v1",
+    "heic": "HEIC needs a decoder — out of scope for v1 (export as JPEG)",
+    "mp4": "video is out of scope",
+    "mov": "video is out of scope",
+    "avi": "video is out of scope"
+  }
+}

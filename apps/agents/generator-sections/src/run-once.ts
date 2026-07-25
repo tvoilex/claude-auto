@@ -31,7 +31,9 @@ try {
 }
 
 try {
-  const result = await runSmart(input);
+  // Progress on stderr, one line per stage. This is what the UI server tails to feed its SSE
+  // log — stdout stays exactly one JSON object, which is the contract callers parse.
+  const result = await runSmart(input, { onLog: (line) => console.error(line) });
   emit(result);
   process.exitCode = result.ok ? 0 : 1;
 } catch (e) {

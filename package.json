@@ -12,7 +12,8 @@
     "smoke": "pnpm --filter @composer/generator-sections smoke",
     "agent": "pnpm --filter @composer/generator-sections agent",
     "typecheck": "pnpm --filter @composer/generator-sections typecheck",
-    "test": "pnpm --filter @composer/generator-sections test"
+    "test": "pnpm --filter @composer/generator-sections test",
+    "ui": "node apps/ui/server.mjs"
   },
   "dependencies": {
     "jsdom": "^25.0.1"

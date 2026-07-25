@@ -12,7 +12,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const SKILL_DIR = resolve(HERE, '..');
 export const REPO_ROOT = resolve(SKILL_DIR, '../../..'); // generator-sections -> agents -> apps -> repo root
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo', 'library', 'out']);
+// `uploads` is excluded on purpose: a dropped run directory holds a property.json too, and
+// it is addressed by EXACT path (the UI passes uploads/<runId>), never by fuzzy hint. Leaving
+// it in the walk makes every hint that used to resolve to one mock-data folder ambiguous the
+// moment somebody uses the front door — "dallas parkway" would match the record and every
+// upload of it.
+const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', '.next', '.turbo', 'library', 'out', 'uploads']);
 
 function walk(root, maxDepth, visit) {
   if (!existsSync(root)) return;
