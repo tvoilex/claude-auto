@@ -9,7 +9,13 @@
 //
 // Output JSON:
 //   { pageWpx, pageHpx, pages: [{ n, label, furniture, rectPx, padTopPx, padBottomPx,
-//       contentBottomPx, sections: [{ i, type, variant, hPx, topPx, bottomPx }] }] }
+//       contentBottomPx, sections: [{ i, type, variant, hPx, topPx, bottomPx, leafBottomPx }] }] }
+//
+// leafBottomPx is the deepest box among the section's real CONTENT leaves (filled slots and
+// images), as opposed to bottomPx, which is the section's own box. The two differ exactly when a
+// section was stamped `grow`: its box absorbs the page's free height while its content stays at the
+// top. That gap is invisible to a fill ratio and to a section-gap scan — both see a full-height box
+// — and it is the "page reads as broken" case a validator has to be able to name.
 // Exit codes: 0 ok · 2 usage/environment error.
 import { existsSync, readFileSync, writeFileSync, unlinkSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -53,6 +59,16 @@ function __msRun() {
       }
       const sections = [...p.querySelectorAll(':scope > [data-component]')].map((s, j) => {
         const b = s.getBoundingClientRect();
+        // Deepest CONTENT leaf: a filled slot (compose stamps data-role on every one) or an image.
+        // Empty slots are excluded — an unfilled placeholder is not content that occupies space.
+        let leafBottom = b.top;
+        for (const el of s.querySelectorAll('[data-role],img')) {
+          const lb = el.getBoundingClientRect();
+          if (lb.height <= 0) continue;
+          const filled = el.tagName === 'IMG' ? el.getAttribute('src') : (el.textContent || '').trim();
+          if (!filled) continue;
+          if (lb.bottom > leafBottom) leafBottom = lb.bottom;
+        }
         return {
           i: j,
           type: s.getAttribute('data-component'),
@@ -60,6 +76,7 @@ function __msRun() {
           hPx: Math.round(b.height * 10) / 10,
           topPx: Math.round((b.top - rect.top) * 10) / 10,
           bottomPx: Math.round((b.bottom - rect.top) * 10) / 10,
+          leafBottomPx: Math.round((leafBottom - rect.top) * 10) / 10,
         };
       });
       return {
@@ -125,7 +142,12 @@ if (jsonPath) { mkdirSync(dirname(jsonPath), { recursive: true }); writeFileSync
 
 console.log(`section measurement — ${pages.length} page(s):`);
 for (const p of pages) {
-  const parts = p.sections.map((s) => `${s.type}/${s.variant} ${s.hPx}px`).join(' + ');
+  const parts = p.sections
+    .map((s) => {
+      const slack = s.leafBottomPx != null ? Math.round(s.bottomPx - s.leafBottomPx) : 0;
+      return `${s.type}/${s.variant} ${s.hPx}px${slack > 40 ? ` (${slack}px empty inside)` : ''}`;
+    })
+    .join(' + ');
   console.log(`  p${p.n}${p.label ? ` (${p.label})` : ''}: ${parts || (p.furniture ? `furniture:${p.furniture}` : 'no sections')}`);
 }
 if (jsonPath) console.log(`  wrote ${jsonPath}`);

@@ -24,7 +24,7 @@ export interface SectionsJson {
     padTopPx: number;
     padBottomPx: number;
     contentBottomPx: number;
-    sections: { i: number; type: string; variant: string; hPx: number; topPx: number; bottomPx: number }[];
+    sections: { i: number; type: string; variant: string; hPx: number; topPx: number; bottomPx: number; leafBottomPx?: number }[];
   }[];
 }
 
@@ -171,17 +171,39 @@ export function auditGeometry({ quality, sections, pages }: GeometryInput): { fi
           });
         }
       }
-      // Below the last section, down to where content may legitimately reach.
-      const tail = usableBottom - ordered[ordered.length - 1]!.bottomPx;
+      // Inside a section: the gap between its box and its deepest CONTENT leaf. Non-zero only for a
+      // grown section, which is precisely the case a fill ratio and a box-gap scan both call full.
+      for (const section of ordered) {
+        if (section.leafBottomPx == null) continue;
+        const inside = section.bottomPx - section.leafBottomPx;
+        if (inside > BLANK_RUN_PX) {
+          findings.push({
+            kind: "BLANK_RUN",
+            severity: "warn",
+            page: page.n,
+            sectionIndex: section.i,
+            sectionType: section.type,
+            variant: section.variant,
+            detail: `${where}: the ${section.type} section's box runs ${Math.round(inside)}px (${(inside / 96).toFixed(1)}in) past its own content — it fills the page's height without filling the page`,
+            fix: "swap-variant",
+            measured: { insidePx: Math.round(inside), thresholdPx: BLANK_RUN_PX },
+          });
+        }
+      }
+
+      // Below the last section, down to where content may legitimately reach. Measured from the
+      // deepest leaf when we have it, so a grown final section cannot hide the tail either.
+      const last = ordered[ordered.length - 1]!;
+      const tail = usableBottom - Math.min(last.bottomPx, last.leafBottomPx ?? last.bottomPx);
       if (tail > BLANK_RUN_PX) {
         findings.push({
           kind: "BLANK_RUN",
           severity: "warn",
           page: page.n,
-          sectionIndex: ordered[ordered.length - 1]!.i,
-          sectionType: ordered[ordered.length - 1]!.type,
-          variant: ordered[ordered.length - 1]!.variant,
-          detail: `${where}: ${Math.round(tail)}px (${(tail / 96).toFixed(1)}in) of empty page below the last section (${ordered[ordered.length - 1]!.type})`,
+          sectionIndex: last.i,
+          sectionType: last.type,
+          variant: last.variant,
+          detail: `${where}: ${Math.round(tail)}px (${(tail / 96).toFixed(1)}in) of empty page below the last section (${last.type})`,
           fix: "grow-section",
           measured: { tailPx: Math.round(tail), thresholdPx: BLANK_RUN_PX },
         });

@@ -237,6 +237,8 @@ export interface ProvenanceEntry {
 
 /** The canonical record plus everything needed to audit it. `record` is a data.json. */
 export interface Dossier {
+  /** Where the sources live — becomes the record's baseDir, so relative image paths resolve. */
+  uploadDir?: string;
   /** Canonical data.json — validated by lib-spec's rules before it is written. */
   record: Record<string, unknown>;
   /** field path → provenance. Not read by the planner; it makes the audit possible. */

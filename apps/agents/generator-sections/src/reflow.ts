@@ -110,15 +110,17 @@ export async function runReflow(outDir: string, deps: ReflowDeps): Promise<Reflo
     return outcome;
   }
 
-  // Stamp grow on still-sparse pages: prefer the page's last media-bearing section (photo
-  // boxes absorb height gracefully); never on bleed pages.
+  // Stamp grow ONLY on a media-bearing section: a photo box absorbs height gracefully, so the page
+  // genuinely fills. Growing a text or table section instead just makes its BOX taller with the
+  // content still at the top — which reads as a hole while measuring as a full page, hiding the
+  // under-fill from the quality gate, from validate_artifact and from nothing else. An honest 55%
+  // warning beats a fake 91%.
   const grows: string[] = [];
   packed.pages.forEach((pageSections, i) => {
     const fill = packed.fills[i]!;
     if (fill >= GROW_BELOW / 0.85 || pageSections.some((s) => s.bleed)) return;
-    const target =
-      [...pageSections].reverse().find((s) => Object.keys(s.content).some((r) => r.startsWith("media."))) ??
-      pageSections[pageSections.length - 1]!;
+    const target = [...pageSections].reverse().find((s) => Object.keys(s.content).some((r) => r.startsWith("media.")));
+    if (!target) return;
     target.grow = true;
     grows.push(`${target.type}/${target.variant} (page ${coverPages + i + 1})`);
   });

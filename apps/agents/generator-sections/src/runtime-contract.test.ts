@@ -198,6 +198,49 @@ describe("langgraph runtime contract", () => {
     expect(out.envelopes).toEqual(["PROVIDER_ERROR:flaky:provider exploded"]);
   });
 
+  it("does NOT run a deferred fan-in for a branch that ended in the error handler", async () => {
+    // The one that cost real debugging time: a state update returned by an errorHandler lands in
+    // state, but the branch never traverses worker→fold, so a deferred fold is never scheduled and
+    // the synthesized envelope is written where nobody reads it. The file then vanishes from BOTH
+    // the record and the skip list — the worst possible symptom. The fix is for the handler to
+    // return a Command routing to the fan-in, which the second half of this test pins.
+    const State = new StateSchema({
+      files: z.array(z.string()).default([]),
+      envelopes: concat(z.array(z.string()).default([])),
+      folded: z.string().default("(fold never ran)"),
+    });
+    type S = typeof State.State;
+
+    const build = (handlerRoutes: boolean) =>
+      new StateGraph(State)
+        .addNode(
+          "worker",
+          (s: { file?: string }) => {
+            if (s.file === "bad") throw new Error("dead");
+            return { envelopes: [`ok:${s.file}`] };
+          },
+          {
+            retryPolicy: { maxAttempts: 1, initialInterval: 1, jitter: false, retryOn: () => true, logWarning: false },
+            errorHandler: (input: unknown) =>
+              handlerRoutes
+                ? new Command({ goto: "fold", update: { envelopes: [`err:${(input as { file?: string }).file}`] } })
+                : { envelopes: [`err:${(input as { file?: string }).file}`] },
+          },
+        )
+        .addNode("fold", (s: S) => ({ folded: [...s.envelopes].sort().join(",") }), { defer: true })
+        .addConditionalEdges(START, (s: S) => s.files.map((file) => new Send("worker", { file })), ["worker"])
+        .addEdge("worker", "fold")
+        .addEdge("fold", END)
+        .compile();
+
+    const plain = await build(false).invoke({ files: ["bad"] });
+    expect(plain.folded).toBe("(fold never ran)");
+    expect(plain.envelopes).toEqual(["err:bad"]); // written, but nothing consumed it
+
+    const routed = await build(true).invoke({ files: ["good", "bad"] });
+    expect(routed.folded).toBe("err:bad,ok:good");
+  });
+
   it("resumes a crashed thread with invoke(null, config) without re-running earlier nodes", async () => {
     const State = new StateSchema({ steps: concat(z.array(z.string()).default([])) });
 

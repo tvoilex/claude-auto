@@ -2,7 +2,11 @@
 // opposite of the flat ReAct loop this replaces: the model no longer decides WHETHER to compose,
 // only what to compose from, how to repair it, and how to describe it.
 //
-//   START → interpret → compose → validate ⇄ repair → finalize → report → END
+//   START → interpret → [intake → persist] → compose → validate ⇄ repair → finalize → report → END
+//
+// The intake branch engages only when the run was given a PILE rather than a record: triage, two
+// modality lanes fanning out per file, a fold per lane, reconcile, and persist_dossier as the hard
+// gate. A run driven by a hint or an existing data.json skips it entirely.
 //
 // Why not two more tools on the old loop: 40 uploaded files means 40 tool results in one message
 // list, per-file work is embarrassingly parallel but a ReAct loop serialises it, and a repair
@@ -12,11 +16,13 @@
 // The repair cycle is bounded twice over: MAX_REPAIR_ROUNDS caps the rounds, and keep-better means
 // a round that makes the artifact worse is discarded rather than built upon — the same discipline
 // reflow.ts already follows, against the same single score.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HumanMessage } from "@langchain/core/messages";
 import { Command, END, START, StateGraph } from "@langchain/langgraph";
-import { MAX_REPAIR_ROUNDS } from "./config";
+import { ARTIFACTS_DIR, MAX_REPAIR_ROUNDS } from "./config";
+import { runIntake, type IntakeDeps } from "./intake/graph";
+import { persistDossier } from "./intake/persist";
 import { interpretRequest } from "./interpret";
 import { logEvent, newRunId, runLog } from "./log";
 import { proposeRepair, pruneImpossibleOps } from "./repair/diff";
@@ -42,6 +48,8 @@ export interface GraphDeps {
   propose?: NonNullable<Parameters<typeof proposeRepair>[2]>["propose"];
   /** Skip Chrome's per-section measurement (unit tests, no-Chrome environments). */
   measure?: boolean;
+  /** Seams for the intake lanes (triage, the text worker's structurer, the vision call). */
+  intake?: IntakeDeps;
 }
 
 const readJson = <T>(path: string): T | null => {
@@ -72,6 +80,47 @@ export function buildGraph(deps: GraphDeps = {}) {
       };
     }
     return { runId, intent };
+  };
+
+  // ------------------------------------------------------------------------------- intake
+  // Reads an arbitrary pile into the canonical record. Everything expensive happens here, which is
+  // why the checkpointer matters: re-reading 60 PDFs is the thing we most need never to repeat.
+  const intakeNode = async (state: State, runtime: unknown) => {
+    const log = runLog();
+    const done = log.node("intake", runtime);
+    const uploadDir = state.intent!.data!;
+    const { dossier, assumptions, skipped, triaged } = await runIntake(uploadDir, deps.intake ?? {});
+    done({
+      event: "intake.done",
+      message: `intake: ${dossier.sources.length} source(s) read, ${skipped.length} skipped, ${assumptions.length} assumption(s)`,
+      sources: dossier.sources.length,
+      skipped: skipped.length,
+    });
+    return { dossier, assumptions, skipped, triaged, sources: [] };
+  };
+
+  // The hard gate: a malformed record fails HERE with a field name, not as a half-empty brochure.
+  const persistNode = async (state: State, runtime: unknown) => {
+    const log = runLog();
+    const done = log.node("persist_dossier", runtime);
+    const dossier = state.dossier!;
+    // The record lands in the run's own directory, which is also where the artifact will go.
+    const artifactDir = state.intent!.out ?? join(ARTIFACTS_DIR, state.runId || "run");
+    const persisted = await persistDossier({ ...dossier, uploadDir: dossier.uploadDir }, artifactDir);
+    done({
+      event: "persist.exit",
+      message: persisted.ok ? `persist: ${persisted.inventory ?? "record validated"}` : `persist: FAILED — ${persisted.errors.join("; ")}`,
+      ok: persisted.ok,
+    });
+    if (!persisted.ok) {
+      // Zero usable data is an OUTCOME, not a crash: the report says which sources were skipped and
+      // why, and the run ends ok:true / pass:false.
+      return {
+        fatal: `the pile did not yield a valid property record — ${persisted.errors.join("; ")}`,
+      };
+    }
+    // Compose from the canonical record we just wrote, into the same directory.
+    return { intent: { ...state.intent!, data: persisted.dataPath, out: artifactDir } };
   };
 
   // ------------------------------------------------------------------------------ compose
@@ -253,7 +302,12 @@ export function buildGraph(deps: GraphDeps = {}) {
   // ---- routing ------------------------------------------------------------------------
   // A fatal problem skips straight to the report: a run that could not compose still owes the
   // caller a structured explanation, not a thrown error.
-  const afterInterpret = (state: State) => (state.fatal ? "report" : "compose");
+  const afterInterpret = (state: State) => {
+    if (state.fatal) return "report";
+    // A directory of dropped files needs reading; a hint or a data.json does not.
+    return needsIntake(state.intent) ? "intake" : "compose";
+  };
+  const afterPersist = (state: State) => (state.fatal ? "report" : "compose");
   const afterCompose = (state: State) => (state.fatal ? "report" : "validate");
   const afterValidate = (state: State) => {
     if (!state.validation || state.validation.pass) return "finalize";
@@ -271,13 +325,17 @@ export function buildGraph(deps: GraphDeps = {}) {
 
   return new StateGraph(AgentState)
     .addNode("interpret", interpretNode)
+    .addNode("intake", intakeNode)
+    .addNode("persist_dossier", persistNode)
     .addNode("compose", composeNode)
     .addNode("validate", validateNode)
     .addNode("repair", repairNode, { ends: ["compose", "finalize"] })
     .addNode("finalize", finalizeNode)
     .addNode("report", reportNode)
     .addEdge(START, "interpret")
-    .addConditionalEdges("interpret", afterInterpret, ["compose", "report"])
+    .addConditionalEdges("interpret", afterInterpret, ["intake", "compose", "report"])
+    .addEdge("intake", "persist_dossier")
+    .addConditionalEdges("persist_dossier", afterPersist, ["compose", "report"])
     .addConditionalEdges("compose", afterCompose, ["validate", "report"])
     .addConditionalEdges("validate", afterValidate, ["repair", "finalize"])
     .addEdge("finalize", "report")
@@ -300,6 +358,24 @@ function summarizeValidation(validation: ValidationReport): NonNullable<ComposeR
       fix: f.fix,
     })),
   };
+}
+
+/**
+ * Does this run need intake?
+ *
+ * Only a DIRECTORY of dropped files does. A fuzzy hint resolves through the existing (tested)
+ * mock-data path, and a canonical data.json is already our format — running intake over either
+ * would replace a known-good extraction with a guess.
+ */
+export function needsIntake(intent: ComposeIntent | null): boolean {
+  if (!intent?.data || intent.planPath) return false;
+  try {
+    if (!existsSync(intent.data) || !statSync(intent.data).isDirectory()) return false;
+  } catch {
+    return false;
+  }
+  // A raw property.json folder is mock-data's shape: normalize.mjs owns it, as it always has.
+  return !existsSync(join(intent.data, "property.json"));
 }
 
 /** The graph's initial state for a natural-language request. */
