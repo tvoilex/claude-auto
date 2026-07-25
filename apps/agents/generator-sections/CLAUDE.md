@@ -104,6 +104,21 @@ field in the summary and the unread sources in `dataNotes`. It used to report `s
 exit 2, "the tool errored out" — which sends the next person debugging the machine instead of adding
 a property name to a spreadsheet.
 
+**A span has an id, and its meta is on both ends.** `RunLog.node(name, runtime, meta)` stamps a
+`spanId` on the entry and the exit, and the lane worker passes `{sourceId, lane}` so both ends name
+the file. Sixteen workers fanning out emit sixteen identical `image-worker…` entries; without the id
+there is no way to know which exit closed which entry, so no way to know that six overlapped or which
+file the seven-second one was reading. `src/event-channel.ts` forwards every record to **fd 3** when
+the parent opened one (the UI does; the CLI does not, and the first write closes the channel for
+good) — the live twin of `agent.jsonl`, with stdout and stderr left alone.
+
+**A progress display must not claim work is happening.** The UI's five-stage story advances only on
+real events — a worker closed, the record was written, the last page rendered. A stage whose work the
+run will never do says so rather than spinning, and durations shown anywhere come from measured
+timestamps at BOTH ends: reconstructing an end as start + a duration rounded to hundredths made two
+sequential pipeline stages overlap, and the chart then reported two concurrent agents where there was
+one.
+
 **One definition of "too empty".** `quality_check.mjs` owns `FILL_MIN`; `validate/whitespace.ts`
 READS it out of that file rather than declaring a second one. The audit's separate job is the
 contiguous hole a ratio cannot see — including inside a `grow`n section, which is why

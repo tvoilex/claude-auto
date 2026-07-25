@@ -80,6 +80,7 @@ ok("an out-of-scope format uploads with an explicit note", zipRes.status === 201
 
 // ---- compose, streaming ----------------------------------------------------------------
 const lines = [];
+const spanFrames = [];
 let done = null;
 const streamDone = (async () => {
   const res = await fetch(`${BASE}/api/runs/${runId}/events`);
@@ -97,6 +98,7 @@ const streamDone = (async () => {
       if (!data) continue;
       const msg = JSON.parse(data.slice(6));
       if (msg.type === "log") lines.push(msg.line);
+      if (msg.type === "span") spanFrames.push(msg.span);
       if (msg.type === "done" || msg.type === "error") {
         done = msg;
         reader.cancel();
@@ -115,6 +117,34 @@ ok("POST compose accepted", composeRes.status === 202, JSON.stringify(await comp
 
 await Promise.race([streamDone, new Promise((r) => setTimeout(r, 240_000))]);
 ok(`SSE streamed live progress (${lines.length} lines)`, lines.length > 5, lines.slice(0, 2).join(" / "));
+// ---- the lifetime feed ------------------------------------------------------------------
+// The timeline and the progress story both read these. They arrive on fd 3 from the run itself, so
+// an empty feed means the page would draw a blank chart while the log scrolled past — the exact
+// mismatch a green HTTP test used to hide.
+ok(`SSE carried span frames (${spanFrames.length})`, spanFrames.length > 5, [...new Set(spanFrames.map((s) => s.node))].join(", "));
+ok(
+  "every span pairs an entry with an exit",
+  spanFrames.length > 0 && spanFrames.every((s) => s.id && typeof s.startMs === "number"),
+);
+const state = await (await fetch(`${BASE}/api/runs/${runId}/state`)).json();
+const closed = (state.spans ?? []).filter((s) => s.endMs != null);
+ok(
+  `GET /state replays the timeline for a reloaded tab (${state.spans?.length ?? 0} spans)`,
+  closed.length > 5 && closed.every((s) => s.durationMs >= 0 && s.endMs >= s.startMs),
+);
+ok(
+  "the pipeline's own stages are in the feed, not a hole in it",
+  (state.spans ?? []).some((s) => s.phase === "pipeline" && s.node === "compose"),
+  (state.spans ?? []).filter((s) => s.phase === "pipeline").map((s) => s.node).join(" → "),
+);
+ok(
+  `timeline stats are computed, not guessed (wall ${state.timeline?.wallMs}ms, peak ${state.timeline?.peakConcurrency})`,
+  state.timeline?.wallMs > 0 && state.timeline?.peakConcurrency >= 1 && state.timeline?.agentMs > 0,
+);
+ok(
+  "no span outlives the run it belongs to",
+  (state.spans ?? []).every((s) => s.endMs == null || s.endMs <= state.timeline.wallMs),
+);
 ok(
   "compose reached a PASS verdict through the UI",
   done?.type === "done" && done.status === "pass",

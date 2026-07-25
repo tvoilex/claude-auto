@@ -35,6 +35,24 @@ export async function runSectionsPipeline(input: RunSectionsInput, runtime?: unk
   const done = timed();
   const result = await runSmart(composeInput, {
     onLog: (line) => logEvent({ event: "pipeline.stage", node: "compose", message: line, level: "debug" }),
+    // The same boundary, structured and carrying `runtime` — so it reaches the live event channel
+    // rather than only agent.jsonl. Without it the pipeline is a 13-second hole in the timeline,
+    // which is most of the run: the part a reader most wants to see broken down.
+    onStage: ({ name, secs, ok, startedAtMs, running }) =>
+      logEvent(
+        running
+          ? { event: "stage.enter", node: name, group: "compose", startedAtMs, level: "debug", message: `${name}…` }
+          : {
+              event: "stage.exit",
+              node: name,
+              group: "compose",
+              startedAtMs,
+              durationMs: Math.round((secs ?? 0) * 1000),
+              level: ok ? "info" : "warn",
+              message: `${name}: ${ok ? "✓" : "✗"} in ${(secs ?? 0).toFixed(1)}s`,
+            },
+        runtime,
+      ),
     ...(brief ? { brief } : {}),
   });
   logEvent(

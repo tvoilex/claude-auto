@@ -6,6 +6,7 @@
 //
 // stdout: exactly one ComposeReport JSON. stderr: one progress line per node/stage.
 // Exit: 0 pass · 1 fail · 2 error/usage · 3 needs_input.
+import { forwardEvent } from "./event-channel";
 import { newRunId } from "./log";
 import type { ComposeReport } from "./report";
 import { runAgent } from "./run-agent";
@@ -68,6 +69,10 @@ try {
   const report = await runAgent(input.request ?? "", {
     runId,
     onLog: (line) => console.error(line),
+    // Every structured record the run emits, forwarded live on fd 3 for whoever spawned us. The
+    // subgraph namespace rides along: it is how a worker is known to belong to the intake fan-out
+    // rather than to the backbone.
+    onEvent: (record, namespace) => forwardEvent(namespace.length ? { ...record, ns: namespace } : record),
     ...(intent ? { deps: { interpret: async () => intent } } : {}),
   });
   process.stdout.write(JSON.stringify(report));

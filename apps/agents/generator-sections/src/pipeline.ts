@@ -22,6 +22,15 @@ import type { DataJson, Kind, PlanContext, PlanReport } from "./planner/types";
 import { runReflow, type ReflowOutcome } from "./reflow";
 import { runNode, type SpawnResult } from "./spawn";
 
+/**
+ * One completed pipeline stage: the seconds it took AND the instant it began.
+ *
+ * The start is reported rather than inferred. Subtracting a duration rounded to hundredths from the
+ * completion time puts the start a few milliseconds early, which makes two strictly sequential stages
+ * overlap — and a chart that adds those up reports two agents running at once where there was one.
+ */
+export type StageReport = (stage: { name: string; startedAtMs: number; running?: boolean; secs?: number; ok?: boolean }) => void;
+
 export interface SmartComposeInput {
   data?: string;
   ds?: string;
@@ -109,7 +118,7 @@ export function defaultOutDir(dataHint: string, dsHint: string): string {
 
 export async function runSmartPipeline(
   input: SmartComposeInput,
-  deps: { judgeFn?: JudgeFn; onLog?: (line: string) => void } = {},
+  deps: { judgeFn?: JudgeFn; onLog?: (line: string) => void; onStage?: StageReport } = {},
 ): Promise<SmartComposeResult> {
   const t0 = Date.now();
   const stages: PipelineStage[] = [];
@@ -120,6 +129,13 @@ export async function runSmartPipeline(
   // is happening in real time instead of only seeing the full report once the run finishes. This is
   // additive — it never touches `log`, so the returned `report` (and its determinism) is unchanged.
   const emit = (line: string): void => deps.onLog?.(line);
+  // The same stage boundary, structured. onLog gets a sentence for a human; this gets the measured
+  // seconds, so a caller can draw the 13 seconds of pipeline instead of leaving a hole in the chart
+  // where the longest part of the run happened.
+  const stage = (name: string, secs: number, ok: boolean, startedAtMs: number): void => deps.onStage?.({ name, secs, ok, startedAtMs });
+  // The other boundary. A stage that only reports on completion is invisible while it runs, and
+  // `compose` and `pngs` are four seconds each: a live chart would sit empty through most of a run.
+  const stageStarted = (name: string, startedAtMs: number): void => deps.onStage?.({ name, startedAtMs, running: true });
 
   const result: SmartComposeResult = {
     ok: false,
@@ -143,8 +159,11 @@ export async function runSmartPipeline(
 
   const runStage = async (name: string, script: string, args: string[]): Promise<SpawnResult> => {
     emit(`▶ ${name}…`);
+    const startedAtMs = Date.now();
+    stageStarted(name, startedAtMs);
     const r = await runNode(script, args, { cwd: REPO_ROOT });
     stages.push({ name, script: basename(script), secs: r.secs, ok: r.code === 0, exit: r.code });
+    stage(name, r.secs, r.code === 0, startedAtMs);
     const out = `${r.stdout}${r.stderr}`.trimEnd();
     if (out) log.push(out.split("\n").map((l) => `  ${l}`).join("\n"));
     const summary = `  ── ${name}: ${r.code === 0 ? "✓" : `✗ (exit ${r.code ?? "spawn"})`} in ${r.secs.toFixed(1)}s`;
@@ -154,8 +173,9 @@ export async function runSmartPipeline(
     return r;
   };
 
-  const recordInternal = (name: string, secs: number, ok: boolean) => {
+  const recordInternal = (name: string, secs: number, ok: boolean, startedAtMs: number) => {
     stages.push({ name, script: `internal:${name}`, secs: +secs.toFixed(2), ok, exit: ok ? 0 : 1 });
+    stage(name, secs, ok, startedAtMs);
     emit(`── ${name}: ${ok ? "✓" : "✗"} in ${secs.toFixed(1)}s`);
   };
 
@@ -232,10 +252,10 @@ export async function runSmartPipeline(
         writeFileSync(planJson, JSON.stringify(planned.plan, null, 2));
         writeFileSync(planReportJson, JSON.stringify(planned.report, null, 2));
         result.planReport = planned.report;
-        recordInternal("plan", (Date.now() - p0) / 1000, true);
+        recordInternal("plan", (Date.now() - p0) / 1000, true, p0);
         log.push(planLogLines(planned.report, planned.swaps).join("\n"));
       } catch (e) {
-        recordInternal("plan", (Date.now() - p0) / 1000, false);
+        recordInternal("plan", (Date.now() - p0) / 1000, false, p0);
         result.error = `planner: ${e instanceof Error ? e.message : String(e)}`;
         return finish();
       }
@@ -281,7 +301,7 @@ export async function runSmartPipeline(
     if (quality.code === 0) {
       const r0 = Date.now();
       result.reflow = await runReflow(outDir, { runStage });
-      recordInternal("reflow", (Date.now() - r0) / 1000, true);
+      recordInternal("reflow", (Date.now() - r0) / 1000, true, r0);
       if (result.reflow.ran) {
         log.push(
           `  reflow: ${result.reflow.kept ? "KEPT" : "reverted"} — fills ${result.reflow.fillBefore.join("/")} → ${result.reflow.fillAfter.join("/")}${result.reflow.notes.length ? ` · ${result.reflow.notes.join(" · ")}` : ""}`,

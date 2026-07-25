@@ -67,7 +67,9 @@ function buildLane(lane: "text" | "image", deps: IntakeDeps) {
   const worker = async (input: { file?: SourceFile; triaged?: TriagedSource }, runtime: unknown) => {
     const file = input.file!;
     const log = runLog();
-    const done = log.node(`${lane}-worker`, runtime);
+    // The sourceId goes on BOTH ends of the span: a fan-out of sixteen workers is otherwise sixteen
+    // indistinguishable entries, and which file a 7-second worker was reading is the whole question.
+    const done = log.node(`${lane}-worker`, runtime, { sourceId: file.sourceId, lane });
     const result =
       lane === "text" ? await runTextWorker(file, input.triaged, deps.text ?? {}) : await runImageWorker(file, deps.image ?? {});
     done({

@@ -688,6 +688,26 @@ The lesson worth keeping: a keyless suite cannot test what a model does at a bou
 test what we do with what a model returns — so the boundary has to be repairable, and every repair has
 to be visible in the envelope it repaired.
 
+## Watching it work
+
+Two views of one event stream, added after the first live runs made it obvious that "the log scrolled
+past" is not a description of what a fan-out did.
+
+- **The progress story** — five stages a person recognises, each settling into a real number. Driven
+  entirely by run events; a stage that cannot happen says so instead of animating.
+- **The Agents timeline** — a bar per node and per per-file worker, the concurrency ribbon above,
+  click-a-phase zoom, and wall-clock/agent-time/peak-concurrency computed from the spans.
+
+The mechanism is small: `RunLog.node()` stamps a `spanId` on both ends of every node, the lane worker
+adds its `sourceId`, and `event-channel.ts` forwards each record to fd 3 for whoever spawned the run.
+The server pairs them, so a tab that opens late sees the same picture as one that watched throughout.
+
+Both views cost three bugs worth remembering, all the same shape as the rest of this document — a
+picture that was plausible and wrong. A bar width computed on the offset scale looked right at full
+zoom and lied the moment the axis moved; an end reconstructed from a duration rounded to hundredths
+made two strictly sequential scripts overlap, so the headline "peak concurrent" read 2 where it was 1;
+and a "not needed" label shown before any event had arrived told the truth about the wrong pile.
+
 ## Where things are
 
 ```

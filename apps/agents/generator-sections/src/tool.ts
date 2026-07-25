@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ContentBrief } from "./brief/types";
 import { CANDIDATES_DEFAULT, describeModel } from "./config";
 import { makeJudge, runWithCandidates } from "./judge";
-import { runSmartPipeline, type SmartComposeInput, type SmartComposeResult } from "./pipeline";
+import { runSmartPipeline, type SmartComposeInput, type SmartComposeResult, type StageReport } from "./pipeline";
 import { emitProgress } from "./progress";
 
 const composeSchema = z
@@ -60,6 +60,8 @@ export interface RunSmartOptions {
   onLog?: (line: string) => void;
   /** select_content's constraints. Absent → the planner behaves exactly as it always has. */
   brief?: ContentBrief | null;
+  /** Structured stage boundaries, for a caller drawing the run rather than printing it. */
+  onStage?: StageReport;
 }
 
 /** LLM-free core with the judge as its one injectable seam — smoke drives it with none. */
@@ -69,10 +71,10 @@ export async function runSmart(input: ComposeSmartInput, opts: RunSmartOptions =
   const { provider, model } = describeModel();
   if (n >= 2) {
     opts.onLog?.(`model: ${provider}/${model} — vision judge over ${n} candidates`);
-    return runWithCandidates(pipelineInput, n, makeJudge(), { onLog: opts.onLog });
+    return runWithCandidates(pipelineInput, n, makeJudge(), { onLog: opts.onLog, ...(opts.onStage ? { onStage: opts.onStage } : {}) });
   }
   opts.onLog?.(`model: none — LLM-free compose (${provider}/${model} would judge if candidates≥2)`);
-  return runSmartPipeline(pipelineInput, { onLog: opts.onLog });
+  return runSmartPipeline(pipelineInput, { onLog: opts.onLog, ...(opts.onStage ? { onStage: opts.onStage } : {}) });
 }
 
 // When the agent drives the run, forward the pipeline's per-stage progress to the ambient sink

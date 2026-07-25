@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { HumanMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { makeModel } from "./config";
-import { defaultOutDir, runSmartPipeline, type JudgeFn, type SmartComposeInput, type SmartComposeResult } from "./pipeline";
+import { defaultOutDir, runSmartPipeline, type JudgeFn, type SmartComposeInput, type SmartComposeResult, type StageReport } from "./pipeline";
 
 const MAX_PAGES_PER_CANDIDATE = 6;
 
@@ -53,7 +53,7 @@ export async function runWithCandidates(
   input: SmartComposeInput,
   n: number,
   judgeFn: JudgeFn,
-  deps: { onLog?: (line: string) => void } = {},
+  deps: { onLog?: (line: string) => void; onStage?: StageReport } = {},
 ): Promise<SmartComposeResult> {
   const count = Math.max(2, Math.min(4, n));
   // Resolve the shared out dir ONCE so every candidate composes with the same relative
@@ -65,7 +65,7 @@ export async function runWithCandidates(
   for (let i = 0; i < count; i++) {
     const seed = i === 0 ? input.seed : baseSeed! + i;
     const onLog = deps.onLog && ((line: string) => deps.onLog!(`[candidate ${i + 1}/${count}] ${line}`));
-    const result = await runSmartPipeline({ ...input, out: outDir, seed }, { onLog });
+    const result = await runSmartPipeline({ ...input, out: outDir, seed }, { onLog, ...(deps.onStage ? { onStage: deps.onStage } : {}) });
     if (!result.ok || !result.planReport) {
       // A broken candidate run ends the tournament — relay the failure as-is.
       if (i === 0) return result;

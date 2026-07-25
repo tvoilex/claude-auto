@@ -61,6 +61,125 @@
   .tabs{display:flex;gap:6px;margin-bottom:10px}
   .tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
   .hidden{display:none}
+
+
+  /* ------------------------------------------------------------------ the progress story
+     Five stages, in the words someone who dropped a pile would use. Each one advances because
+     the RUN said so — a worker finished, the record was written — never on a timer: a spinner
+     that keeps spinning through a dead stage is the one thing a progress display must not do. */
+  #narrator{display:none;margin:0 0 16px}
+  #narrator.on{display:block}
+  #narrator h2{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+  .stages{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;position:relative}
+  @media (max-width:1080px){ .stages{grid-template-columns:repeat(3,1fr)} }
+  @media (max-width:640px){ .stages{grid-template-columns:repeat(2,1fr)} }
+  .stg{position:relative;border:1px solid var(--line);border-radius:10px;padding:10px 10px 11px;
+    background:var(--panel);transition:border-color .3s,background .3s,opacity .3s;min-width:0}
+  .stg .scene{display:block;width:100%;height:46px;margin-bottom:7px;overflow:visible}
+  .stg .ttl{font-size:11.5px;font-weight:600;line-height:1.25;letter-spacing:-.005em}
+  .stg .sub{margin-top:3px;font-size:10.5px;color:var(--muted);line-height:1.35;min-height:2.4em;
+    overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  /* pending: present, but plainly not started */
+  .stg[data-state=pending]{opacity:.5}
+  .stg[data-state=pending] .art{stroke:var(--muted);fill:none}
+  /* active: the one thing happening, and it says so loudly */
+  .stg[data-state=active]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+  .stg[data-state=active]::after{content:"";position:absolute;inset:-1px;border-radius:10px;pointer-events:none;
+    border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);animation:breathe 1.9s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.25}50%{opacity:.9}}
+  .stg[data-state=done]{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+  .stg[data-state=done] .ttl::after{content:" ✓";color:var(--accent)}
+  .stg[data-state=skipped]{opacity:.55;border-style:dashed}
+  .stg[data-state=failed]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel))}
+  .stg[data-state=failed] .art{stroke:var(--bad)}
+  .art{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .art.fill{fill:color-mix(in srgb,var(--accent) 18%,transparent);stroke:var(--accent)}
+  .dim{stroke:color-mix(in srgb,var(--muted) 55%,transparent)}
+
+  /* Each scene animates ONLY while its stage is the active one. */
+  .stg[data-state=active] .sweep{animation:sweep 1.8s ease-in-out infinite}
+  @keyframes sweep{0%{transform:translateY(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(26px);opacity:0}}
+  .stg[data-state=active] .pupil{animation:look 2.2s ease-in-out infinite}
+  @keyframes look{0%,100%{transform:translateX(-1.6px)}45%{transform:translateX(1.6px)}}
+  .stg[data-state=active] .antenna{animation:nod 2.2s ease-in-out infinite}
+  @keyframes nod{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  .stg[data-state=active] .glyph{animation:read 1.5s linear infinite}
+  @keyframes read{0%{transform:translateX(0);opacity:0}20%{opacity:.9}80%{opacity:.9}100%{transform:translateX(-14px);opacity:0}}
+  .stg[data-state=active] .frag{animation:settle 2.1s cubic-bezier(.34,1.4,.64,1) infinite}
+  @keyframes settle{0%{transform:translate(16px,-9px) scale(.6);opacity:0}
+                    35%{opacity:1}70%,100%{transform:translate(0,0) scale(1);opacity:1}}
+  .stg[data-state=active] .block{animation:drop 2.4s cubic-bezier(.3,1.3,.6,1) infinite}
+  @keyframes drop{0%{transform:translateY(-8px);opacity:0}30%{opacity:1}75%,100%{transform:translateY(0);opacity:1}}
+  .stg[data-state=active] .lens{animation:hunt 2.6s ease-in-out infinite}
+  @keyframes hunt{0%,100%{transform:translate(0,0)}25%{transform:translate(15px,4px)}
+                  50%{transform:translate(7px,11px)}75%{transform:translate(20px,9px)}}
+  /* The dash must be LONGER than the path, or a "hidden" tick shows its tail. */
+  .tick{stroke-dasharray:26;stroke-dashoffset:26}
+  .stg[data-state=done] .tick{animation:draw .55s ease-out .1s forwards}
+  @keyframes draw{from{stroke-dashoffset:26}to{stroke-dashoffset:0}}
+  /* Staggers, so the pieces arrive one after another rather than as a single lump. */
+  .d1{animation-delay:.15s!important} .d2{animation-delay:.3s!important} .d3{animation-delay:.45s!important}
+  .d4{animation-delay:.6s!important} .d5{animation-delay:.75s!important}
+  @media (prefers-reduced-motion: reduce){
+    .stg *,.stg::after{animation:none!important}
+    .stg[data-state=active]{outline:2px solid var(--accent);outline-offset:-1px}
+    .tick{stroke-dashoffset:0}
+  }
+
+  /* ---------------------------------------------------- the agent lifetime timeline
+     One row per node or per file-worker, positioned on a shared time axis. Every length
+     on screen is a measured duration: nothing here is nominal or decorative. */
+  #tlStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 12px}
+  #tlStats div{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:color-mix(in srgb,var(--ink) 2%,transparent)}
+  #tlStats dt{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+  #tlStats dd{margin:2px 0 0;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  #tlStats dd small{font-size:11px;color:var(--muted);font-variant-numeric:normal}
+
+  .tl-wrap{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+  .tl-ribbon{display:block;width:100%;height:38px;background:color-mix(in srgb,var(--ink) 3%,transparent);
+    border-bottom:1px solid var(--line)}
+  .tl-axis{position:relative;height:17px;border-bottom:1px solid var(--line);
+    background:color-mix(in srgb,var(--ink) 3%,transparent)}
+  .tl-axis span{position:absolute;top:2px;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;
+    color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tl-rows{max-height:52vh;overflow:auto}
+  .tl-phase{display:flex;align-items:center;gap:8px;padding:7px 10px 3px;font-size:9.5px;font-weight:600;
+    letter-spacing:.11em;text-transform:uppercase;color:var(--muted);position:sticky;top:0;
+    background:linear-gradient(var(--panel) 70%,transparent);backdrop-filter:blur(2px)}
+  .tl-phase{cursor:pointer;user-select:none}
+  .tl-phase:hover{color:var(--accent)}
+  .tl-phase b{font-weight:600;color:var(--muted);opacity:.65;letter-spacing:0;text-transform:none;font-family:var(--mono);font-size:10px}
+  .tl-row{display:grid;grid-template-columns:126px 1fr;align-items:center;gap:8px;padding:0 10px}
+  .tl-row:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .tl-name{font-family:var(--mono);font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;direction:rtl;text-align:right}
+  .tl-track{position:relative;height:19px}
+  /* The grid lines sit behind the bars, drawn from the same tick positions as the axis. */
+  .tl-track::before{content:"";position:absolute;inset:0;background-image:var(--tl-grid);background-repeat:repeat-y}
+  .tl-bar{position:absolute;top:4px;height:11px;min-width:3px;border-radius:3px;
+    background:linear-gradient(180deg,color-mix(in srgb,#fff 22%,var(--tl-c)) 0%,var(--tl-c) 62%);
+    box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 14%,transparent);cursor:default}
+  .tl-bar[data-outcome=ok]{--tl-c:var(--accent)}
+  .tl-bar[data-outcome=partial]{--tl-c:var(--warn)}
+  .tl-bar[data-outcome=error]{--tl-c:var(--bad)}
+  .tl-bar[data-outcome=abandoned]{--tl-c:var(--bad);
+    background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,#fff 45%,transparent) 3px 6px)}
+  .tl-bar[data-outcome=skipped]{--tl-c:var(--muted);opacity:.65}
+  .tl-bar[data-outcome=running]{--tl-c:var(--accent);
+    background-image:repeating-linear-gradient(90deg,color-mix(in srgb,#fff 30%,transparent) 0 6px,transparent 6px 12px);
+    animation:tlflow .9s linear infinite}
+  @keyframes tlflow{from{background-position-x:0}to{background-position-x:12px}}
+  .tl-dur{position:absolute;top:3px;font-family:var(--mono);font-size:9.5px;color:var(--muted);
+    font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+  .tl-mark{position:absolute;top:0;bottom:0;width:1px;background:var(--warn);opacity:.5}
+  .tl-mark.error{background:var(--bad);opacity:.75}
+  .tl-now{position:absolute;top:0;bottom:0;width:1px;background:var(--accent);opacity:.55}
+  #tlReadout{margin:8px 0 0;min-height:2.6em;font-family:var(--mono);font-size:11px;color:var(--muted);
+    line-height:1.45;word-break:break-word}
+  #tlReadout b{color:var(--ink);font-weight:600}
+  .tl-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:10.5px;color:var(--muted)}
+  .tl-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .tl-empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:12.5px}
   code{font-family:var(--mono);font-size:12px}
   a{color:var(--accent)}
 </style>
@@ -99,13 +218,105 @@
   </section>
 
   <section class="card">
+    <section id="narrator">
+      <h2>What is happening</h2>
+      <div class="stages" id="stages">
+        <!-- 1 · looking: three sheets under a scanning beam -->
+        <div class="stg" data-stage="look" data-state="pending">
+          <svg class="scene" viewBox="0 0 64 46" role="img" aria-label="Looking at your files">
+            <rect class="art dim" x="9" y="7" width="21" height="27" rx="2.5"/>
+            <rect class="art fill" x="16" y="10" width="21" height="27" rx="2.5"/>
+            <rect class="art" x="23" y="7" width="21" height="27" rx="2.5"/>
+            <path class="art dim" d="M27 15h13M27 20h13M27 25h8"/>
+            <path class="art sweep" d="M6 10h52" stroke-width="2"/>
+            <circle class="art" cx="49" cy="30" r="6"/><path class="art" d="M53.5 34.5 58 39"/>
+          </svg>
+          <div class="ttl">Looking at your files</div>
+          <div class="sub"></div>
+        </div>
+        <!-- 2 · reading: a robot with darting eyes and text streaming past -->
+        <div class="stg" data-stage="read" data-state="pending">
+          <svg class="scene" viewBox="0 0 64 46" role="img" aria-label="Reading them">
+            <g class="antenna" style="transform-origin:32px 12px"><path class="art" d="M32 12V6"/><circle class="art fill" cx="32" cy="4" r="2.2"/></g>
+            <rect class="art fill" x="17" y="12" width="30" height="22" rx="6"/>
+            <circle class="art" cx="25" cy="22" r="3.4"/><circle class="art" cx="39" cy="22" r="3.4"/>
+            <g class="pupil"><circle cx="25" cy="22" r="1.5" fill="currentColor"/><circle cx="39" cy="22" r="1.5" fill="currentColor"/></g>
+            <path class="art" d="M27 29h10"/>
+            <path class="art dim glyph" d="M52 17h9M52 22h7M52 27h9"/>
+            <path class="art dim glyph d2" d="M3 17h9M3 22h7M3 27h9"/>
+          </svg>
+          <div class="ttl">Reading every one</div>
+          <div class="sub"></div>
+        </div>
+        <!-- 3 · dataset: fragments settling into a table -->
+        <div class="stg" data-stage="record" data-state="pending">
+          <svg class="scene" viewBox="0 0 64 46" role="img" aria-label="Building the record">
+            <rect class="art" x="12" y="8" width="40" height="30" rx="3"/>
+            <path class="art dim" d="M12 17h40M12 26h40M26 17v21M39 17v21"/>
+            <rect class="art fill frag" x="14" y="19" width="10" height="5" rx="1"/>
+            <rect class="art fill frag d1" x="27" y="19" width="10" height="5" rx="1"/>
+            <rect class="art fill frag d2" x="40" y="19" width="10" height="5" rx="1"/>
+            <rect class="art fill frag d3" x="14" y="28" width="10" height="5" rx="1"/>
+            <rect class="art fill frag d4" x="27" y="28" width="10" height="5" rx="1"/>
+            <rect class="art fill frag d5" x="40" y="28" width="10" height="5" rx="1"/>
+          </svg>
+          <div class="ttl">Building one record</div>
+          <div class="sub"></div>
+        </div>
+        <!-- 4 · composing: blocks dropping into a page -->
+        <div class="stg" data-stage="compose" data-state="pending">
+          <svg class="scene" viewBox="0 0 64 46" role="img" aria-label="Composing the brochure">
+            <rect class="art dim" x="6" y="6" width="26" height="34" rx="2"/>
+            <rect class="art" x="30" y="6" width="28" height="34" rx="2"/>
+            <rect class="art fill block" x="33" y="9" width="22" height="10" rx="1.5"/>
+            <rect class="art fill block d2" x="33" y="21" width="10" height="7" rx="1.5"/>
+            <path class="art dim block d3" d="M45 22h10M45 25h10M45 28h7"/>
+            <path class="art dim block d4" d="M33 31h22M33 34h16"/>
+          </svg>
+          <div class="ttl">Composing the pages</div>
+          <div class="sub"></div>
+        </div>
+        <!-- 5 · checking: a lens hunting over a page, then a tick -->
+        <div class="stg" data-stage="check" data-state="pending">
+          <svg class="scene" viewBox="0 0 64 46" role="img" aria-label="Checking the result">
+            <rect class="art" x="10" y="6" width="30" height="34" rx="2"/>
+            <path class="art dim" d="M14 12h22M14 17h22M14 22h14M14 27h22M14 32h18"/>
+            <g class="lens"><circle class="art fill" cx="22" cy="18" r="7"/><path class="art" d="M27 23l5 5"/></g>
+            <path class="art tick" d="M45 24l5 5 9-11" stroke-width="2.2"/>
+          </svg>
+          <div class="ttl">Checking every fact</div>
+          <div class="sub"></div>
+        </div>
+      </div>
+      <p id="narratorLine" style="margin:11px 0 0;font-size:12.5px;color:var(--muted)"></p>
+    </section>
+
     <div class="tabs">
       <button id="tabLog" aria-selected="true">Live log</button>
+      <button id="tabAgents" aria-selected="false">Agents</button>
       <button id="tabArtifact" aria-selected="false">Artifact</button>
     </div>
 
     <div id="panelLog">
       <pre id="log">Waiting for a run…</pre>
+    </div>
+
+    <div id="panelAgents" class="hidden">
+      <dl id="tlStats"></dl>
+      <div class="tl-wrap">
+        <svg id="tlRibbon" class="tl-ribbon" preserveAspectRatio="none" aria-label="Concurrent agents over time"></svg>
+        <div class="tl-axis" id="tlAxis"></div>
+        <div class="tl-rows" id="tlRows"><div class="tl-empty">No run yet — every node and every per-file worker draws itself here while the agent works.</div></div>
+      </div>
+      <p id="tlReadout">Hover a bar for the node, the file it read and what it returned.</p>
+      <div class="tl-legend">
+        <span><i style="background:var(--accent)"></i>finished</span>
+        <span><i style="background:var(--warn)"></i>partial</span>
+        <span><i style="background:var(--muted)"></i>skipped with a reason</span>
+        <span><i style="background:var(--bad)"></i>failed</span>
+        <span><i style="background:var(--bad);background-image:repeating-linear-gradient(135deg,transparent 0 2px,#fff8 2px 4px)"></i>never closed</span>
+        <span>│ warning or error mark</span>
+      </div>
     </div>
 
     <div id="panelArtifact" class="hidden">
@@ -119,7 +330,7 @@
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
-const state = { runId: null, files: [], composable: null, sse: null, busy: false };
+const state = { runId: null, files: [], composable: null, sse: null, busy: false, lastStatus: null, lastResult: null };
 
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -158,13 +369,22 @@ function openStream(runId) {
   sse.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.type === "log") appendLog(msg.line);
+    if (msg.type === "reset") { resetTimeline(); resetNarrator(); }
+    if (msg.type === "span") ingestSpan(msg.span);
+    if (msg.type === "mark") ingestMark(msg.mark);
     if (msg.type === "error") {
+      state.lastStatus = "error";
+      state.lastResult = { error: msg.error };
+      narrate();
       setStatus("error", msg.error);
       appendLog(`✗ ${msg.error}`);
       state.busy = false;
       refreshRunButton();
     }
     if (msg.type === "done") {
+      state.lastStatus = msg.status;
+      state.lastResult = msg.result;
+      narrate();
       setStatus(msg.status, describe(msg.result));
       showArtifact(msg.result);
       state.busy = false;
@@ -179,6 +399,419 @@ function appendLog(line) {
   log.textContent += `${line}\n`;
   log.scrollTop = log.scrollHeight;
 }
+
+
+// ------------------------------------------------------------------ the progress story
+// Five stages in the words of someone who dropped a pile of files. Every transition is caused by
+// something the run actually did — a worker closed, the record was written, the last page rendered.
+// Nothing here is on a timer, because a stage that animates while its work is dead is worse than no
+// animation at all: it is a claim that something is happening.
+//
+// It reads the same spans the Agents timeline draws, so the friendly view and the engineer's view can
+// never disagree about what stage the run is in.
+const STAGES = ["look", "read", "record", "compose", "check"];
+const cell = (name) => document.querySelector(`.stg[data-stage="${name}"]`);
+const pluralise = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Friendly names for the scripted stages, so "pngs" reads as something a person would say. */
+const STAGE_WORDS = {
+  normalize: "checking the data against the spec",
+  context: "reading the brand's design system",
+  plan: "choosing sections and packing pages",
+  compose: "laying out the pages",
+  verify: "proving every value landed",
+  quality: "measuring how full each page is",
+  reflow: "filling the sparse pages",
+  pngs: "rendering page previews",
+};
+
+function narrate() {
+  const spans = [...tl.spans.values()];
+  if (!spans.length && !state.busy) return;
+  $("narrator").classList.add("on");
+
+  const of = (phase) => [...tl.rows.values()].filter((r) => r.phase === phase).flatMap((r) => r.spans);
+  const node = (name) => spans.filter((s) => s.node === name);
+  const closed = (list) => list.filter((s) => s.endMs != null);
+  const workers = [...of("text lane"), ...of("image lane")].filter((s) => /-worker$/.test(s.node));
+  const pipeline = of("pipeline");
+  const intake = node("intake");
+  const persist = node("persist_dossier");
+  const failedRun = state.lastStatus === "error" || state.lastStatus === "fail";
+
+  // ---- 1 · looking. Scanning and routing is over the moment the first worker starts reading.
+  const filesDropped = state.files.length;
+  const photos = state.files.filter((f) => (f.placedAs ?? "").startsWith("images/")).length;
+  const dropWords = [photos < filesDropped ? pluralise(filesDropped - photos, "document") : null, photos ? pluralise(photos, "photo") : null]
+    .filter(Boolean)
+    .join(" + ");
+  const looked = workers.length > 0 || closed(intake).length > 0 || pipeline.length > 0;
+  set("look", looked ? "done" : "active", looked
+    ? dropWords || `${pluralise(workers.length, "source")}`
+    : spans.length
+      ? "sorting them by type and size"
+      : `waking the agent up · ${pluralise(filesDropped, "file")} waiting`);
+
+  // ---- 2 · reading. The one stage with real per-item progress: one worker per file.
+  if (!workers.length) {
+    // A canonical data.json or a raw property.json never enters the lanes, and saying "not needed" is
+    // the truth for those — but only ONCE the run is past the point where a worker would have started.
+    // Before that we simply do not know yet, and guessing is how a progress display starts lying.
+    const decided = pipeline.length > 0 || closed(intake).length > 0;
+    set("read", decided ? "skipped" : "pending", decided ? "not needed — your drop was already a record" : "after we have looked");
+    set("record", decided ? "skipped" : "pending", decided ? "not needed — the record came ready" : "after everything is read");
+  } else {
+    const doneWorkers = closed(workers);
+    const reading = workers.filter((s) => s.endMs == null);
+    const readingDone = doneWorkers.length === workers.length;
+    set("read", readingDone ? "done" : "active", readingDone
+      ? `${pluralise(doneWorkers.length, "source")} read${countSkipped(doneWorkers) ? ` · ${countSkipped(doneWorkers)} skipped with a reason` : ""}`
+      : `${doneWorkers.length} of ${workers.length} · ${reading[0] ? `reading ${reading[0].label}` : "folding what came back"}`);
+
+    // ---- 3 · the record. Written by persist_dossier, which prints its own inventory.
+    const written = closed(persist)[0];
+    const persisting = persist.some((s) => s.endMs == null);
+    set("record", written ? (written.outcome === "error" ? "failed" : "done") : persisting || readingDone ? "active" : "pending",
+      written ? inventoryOf(written.detail) : "merging the fragments, settling disagreements");
+  }
+
+  // ---- 4 · composing. The pipeline's own stages name themselves as they run.
+  const composing = pipeline.filter((s) => s.endMs == null);
+  const composeDone = pipeline.length > 0 && !composing.length && (node("validate").length > 0 || state.lastStatus);
+  set("compose", composeDone ? "done" : composing.length ? "active" : pipeline.length ? "active" : "pending",
+    composeDone
+      ? `${pluralise(state.lastResult?.previews?.length ?? pipeline.length, "page")} laid out`
+      : composing.length
+        ? (STAGE_WORDS[composing[0].node] ?? composing[0].node)
+        : pipeline.length
+          ? "choosing what this piece is about"
+          : "after the record is built");
+
+  // ---- 5 · checking. The audit, and the verdict.
+  const validate = [...node("validate"), ...node("repair"), ...node("finalize"), ...node("report")];
+  const verdict = state.lastResult?.validation;
+  const checked = state.lastStatus && closed(validate).length > 0;
+  set("check", checked ? (failedRun ? "failed" : "done") : validate.length ? "active" : "pending",
+    !checked && !validate.length
+      ? "once the pages exist"
+      : checked
+      ? verdict
+        ? `${verdict.commitments.placed} of ${verdict.commitments.total} facts placed${verdict.pass ? " · nothing invented" : ` · ${verdict.findings.filter((f) => f.severity === "hard").length} to fix`}`
+        : (state.lastResult?.error ?? "no artifact to check")
+      : "re-reading the finished pages, fact by fact");
+
+  $("narratorLine").textContent = headline();
+}
+
+const countSkipped = (spans) => spans.filter((s) => s.outcome === "skipped" || s.outcome === "error").length;
+
+/** persist prints "inventory: facts 11 · suites 15 · images 6"; show the parts a person cares about. */
+function inventoryOf(detail) {
+  const inv = /inventory:\s*(.+)$/.exec(detail ?? "")?.[1];
+  if (!inv) return "one canonical record, validated";
+  const parts = inv
+    .split("·")
+    .map((p) => p.trim())
+    .filter((p) => /^(facts|suites|images|contacts|amenities)\s+[1-9]/.test(p));
+  return parts.length ? parts.slice(0, 4).join(" · ") : "one canonical record, validated";
+}
+
+function set(name, stateName, sub) {
+  const el = cell(name);
+  if (!el) return;
+  el.dataset.state = stateName;
+  const line = el.querySelector(".sub");
+  line.textContent = sub;
+  line.title = sub; // the line clamps to two, and an inventory is often longer
+}
+
+/** One sentence under the strip: what is happening, or what happened. */
+function headline() {
+  if (state.lastStatus === "pass") return "Done — the brochure is on the Artifact tab, and every stage above is a measured step, not an estimate.";
+  if (state.lastStatus === "fail") return "Finished with something to fix — the Artifact tab says what, and why.";
+  if (state.lastStatus === "error") return "The run could not finish. The Live log has the last thing it did.";
+  const active = STAGES.map(cell).find((c) => c?.dataset.state === "active");
+  return active ? `${active.querySelector(".ttl").textContent} — ${active.querySelector(".sub").textContent}` : "Starting up…";
+}
+
+function resetNarrator() {
+  for (const name of STAGES) set(name, "pending", "");
+  $("narratorLine").textContent = "";
+  // The server sends a reset when compose starts, which lands AFTER the click that primed the strip.
+  // Hiding it there left the first stage reading "pending" for the second and a half the agent spends
+  // booting — the one moment a person is definitely watching.
+  if (state.busy) narrate();
+  else $("narrator").classList.remove("on");
+}
+
+// ------------------------------------------------------- the agent lifetime timeline
+// Spans arrive assembled by the server (paired by spanId), so this only has to draw. Two
+// things it must get right: a bar's length is a measured duration and nothing else, and a
+// span still running keeps growing — a chart that only draws finished work shows an idle
+// machine right up until the moment it is done.
+const tl = {
+  spans: new Map(), // spanId → span, so an exit updates the bar its entry drew
+  marks: [],
+  rows: new Map(), // row key → { key, phase, label, spans[] }
+  clockBase: null, // performance.now() at run offset 0, so the sweep tracks the server's clock
+  maxMs: 0,
+  frame: null,
+  hover: null,
+  zoom: null, // {phase, from, to} — the axis window, or the whole run
+};
+
+const PHASE_ORDER = ["run", "interpret", "intake", "text lane", "image lane", "content", "compose", "pipeline", "validate", "report"];
+const fmtDur = (ms) => (ms == null ? "" : ms >= 10_000 ? `${(ms / 1000).toFixed(0)}s` : ms >= 1000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms)}ms`);
+
+function resetTimeline() {
+  tl.spans.clear();
+  tl.rows.clear();
+  tl.marks = [];
+  tl.clockBase = null;
+  tl.maxMs = 0;
+  tl.hover = null;
+  tl.zoom = null;
+  $("tlRows").innerHTML = '<div class="tl-empty">Waiting for the first node…</div>';
+  $("tlStats").innerHTML = "";
+  $("tlRibbon").innerHTML = "";
+  $("tlAxis").innerHTML = "";
+}
+
+function ingestSpan(span) {
+  // A file-worker gets one row per FILE, so a retry lands as a second bar on the same row
+  // rather than as a second row that looks like a second file.
+  const key = span.sourceId ? `${span.node} ${span.sourceId}` : span.node;
+  let row = tl.rows.get(key);
+  if (!row) {
+    row = { key, phase: span.phase, label: span.label, spans: [] };
+    tl.rows.set(key, row);
+  }
+  const known = tl.spans.get(span.id);
+  if (known) Object.assign(known, span);
+  else {
+    tl.spans.set(span.id, span);
+    row.spans.push(span);
+  }
+  syncClock(span.endMs ?? span.startMs);
+  scheduleTimeline();
+}
+
+function ingestMark(mark) {
+  tl.marks.push(mark);
+  syncClock(mark.atMs);
+  scheduleTimeline();
+}
+
+/** Anchor the local clock to the server's run offsets, so "now" is honest to a few ms. */
+function syncClock(offsetMs) {
+  if (offsetMs == null) return;
+  tl.maxMs = Math.max(tl.maxMs, offsetMs);
+  const base = performance.now() - offsetMs;
+  if (tl.clockBase == null || base > tl.clockBase) tl.clockBase = base;
+}
+
+const nowMs = () => (tl.clockBase == null ? tl.maxMs : Math.max(tl.maxMs, performance.now() - tl.clockBase));
+
+function scheduleTimeline() {
+  if (tl.frame) return;
+  tl.frame = requestAnimationFrame(() => {
+    tl.frame = null;
+    renderTimeline();
+    narrate();
+    // While anything is still open the chart is live: keep drawing so the bars grow.
+    if ([...tl.spans.values()].some((s) => s.endMs == null)) setTimeout(scheduleTimeline, 90);
+  });
+}
+
+/** A tick interval that lands on human numbers for the span the run actually covers. */
+function ticksFor(totalMs) {
+  const target = 7;
+  const raw = Math.max(1, totalMs / target);
+  const steps = [1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000, 2000, 5000, 10_000, 15_000, 30_000, 60_000, 120_000, 300_000];
+  const step = steps.find((s) => s >= raw) ?? steps[steps.length - 1];
+  const ticks = [];
+  for (let at = 0; at <= totalMs + 1; at += step) ticks.push(at);
+  return ticks;
+}
+
+function renderTimeline() {
+  const spans = [...tl.spans.values()];
+  if (!spans.length) return;
+  const live = spans.some((s) => s.endMs == null);
+  const runEnd = Math.max(1, live ? nowMs() : tl.maxMs);
+  // Zoomed to one phase, or the whole run. A 20ms fan-out beside an 11-second pipeline is honest and
+  // unreadable: six workers overlapping is the thing worth seeing, and at full scale it is one pixel.
+  const from = tl.zoom ? tl.zoom.from : 0;
+  const to = tl.zoom ? tl.zoom.to : runEnd;
+  const window = Math.max(1, to - from);
+  const pct = (ms) => `${Math.max(0, Math.min(100, ((ms - from) / window) * 100))}%`;
+  const widthPct = (ms) => `${Math.max(0, Math.min(100, (ms / window) * 100))}%`;
+
+  // ---- axis + the grid the bars sit on (one source of tick positions for both)
+  const ticks = ticksFor(window).map((at) => at + from);
+  $("tlAxis").innerHTML =
+    ticks
+      .map((at) => {
+        const left = Math.min(99.5, ((at - from) / window) * 100);
+        // A label centred on the left edge loses half of itself; the first one aligns left instead.
+        return `<span style="left:${left}%${left < 1 ? ";transform:none" : ""}">${at === 0 ? "0" : fmtDur(at)}</span>`;
+      })
+      .join("") +
+    (tl.zoom ? `<span style="left:auto;right:0;transform:none;color:var(--accent);background:var(--panel);padding:0 6px 0 8px">zoomed · click the phase again to fit</span>` : "");
+  const gridStep = ticks.length > 1 ? ((ticks[1] - ticks[0]) / window) * 100 : 100;
+  const grid = `linear-gradient(90deg,color-mix(in srgb,var(--line) 85%,transparent) 0 1px,transparent 1px ${gridStep}%)`;
+
+  // ---- rows, grouped by phase in the order the phases happen
+  const byPhase = new Map();
+  for (const row of tl.rows.values()) {
+    if (!byPhase.has(row.phase)) byPhase.set(row.phase, []);
+    byPhase.get(row.phase).push(row);
+  }
+  const phases = [...byPhase.keys()].sort((a, b) => {
+    const ia = PHASE_ORDER.indexOf(a);
+    const ib = PHASE_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+
+  const marks = tl.marks
+    .map((m) => `<span class="tl-mark ${m.level === "error" ? "error" : ""}" style="left:${pct(m.atMs)}" title="${escapeHtml(m.text)}"></span>`)
+    .join("");
+  const nowLine = live ? `<span class="tl-now" style="left:${pct(nowMs())}"></span>` : "";
+
+  const html = phases
+    .map((phase) => {
+      const inWindow = (row) => row.spans.some((s) => (s.endMs ?? nowMs()) >= from && s.startMs <= to);
+      const rows = byPhase
+        .get(phase)
+        .filter((row) => !tl.zoom || inWindow(row))
+        .sort((a, b) => a.spans[0].startMs - b.spans[0].startMs);
+      if (!rows.length) return "";
+      const busiest = rows.reduce((sum, r) => sum + r.spans.reduce((s, x) => s + (x.durationMs ?? 0), 0), 0);
+      const zoomed = tl.zoom?.phase === phase;
+      const header =
+        `<div class="tl-phase" data-phase="${escapeHtml(phase)}" role="button" tabindex="0"` +
+        ` title="${zoomed ? "fit the whole run" : `zoom to ${phase}`}">${escapeHtml(phase)}` +
+        ` <b>${rows.length} agent${rows.length === 1 ? "" : "s"} · ${fmtDur(busiest)}${zoomed ? " · zoomed" : ""}</b></div>`;
+      const body = rows
+        .map((row) => {
+          const bars = row.spans
+            .filter((span) => (span.endMs ?? nowMs()) >= from && span.startMs <= to)
+            .map((span) => {
+              const end = span.endMs ?? nowMs();
+              const width = Math.max(0, Math.min(end, to) - Math.max(span.startMs, from));
+              const outcome = span.endMs == null ? "running" : (span.outcome ?? "ok");
+              const label = span.endMs == null || span.endMs > to || span.startMs < from ? "" : fmtDur(span.durationMs);
+              // The duration sits after the bar, or inside-right when the bar reaches the edge.
+              const rightish = ((end - from) / window) * 100 > 84;
+              const tag = label
+                ? `<span class="tl-dur" style="${rightish ? `right:calc(100% - ${pct(span.startMs)} + 4px);text-align:right` : `left:calc(${pct(end)} + 5px)`}">${label}</span>`
+                : "";
+              return (
+                `<span class="tl-bar" data-outcome="${outcome}" data-span="${escapeHtml(span.id)}"` +
+                ` style="left:${pct(span.startMs)};width:max(3px,${widthPct(width)})"` +
+                ` title="${escapeHtml(`${span.node} · ${span.sourceId ?? "—"} · ${fmtDur(span.durationMs ?? width)}${span.detail ? `\n${span.detail}` : ""}`)}"></span>${tag}`
+              );
+            })
+            .join("");
+          return `<div class="tl-row"><span class="tl-name" title="${escapeHtml(row.label)}">${escapeHtml(row.label)}</span><span class="tl-track" style="--tl-grid:${grid}">${bars}${marks}${nowLine}</span></div>`;
+        })
+        .join("");
+      return header + body;
+    })
+    .join("");
+  $("tlRows").innerHTML = html;
+
+  renderRibbon(spans, from, to);
+  renderTimelineStats(spans, runEnd, live);
+}
+
+/** Concurrency over time: how many agents were alive at each instant. The fan-out, seen. */
+function renderRibbon(spans, windowFrom, windowTo) {
+  const svg = $("tlRibbon");
+  const buckets = 180;
+  const span01 = Math.max(1, windowTo - windowFrom);
+  const counts = new Array(buckets).fill(0);
+  for (const span of spans) {
+    const end = span.endMs ?? nowMs();
+    if (end < windowFrom || span.startMs > windowTo) continue;
+    const a = Math.max(0, Math.floor(((span.startMs - windowFrom) / span01) * buckets));
+    const b = Math.min(buckets - 1, Math.floor(((end - windowFrom) / span01) * buckets));
+    for (let i = a; i <= b; i += 1) counts[i] += 1;
+  }
+  const peak = Math.max(1, ...counts);
+  const points = counts.map((c, i) => `${((i / (buckets - 1)) * 100).toFixed(2)},${(100 - (c / peak) * 100).toFixed(2)}`);
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.innerHTML =
+    `<polygon points="0,100 ${points.join(" ")} 100,100" fill="color-mix(in srgb,var(--accent) 26%,transparent)"></polygon>` +
+    `<polyline points="${points.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1" vector-effect="non-scaling-stroke"></polyline>` +
+    `<text x="0.6" y="11" font-size="9" fill="currentColor" opacity=".55">peak ${peak} concurrent</text>`;
+}
+
+function renderTimelineStats(spans, total, live) {
+  const finished = spans.filter((s) => s.endMs != null);
+  const agentMs = finished.reduce((sum, s) => sum + (s.durationMs ?? 0), 0);
+  const peak = ribbonPeak(spans);
+  const slowest = finished.slice().sort((a, b) => (b.durationMs ?? 0) - (a.durationMs ?? 0))[0];
+  const cells = [
+    ["wall clock", `${fmtDur(total)}${live ? " <small>live</small>" : ""}`],
+    ["agent time", fmtDur(agentMs)],
+    ["parallel gain", `×${(agentMs / Math.max(1, total)).toFixed(1)}`],
+    ["peak concurrent", String(peak)],
+    ["agents", `${tl.rows.size} <small>/ ${spans.length} span${spans.length === 1 ? "" : "s"}</small>`],
+    ["slowest", slowest ? `${fmtDur(slowest.durationMs)} <small>${escapeHtml(slowest.label)}</small>` : "—"],
+  ];
+  $("tlStats").innerHTML = cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+}
+
+function ribbonPeak(spans) {
+  const edges = spans.flatMap((s) => [
+    { at: s.startMs, d: 1 },
+    { at: s.endMs ?? nowMs(), d: -1 },
+  ]);
+  edges.sort((a, b) => a.at - b.at || a.d - b.d);
+  let live = 0;
+  let peak = 0;
+  for (const e of edges) {
+    live += e.d;
+    peak = Math.max(peak, live);
+  }
+  return peak;
+}
+
+// Clicking a phase zooms the axis to it; clicking the zoomed phase fits the run again.
+$("tlRows").addEventListener("click", (e) => {
+  const header = e.target.closest?.(".tl-phase");
+  if (!header) return;
+  const phase = header.dataset.phase;
+  if (tl.zoom?.phase === phase) {
+    tl.zoom = null;
+  } else {
+    const rows = [...tl.rows.values()].filter((r) => r.phase === phase);
+    const starts = rows.flatMap((r) => r.spans.map((s) => s.startMs));
+    const ends = rows.flatMap((r) => r.spans.map((s) => s.endMs ?? nowMs()));
+    if (!starts.length) return;
+    const lo = Math.min(...starts);
+    const hi = Math.max(...ends);
+    // A phase with no measurable duration still needs an axis: give it 10ms of air either side.
+    const pad = Math.max(5, (hi - lo) * 0.06);
+    tl.zoom = { phase, from: Math.max(0, lo - pad), to: hi + pad };
+  }
+  renderTimeline();
+});
+
+// One listener for the whole chart: the bars are rebuilt on every frame, so per-bar handlers
+// would be re-attached hundreds of times a run.
+$("tlRows").addEventListener("mouseover", (e) => {
+  const bar = e.target.closest?.(".tl-bar");
+  if (!bar) return;
+  const span = tl.spans.get(bar.dataset.span);
+  if (!span) return;
+  const started = `+${fmtDur(span.startMs)}`;
+  $("tlReadout").innerHTML =
+    `<b>${escapeHtml(span.node)}</b> ${span.sourceId ? `· ${escapeHtml(span.sourceId)}` : ""} · started ${started}` +
+    ` · ${span.endMs == null ? "still running" : fmtDur(span.durationMs)}` +
+    (span.detail ? `<br>${escapeHtml(span.detail)}` : "");
+});
 
 function setStatus(kind, text) {
   $("dot").className = `dot ${kind}`;
@@ -269,11 +902,13 @@ function showArtifact(result) {
 }
 
 function selectTab(which) {
-  const isLog = which === "log";
-  $("tabLog").ariaSelected = String(isLog);
-  $("tabArtifact").ariaSelected = String(!isLog);
-  $("panelLog").classList.toggle("hidden", !isLog);
-  $("panelArtifact").classList.toggle("hidden", isLog);
+  for (const name of ["log", "agents", "artifact"]) {
+    const on = which === name;
+    $(`tab${name[0].toUpperCase()}${name.slice(1)}`).ariaSelected = String(on);
+    $(`panel${name[0].toUpperCase()}${name.slice(1)}`).classList.toggle("hidden", !on);
+  }
+  // The chart is laid out in percentages of a hidden box until it is shown, so redraw on arrival.
+  if (which === "agents") scheduleTimeline();
 }
 
 // ------------------------------------------------------------------------------ wiring
@@ -308,8 +943,13 @@ $("picker").addEventListener("change", (e) => {
 
 $("run").addEventListener("click", async () => {
   state.busy = true;
+  state.lastStatus = null;
+  state.lastResult = null;
   refreshRunButton();
   setStatus("run", "composing…");
+  resetNarrator();
+  $("narrator").classList.add("on");
+  narrate();
   selectTab("log");
   const res = await fetch(`/api/runs/${state.runId}/compose`, {
     method: "POST",
@@ -327,16 +967,20 @@ $("run").addEventListener("click", async () => {
 
 $("reset").addEventListener("click", () => {
   state.sse?.close();
-  Object.assign(state, { runId: null, files: [], composable: null, sse: null, busy: false });
+  Object.assign(state, { runId: null, files: [], composable: null, sse: null, busy: false, lastStatus: null, lastResult: null });
+  resetNarrator();
   renderFiles();
   refreshRunButton();
   $("log").textContent = "Waiting for a run…";
+  resetTimeline();
+  $("tlRows").innerHTML = '<div class="tl-empty">No run yet — every node and every per-file worker draws itself here while the agent works.</div>';
   $("uploadDir").textContent = "uploads/<runId>/";
   setStatus("", "no run yet");
   selectTab("log");
 });
 
 $("tabLog").addEventListener("click", () => selectTab("log"));
+$("tabAgents").addEventListener("click", () => selectTab("agents"));
 $("tabArtifact").addEventListener("click", () => selectTab("artifact"));
 
 boot();

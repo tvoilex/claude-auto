@@ -46,6 +46,8 @@ export class RunLog {
   /** Buffered until a directory exists — the artifact dir is only known after compose. */
   private pending: string[] = [];
   private liner: Liner;
+  /** Monotonic span counter. One log per run, so a plain counter is unique within it. */
+  private spans = 0;
 
   constructor(runId: string, opts: { dir?: string | null; liner?: Liner } = {}) {
     this.runId = runId;
@@ -122,16 +124,26 @@ export class RunLog {
     }
   }
 
-  /** Time a node: logs entry now, and exit (with duration) when you call the returned done(). */
-  node(name: string, runtime?: unknown): (detail?: LogEvent) => void {
+  /**
+   * Time a node: logs entry now, and exit (with duration) when you call the returned done().
+   *
+   * Both ends carry the same `spanId`, and `meta` is stamped on both. That pairing is what makes a
+   * lifetime view possible: sixteen image workers fanning out at once emit sixteen identical
+   * "image-worker…" entries, and without an id on each end there is no way to tell which exit
+   * belongs to which entry — so no way to know that four of them overlapped and one took 7.3s.
+   */
+  node(name: string, runtime?: unknown, meta: Record<string, unknown> = {}): (detail?: LogEvent) => void {
     const t0 = Date.now();
-    this.emit({ event: "node.enter", node: name, message: `${name}…` }, runtime);
+    const spanId = `s${++this.spans}`;
+    this.emit({ event: "node.enter", node: name, spanId, ...meta, message: `${name}…` }, runtime);
     return (detail: LogEvent = { event: "node.exit" }) =>
       this.emit(
         {
+          ...meta,
           ...detail,
           event: detail.event ?? "node.exit",
           node: name,
+          spanId,
           durationMs: Date.now() - t0,
           message: detail.message ?? `${name} done`,
         },

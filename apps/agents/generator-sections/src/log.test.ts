@@ -90,6 +90,41 @@ describe("RunLog", () => {
     expect(written[1]!.durationMs as number).toBeGreaterThanOrEqual(10);
   });
 
+  it("gives every span an id and stamps its meta on BOTH ends", () => {
+    // Sixteen image workers emit sixteen identical "image-worker…" entries. Without an id on each
+    // end there is no way to know which exit closed which entry — so no way to know that six
+    // overlapped, or which file the seven-second one was reading.
+    const dir = tmp();
+    const log = new RunLog("run-s", { dir });
+    const first = log.node("image-worker", undefined, { sourceId: "a.jpg", lane: "image" });
+    const second = log.node("image-worker", undefined, { sourceId: "b.jpg", lane: "image" });
+    second({ event: "lane.envelope", fragments: 1 });
+    first({ event: "lane.envelope", fragments: 1 });
+
+    const written = lines(join(dir, "agent.jsonl"));
+    const ids = written.map((l) => l.spanId);
+    expect(new Set(ids).size).toBe(2);
+    // Entry and exit for the same worker share an id, and both name the file.
+    const [enterA, enterB, exitB, exitA] = written;
+    expect(enterA!.spanId).toBe(exitA!.spanId);
+    expect(enterB!.spanId).toBe(exitB!.spanId);
+    expect(enterA!.sourceId).toBe("a.jpg");
+    expect(exitA!.sourceId).toBe("a.jpg");
+    expect(exitB!.sourceId).toBe("b.jpg");
+    // Ids are unique per run, so a later worker cannot collide with an earlier one.
+    expect(log.node("text-worker")).toBeTypeOf("function");
+    expect(lines(join(dir, "agent.jsonl")).at(-1)!.spanId).toBe("s3");
+  });
+
+  it("lets an exit override its own meta without losing the id", () => {
+    const dir = tmp();
+    const log = new RunLog("run-r", { dir });
+    const done = log.node("image-worker", undefined, { sourceId: "a.jpg" });
+    done({ event: "lane.envelope", sourceId: "a.jpg", code: "CORRUPT", level: "warn" });
+    const exit = lines(join(dir, "agent.jsonl"))[1]!;
+    expect(exit).toMatchObject({ spanId: "s1", code: "CORRUPT", level: "warn", sourceId: "a.jpg" });
+  });
+
   it("never throws when the directory is gone — logging must not fail a run", () => {
     const dir = tmp();
     const log = new RunLog("run-u", { dir });

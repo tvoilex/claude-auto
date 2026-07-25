@@ -108,6 +108,12 @@ function openRun() {
     error: null,
     status: "open",
     clients: new Set(),
+    // The lifetime view's data: one span per node/worker, plus the markers worth a pin on the axis.
+    spans: [],
+    marks: [],
+    openSpans: new Map(),
+    openStages: new Map(),
+    t0: null,
   };
   runs.set(id, run);
   return run;
@@ -123,6 +129,193 @@ function push(run, event) {
       run.clients.delete(client);
     }
   }
+}
+
+// ------------------------------------------------------------------- the agent lifetime feed
+// One record per node entry and exit arrives on fd 3 while the run happens (see the agent's
+// event-channel.ts). Pairing them by spanId is the whole trick: sixteen image workers fan out at
+// once, and only the id says which exit closed which entry.
+//
+// Assembled HERE rather than in the page, for one reason: a tab that opens late, or reloads
+// mid-run, must see the same timeline as one that watched from the start.
+
+/** Which track a node belongs on. Order is the order the phases actually happen. */
+const PHASES = [
+  ["interpret", /^interpret$/],
+  ["intake", /^(intake|scan|triage|reconcile|persist_dossier)$/],
+  ["text lane", /^text-(worker|lane|fold)$/],
+  ["image lane", /^image-(worker|lane|fold)$/],
+  ["content", /^select_content$/],
+  ["compose", /^compose$/],
+  ["pipeline", /^(normalize|context|plan|verify|quality|reflow|pngs|repair \d+|candidates)$/],
+  ["validate", /^(validate|repair|finalize)$/],
+  ["report", /^report$/],
+];
+const phaseOf = (node) => PHASES.find(([, pattern]) => pattern.test(node ?? ""))?.[0] ?? "run";
+
+/** A worker's outcome, from the exit event alone. */
+function outcomeOf(record) {
+  if (record.code) return "skipped";
+  if (record.level === "error") return "error";
+  if (record.level === "warn" || record.partial) return "partial";
+  return "ok";
+}
+
+function ingestEvent(run, record) {
+  const at = Date.parse(record.ts ?? "");
+  const ms = Number.isFinite(at) ? at : Date.now();
+  if (run.t0 == null) run.t0 = ms;
+  const offset = Math.max(0, ms - run.t0);
+
+  if (record.event === "node.enter" && record.spanId) {
+    const span = {
+      id: record.spanId,
+      node: record.node ?? "node",
+      phase: phaseOf(record.node),
+      label: record.sourceId ? basename(record.sourceId) : (record.node ?? "node"),
+      sourceId: record.sourceId ?? null,
+      startMs: offset,
+      endMs: null,
+      durationMs: null,
+      outcome: null,
+      detail: null,
+    };
+    run.spans.push(span);
+    run.openSpans.set(span.id, span);
+    push(run, { type: "span", span });
+    return;
+  }
+
+  if (record.event === "stage.enter") {
+    const span = {
+      id: `g${run.spans.length + 1}`,
+      node: record.node ?? "stage",
+      phase: record.group === "compose" ? "pipeline" : phaseOf(record.node),
+      label: record.node ?? "stage",
+      sourceId: null,
+      startMs: typeof record.startedAtMs === "number" ? Math.max(0, record.startedAtMs - run.t0) : offset,
+      endMs: null,
+      durationMs: null,
+      outcome: null,
+      detail: null,
+    };
+    run.spans.push(span);
+    run.openStages.set(span.node, span);
+    push(run, { type: "span", span });
+    return;
+  }
+
+  // The completion. If the stage announced its start, this closes THAT bar rather than drawing a
+  // second one beside it.
+  if (record.event === "stage.exit" && run.openStages.has(record.node)) {
+    const span = run.openStages.get(record.node);
+    run.openStages.delete(record.node);
+    if (typeof record.startedAtMs === "number") span.startMs = Math.max(0, record.startedAtMs - run.t0);
+    // Both ends from real timestamps. Adding a duration rounded to hundredths of a second to the start
+    // pushed the end a few milliseconds past where the stage really finished — past the moment the NEXT
+    // stage began — and the sweep then counted two sequential scripts as two concurrent agents.
+    span.endMs = Math.max(span.startMs, offset);
+    span.durationMs = span.endMs - span.startMs;
+    span.outcome = outcomeOf(record);
+    span.detail = typeof record.message === "string" ? record.message : null;
+    push(run, { type: "span", span });
+    return;
+  }
+
+  // A stage that never announced a start — the in-process ones, measured after the fact. Its span is
+  // still exact: it began when it says it began.
+  //
+  // Deliberately narrow to `stage.exit`. `pipeline.done` reports the duration of the whole pipeline,
+  // and drawing it as well would put a bar on top of the eight bars inside it: agent time counted
+  // twice and a peak concurrency of 2 for work that is strictly sequential.
+  if (record.event === "stage.exit" && !record.spanId && typeof record.durationMs === "number") {
+    const span = {
+      id: `d${run.spans.length + 1}`,
+      node: record.node ?? "stage",
+      phase: record.group === "compose" ? "pipeline" : phaseOf(record.node),
+      label: record.node ?? "stage",
+      sourceId: null,
+      // The stage reports when it began, so the bar is exact rather than back-computed from a
+      // rounded duration — which is what made two sequential stages overlap by a millisecond.
+      startMs: typeof record.startedAtMs === "number" ? Math.max(0, record.startedAtMs - run.t0) : Math.max(0, offset - record.durationMs),
+      endMs: offset,
+      // Derived from the two ends, so the bar's length and its label can never disagree.
+      durationMs: typeof record.startedAtMs === "number" ? Math.max(0, offset - (record.startedAtMs - run.t0)) : record.durationMs,
+      outcome: outcomeOf(record),
+      detail: typeof record.message === "string" ? record.message : null,
+    };
+    run.spans.push(span);
+    push(run, { type: "span", span });
+    return;
+  }
+
+  if (record.spanId && run.openSpans.has(record.spanId)) {
+    const span = run.openSpans.get(record.spanId);
+    run.openSpans.delete(record.spanId);
+    span.endMs = offset;
+    span.durationMs = typeof record.durationMs === "number" ? record.durationMs : offset - span.startMs;
+    span.outcome = outcomeOf(record);
+    span.detail = typeof record.message === "string" ? record.message : null;
+    push(run, { type: "span", span });
+    return;
+  }
+
+  // Not a span: a warning, a skip, a retry, a trace id. Worth a pin on the axis — this is where
+  // "one worker died and was retried twice" becomes visible instead of buried in the log.
+  if (record.level === "warn" || record.level === "error" || record.event === "usage") {
+    const mark = {
+      atMs: offset,
+      level: record.level ?? "info",
+      node: record.node ?? null,
+      text: String(record.message ?? record.event).slice(0, 240),
+    };
+    run.marks.push(mark);
+    push(run, { type: "mark", mark });
+  }
+}
+
+/** Split the fd-3 pipe into whole JSON lines. A record can arrive in pieces. */
+function readEventChannel(run, stream) {
+  let buffer = "";
+  stream.setEncoding("utf8");
+  stream.on("data", (chunk) => {
+    buffer += chunk;
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      try {
+        ingestEvent(run, JSON.parse(line));
+      } catch {
+        /* a truncated or non-JSON line is not worth failing a run over */
+      }
+    }
+  });
+  stream.on("error", () => {
+    /* the channel closing is normal at end of run */
+  });
+}
+
+/** Wall clock, summed agent time, peak concurrency — computed from the spans, never guessed. */
+function timelineStats(spans) {
+  const done = spans.filter((s) => s.endMs != null);
+  if (!spans.length) return { wallMs: 0, agentMs: 0, peakConcurrency: 0, spans: 0 };
+  const wallMs = Math.max(...spans.map((s) => s.endMs ?? s.startMs));
+  const agentMs = done.reduce((sum, s) => sum + (s.durationMs ?? 0), 0);
+  // A sweep over start/end edges: +1 on a start, -1 on an end, and the running max is the real
+  // concurrency the fan-out reached — which is the one number a lifetime chart exists to show.
+  const edges = done.flatMap((s) => [
+    { at: s.startMs, delta: 1 },
+    { at: s.endMs, delta: -1 },
+  ]);
+  edges.sort((a, b) => a.at - b.at || a.delta - b.delta);
+  let live = 0;
+  let peak = 0;
+  for (const edge of edges) {
+    live += edge.delta;
+    peak = Math.max(peak, live);
+  }
+  return { wallMs, agentMs, peakConcurrency: peak, spans: spans.length };
 }
 
 // ------------------------------------------------------------------------ design systems
@@ -203,14 +396,25 @@ function startCompose(run, body) {
   run.status = "running";
   run.result = null;
   run.error = null;
+  run.spans = [];
+  run.marks = [];
+  run.openSpans = new Map();
+  run.openStages = new Map();
+  run.t0 = null;
   push(run, { type: "log", line: `▶ compose: ${check.mode} × ${basename(dsPath)} (${kind})` });
+  push(run, { type: "reset" });
 
   // The GRAPH, not just the pipeline: interpret (short-circuited — we already know the
   // arguments) → compose → validate → bounded repair → report. Progress arrives on stderr.
+  // fd 3 is the structured event channel — the same records that land in agent.jsonl, live. Without
+  // it the timeline would have to be parsed back out of human log lines, which is guesswork dressed
+  // up as data: "[image-worker] image-worker…" says nothing about which file it is reading.
   const child = spawn(process.execPath, ["--import", "tsx", join(AGENT_DIR, "src/run-graph.ts"), JSON.stringify(input)], {
     cwd: AGENT_DIR,
     env: { ...process.env, CHROME: process.env.CHROME ?? join(REPO_ROOT, "tools/chrome") },
+    stdio: ["ignore", "pipe", "pipe", "pipe"],
   });
+  if (child.stdio[3]) readEventChannel(run, child.stdio[3]);
 
   let stdout = "";
   child.stdout.on("data", (chunk) => {
@@ -242,8 +446,20 @@ function startCompose(run, body) {
       push(run, { type: "error", error: run.error, stderrTail: stderrTail.slice(-4000) });
       return;
     }
+    // A span still open when the child exits never closed: the worker died, or the run was killed.
+    // Marking it rather than dropping it is the point — an unfinished bar is the visible version of
+    // "one of forty files went missing".
+    for (const span of [...run.openSpans.values(), ...run.openStages.values()]) {
+      span.outcome = "abandoned";
+      span.endMs = Math.max(span.startMs, run.t0 == null ? span.startMs : Date.now() - run.t0);
+      span.durationMs = span.endMs - span.startMs;
+      push(run, { type: "span", span });
+    }
+    run.openSpans.clear();
+    run.openStages.clear();
     run.status = report.status;
     run.result = summarizeReport(report, run.id);
+    run.result.timeline = timelineStats(run.spans);
     push(run, { type: "done", status: run.status, result: run.result });
   });
 
@@ -450,6 +666,10 @@ const server = createServer(async (req, res) => {
       });
       res.write(": connected\n\n");
       for (const line of run.log) res.write(`data: ${JSON.stringify({ type: "log", line })}\n\n`);
+      // The spans replay too, so a tab opened halfway through a 16-image run draws the whole
+      // fan-out rather than only the workers that happened to start after it connected.
+      for (const span of run.spans) res.write(`data: ${JSON.stringify({ type: "span", span })}\n\n`);
+      for (const mark of run.marks) res.write(`data: ${JSON.stringify({ type: "mark", mark })}\n\n`);
       if (run.result) res.write(`data: ${JSON.stringify({ type: "done", status: run.status, result: run.result })}\n\n`);
       run.clients.add(res);
       const beat = setInterval(() => {
@@ -477,6 +697,9 @@ const server = createServer(async (req, res) => {
         bytes: run.bytes,
         composable: composability(run),
         log: run.log,
+        spans: run.spans,
+        marks: run.marks,
+        timeline: timelineStats(run.spans),
         result: run.result,
         error: run.error,
       });
@@ -494,7 +717,7 @@ const server = createServer(async (req, res) => {
 
 // Exported for the sanitizer's unit tests — the one piece of this server with a security
 // contract worth pinning. Importing the module must therefore NOT start listening.
-export { containedPath, safeName };
+export { containedPath, safeName, ingestEvent, phaseOf, timelineStats };
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) start();
