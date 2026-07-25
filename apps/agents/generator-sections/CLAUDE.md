@@ -82,6 +82,28 @@ reason. A worker that dies gets its envelope synthesized by the node's `errorHan
 return `Command({goto:"fold"})` — a plain update leaves the deferred fold unscheduled and the file
 vanishes from both the record and the skip list.
 
+**A schema violation is not a transient fault, and never costs a file.** `intake/coerce.ts` repairs a
+lane envelope before it is validated — clipping an over-long `subject`, deriving a missing
+`dedupeKey`, filing an unrecognised target under `extras` — and NOTES every repair into the
+envelope's warnings. What it will not repair is a value that is not a string: `{area: 2430}` where the
+source said "2,430 SF" has already lost the formatting the record promises, so it is dropped, not
+stringified. If a repaired envelope still fails zod, that is a `SchemaError`: non-repeatable (the
+model will answer the same way on every retry) and it degrades to `heuristicFacet` rather than a
+skip. Treating it as a `PROVIDER_ERROR` cost a live 16-image run its only floor plan, its only site
+map and a skyline strip — retried twice each, then dropped from the record AND the skip list.
+
+**A row the spec rejects is dropped and named; a missing required field still fails.**
+`intake/prune.ts` runs before the gate, reading its row requirements OUT OF `scripts/lib-spec.mjs` —
+one definition of valid, or pruning drifts and starts deleting rows the gate would have accepted. One
+nameless contact used to fail an entire 16-image run. `property.name` is not prunable: a record with
+no name has no honest cover.
+
+**ok:false blames the machine, so only an env fatal may set it.** `state.fatalKind` carries which it
+was. A pile that yields no valid record is `fatalKind:"record"` → status `fail`, exit 1, the failing
+field in the summary and the unread sources in `dataNotes`. It used to report `status:"error"`,
+exit 2, "the tool errored out" — which sends the next person debugging the machine instead of adding
+a property name to a spreadsheet.
+
 **One definition of "too empty".** `quality_check.mjs` owns `FILL_MIN`; `validate/whitespace.ts`
 READS it out of that file rather than declaring a second one. The audit's separate job is the
 contiguous hole a ratio cannot see — including inside a `grow`n section, which is why
@@ -109,6 +131,18 @@ plan extensions (compose.mjs ignores unknown top-level keys).
 
 ## Gotchas that cost real time
 
+- **An extension is a claim, not a fact.** A `.txt`/`.md` whose content parses as JSON is read as
+  JSON (`parsePlain`), and a Salesforce-shaped record is recognised by its own `attributes: {type,url}`
+  marker and distilled through `normalize.mjs` (`intake/text/distil.ts`) before anything reads it.
+  Mining a CRM export as prose is how a brochure's property name became `"attributes": {`.
+- **`plausibleIdentity` gates what may become a property's name.** It tests the SHAPE of the whole
+  string, not forbidden characters — `The Offices at Clearfork (Building B)` passes, `Name__c` and
+  `"attributes": {` do not. Rejecting every candidate leaves the record nameless, which the gate then
+  fails with the field named: an honest failure beats a nonsense cover.
+- **`placeableContacts` is ONE definition, used twice.** The flow's contact section and the kit-front
+  cover strip both ask it. When the predicate was duplicated, fixing the flow's copy changed nothing
+  on a kit-front cover — which is every brochure. A contact is placeable when it has a NAME; requiring
+  a phone or an email silently dropped a record's only listing representative.
 - `reflow` only stamps `grow` on a **media-bearing** section. Growing a table makes its box fill the
   page with the content still at the top: a visible 54% under-fill becomes an invisible one.
 - A brief must not commit to more than the catalog can show (`maxFactCapacity()`), or the audit

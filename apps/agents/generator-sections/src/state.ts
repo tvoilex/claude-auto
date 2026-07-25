@@ -73,6 +73,16 @@ export const AgentState = new StateSchema({
   result: z.custom<ComposeReport | null>().default(null),
   /** Set when a node decided the run cannot continue. */
   fatal: z.string().nullable().default(null),
+  /**
+   * WHOSE fault the fatal was, which is the whole ok-vs-pass split.
+   *
+   * "record" means the pile could not produce a valid record — a real answer about the input, so the
+   * run ends ok:true / pass:false and reports what was skipped. "env" means the machine failed us
+   * (spawn, usage, timeout) and there is nothing to say about the data: ok:false.
+   */
+  fatalKind: z.enum(["record", "env"]).nullable().default(null),
+  /** Lines the run owes the reader that are not warnings from a script — pruned rows, mostly. */
+  notes: concat(z.array(z.string()).default([])),
 });
 
 export type State = typeof AgentState.State;

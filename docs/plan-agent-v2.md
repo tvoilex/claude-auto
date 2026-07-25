@@ -659,6 +659,35 @@ something incorrect looked exactly like something correct**:
 - The mechanical brief committed to eight facts where the densest variant shows six, so one
   commitment could never land and the report blamed the brochure for a mistake in the brief.
 
+## What the first run on somebody else's files taught us
+
+A real drop — one CRM export saved as `property copy.txt`, sixteen photographs, a key in the
+environment — failed in six places at once. None of them had shown up in any keyless run, and the
+pattern is the same one as above, one level up: **each failure was a boundary being strict about
+something that did not matter, in a way that destroyed something that did.**
+
+- A vision reply with a 240-character subject and no `dedupeKey` failed zod. The failure was
+  classified `PROVIDER_ERROR`, retried twice — a schema violation being perfectly reproducible — and
+  then the file was dropped from the record *and* from the skip list. The pile's only floor plan and
+  only site map vanished from a brochure that had them. Clipping a string costs nothing; the strictness
+  bought nothing and cost the two images the layout most wanted.
+- The same strictness in the text lane threw away a whole structured envelope because `sourceId` was
+  absent — a field the worker re-stamps itself, so requiring it was pure friction.
+- `property copy.txt` was read as prose because of its extension. Its first JSON key became the
+  property's name: `"attributes": {`. An extension is a claim about a file; the bytes are the fact.
+- One contact with a name and a title but no phone number was not "usable" to the planner, so the
+  brochure never named the listing representative — and the plan recorded "no contact in data", which
+  was false. The predicate existed twice, so fixing the flow's copy changed nothing on a kit-front
+  cover, which is every brochure. The audit caught it: this is exactly what it is for.
+- One nameless contact row then failed the whole run at the spec gate. A row that cannot reach a page
+  is not a reason to ship nothing.
+- And the report called all of it `status: "error"`, exit 2 — the machine blaming itself for a thin
+  pile, which sends the next person to debug the wrong thing entirely.
+
+The lesson worth keeping: a keyless suite cannot test what a model does at a boundary. It can only
+test what we do with what a model returns — so the boundary has to be repairable, and every repair has
+to be visible in the envelope it repaired.
+
 ## Where things are
 
 ```
@@ -690,7 +719,7 @@ export CHROME="$PWD/tools/chrome"
 pnpm ui                          # the front door on :4321
 pnpm smoke                       # the deterministic pipeline, keyless
 pnpm smoke:graph                 # the whole backbone, keyless, with structural assertions
-pnpm test                        # 245 tests, keyless
+pnpm test                        # 282 tests, keyless
 pnpm determinism                 # same pile + same seed → byte-identical plan and html
 pnpm --filter @composer/generator-sections fixture:golden   # the pile still reads the same
 ```

@@ -49,19 +49,39 @@ export interface FallbackInput {
   validation?: ValidationReport | null;
   assumptionLines?: string[];
   repairLines?: string[];
+  /** Why there is no result, and whose fault it was. `kind:"record"` is a verdict, not an error. */
+  fatal?: { message: string; kind: "record" | "env" | null };
+  /** Sources intake could not read, so a run that composed nothing still says what it saw. */
+  skippedSources?: { sourceId: string; code: string; reason: string }[];
 }
 
 /** Build the narrative fields deterministically. assembleReport still overwrites status,
  * timing, paths and every count from the run itself. */
-export function deterministicNarrative({ result, validation, assumptionLines = [], repairLines = [] }: FallbackInput): Narrative {
+export function deterministicNarrative({
+  result,
+  validation,
+  assumptionLines = [],
+  repairLines = [],
+  fatal,
+  skippedSources = [],
+}: FallbackInput): Narrative {
   if (!result) {
+    // A pile that yields no valid record is an ANSWER: status fail, and the summary says which field
+    // was missing and which sources could not be read. Reserving "error" for the machine's own
+    // failures is what makes a non-zero exit code mean something.
+    const aboutTheData = fatal?.kind === "record";
+    const unread = skippedSources.map((s) => `${s.sourceId} (${s.code})`);
     return {
-      status: "error",
-      summary: "The run produced no result — nothing was composed.",
+      status: aboutTheData ? "fail" : "error",
+      summary: aboutTheData
+        ? `Nothing was composed: ${fatal!.message}.${unread.length ? ` Unread: ${unread.join(", ")}.` : ""} Add a source that names the property, or fix the field named above, and re-run.`
+        : fatal
+          ? `The run could not complete — ${fatal.message}.`
+          : "The run produced no result — nothing was composed.",
       question: null,
       sections: { included: [], skipped: [], relocatedByDesign: [] },
       cover: { kitFront: null, backCover: null, note: null },
-      dataNotes: [],
+      dataNotes: skippedSources.map((s) => `${s.sourceId}: ${s.reason}`),
       repairs: [],
       warnings: [],
       dataCoverageNote: null,

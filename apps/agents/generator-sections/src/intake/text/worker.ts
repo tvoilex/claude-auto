@@ -10,6 +10,8 @@ import { logEvent } from "../../log";
 import { underNode } from "../../usage";
 import { submitTextLaneResult, textLaneResultSchema } from "../../tools/submit_lane_result";
 import { fieldFragmentSchema, type FieldFragment, type LaneResult, type SourceFile, type TriagedSource } from "../types";
+import { SchemaError, coerceTextArgs } from "../coerce";
+import { distilRawRecord } from "./distil";
 import { extractFragments, dedupeFragments } from "./extract";
 import { SourceError, looksLikeRecord, parseSource } from "./parse";
 
@@ -29,9 +31,22 @@ Rules that matter more than completeness:
 
 Report through submit_lane_result and nothing else.`;
 
+/** What one structuring call yields: the fragments, plus any repair the boundary had to make. */
+export interface Structured {
+  fragments: FieldFragment[];
+  notes: string[];
+}
+
 export interface WorkerDeps {
   /** Injected structurer; the default is one forced-tool-choice model call. */
-  structure?: (args: { file: SourceFile; text: string; tables: { name: string; rows: string[][] }[]; floor: FieldFragment[] }) => Promise<FieldFragment[]>;
+  structure?: (args: {
+    file: SourceFile;
+    text: string;
+    tables: { name: string; rows: string[][] }[];
+    floor: FieldFragment[];
+  }) => Promise<FieldFragment[] | Structured>;
+  /** Injected distiller for a raw record, so the path is testable without spawning normalize.mjs. */
+  distil?: (json: unknown, sourceId: string) => Promise<Record<string, unknown> | null>;
 }
 
 /** How much of a source's text one model call is shown. Beyond this the floor carries it. */
@@ -47,15 +62,27 @@ export async function runTextWorker(file: SourceFile, triaged: TriagedSource | u
     if (canonical) {
       return { isError: false, sourceId: file.sourceId, fragments: floor, partial: parsed.partial, warnings: parsed.warnings };
     }
-    // A raw Salesforce-shaped record is distilled by normalize.mjs (the tested path) in the
-    // orchestrator, not here: guessing at a 300-key mostly-null record would be strictly worse.
+    // A raw Salesforce-shaped record is distilled by normalize.mjs — the tested path — and the
+    // canonical result is then read as if it had arrived that way. Guessing at a 300-key mostly-null
+    // record here would be strictly worse, and reading it as prose is how a JSON key once became the
+    // property's name.
     if (parsed.json && looksLikeRecord(parsed.json) === "raw") {
+      const distilled = deps.distil ? await deps.distil(parsed.json, file.sourceId) : await distilRawRecord(parsed.json, file.sourceId);
+      if (distilled) {
+        return {
+          isError: false,
+          sourceId: file.sourceId,
+          fragments: extractFragments(file, { ...parsed, json: distilled }, { canonical: distilled }),
+          partial: false,
+          warnings: ["raw property record — distilled by normalize.mjs before reading"],
+        };
+      }
       return {
-        isError: false,
+        isError: true,
         sourceId: file.sourceId,
-        fragments: [],
-        partial: false,
-        warnings: ["raw property record — distilled by normalize.mjs rather than read here"],
+        code: "CORRUPT",
+        reason: "a raw property record normalize.mjs could not distil — reading its JSON as prose would invent facts",
+        isRepeatable: false,
       };
     }
 
@@ -65,12 +92,13 @@ export async function runTextWorker(file: SourceFile, triaged: TriagedSource | u
     }
 
     try {
-      const proposed = await structure({
+      const structured = await structure({
         file,
         text: parsed.text.slice(0, MODEL_TEXT_BUDGET),
         tables: parsed.tables,
         floor,
       });
+      const { fragments: proposed, notes } = Array.isArray(structured) ? { fragments: structured, notes: [] as string[] } : structured;
       // Re-stamped HERE, at the boundary, not inside one structurer: a worker must not be able to
       // attribute its findings to a different file, and a guarantee that only holds for the default
       // implementation is not a guarantee.
@@ -81,7 +109,7 @@ export async function runTextWorker(file: SourceFile, triaged: TriagedSource | u
         sourceId: file.sourceId,
         fragments,
         partial: parsed.partial || parsed.text.length > MODEL_TEXT_BUDGET,
-        warnings: parsed.warnings,
+        warnings: [...parsed.warnings, ...notes],
       };
     } catch (e) {
       // The read succeeded; only the structuring failed. Reporting the floor is a real result, and
@@ -123,7 +151,7 @@ async function modelStructure({
   text: string;
   tables: { name: string; rows: string[][] }[];
   floor: FieldFragment[];
-}): Promise<FieldFragment[]> {
+}): Promise<Structured> {
   const model = makeModel({ role: "mechanical", maxTokens: 8192 }).bindTools([submitTextLaneResult], {
     tool_choice: submitTextLaneResult.name,
   });
@@ -153,9 +181,13 @@ async function modelStructure({
   );
 
   const call = response.tool_calls?.[0];
-  if (!call) throw new Error("the worker answered without submit_lane_result — schema failure");
-  const parsed = textLaneResultSchema.safeParse(call.args);
-  if (!parsed.success) throw new Error(`submit_lane_result did not validate: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
+  if (!call) throw new SchemaError("the worker answered without submit_lane_result");
+
+  // Repair, then validate. An omitted sourceId is not worth losing a document over — the worker
+  // re-stamps it anyway — and an unrecognised target belongs in extras, not in the bin.
+  const { args, notes } = coerceTextArgs(call.args, file);
+  const parsed = textLaneResultSchema.safeParse(args);
+  if (!parsed.success) throw new SchemaError(`submit_lane_result did not validate: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
 
   // Every fragment is re-validated against the schema; the caller re-stamps the sourceId.
   const fragments: FieldFragment[] = [];
@@ -163,5 +195,5 @@ async function modelStructure({
     const fragment = fieldFragmentSchema.safeParse(raw);
     if (fragment.success) fragments.push(fragment.data);
   }
-  return fragments;
+  return { fragments, notes };
 }

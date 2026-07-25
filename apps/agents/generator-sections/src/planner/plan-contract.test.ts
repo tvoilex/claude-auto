@@ -133,6 +133,29 @@ describe("planSmart kit front", () => {
   const withPhotos: DataJson = { ...FIXTURE, images: ["a.jpg", "b.jpg", "c.jpg"], baseDir: tmpdir() };
   const { plan, report } = planSmart(input({ data: withPhotos, context: kitContext }));
 
+  // A live run's record held one listing representative with a name and a title but no phone and no
+  // email. Both the flow's contact section and the cover's broker strip required reachability, so the
+  // person was silently absent from a brochure whose data named them — and the plan recorded "no
+  // contact in data", which sent the reader looking for a missing field that was right there.
+  const nameOnly: DataJson = { ...withPhotos, contacts: [{ name: "Regus US Admin", title: "Listing Representative" }] };
+
+  it("names a contact that has no phone or email — on the cover strip, which is what a kit front shows", () => {
+    const { plan } = planSmart(input({ data: nameOnly, context: kitContext }));
+    const names = plan.pages
+      .flatMap((page) => page.sections)
+      .filter((section) => section.type === "contact")
+      .flatMap((section) => (section.content["contact.name"] as string[] | undefined) ?? []);
+    expect(names).toContain("Regus US Admin");
+  });
+
+  it("still refuses to name a MASKED contact — the source hid them on purpose", () => {
+    const masked: DataJson = { ...nameOnly, contactMasked: true };
+    const { plan } = planSmart(input({ data: masked, context: kitContext }));
+    const contactSections = plan.pages.flatMap((page) => page.sections).filter((section) => section.type === "contact");
+    expect(contactSections.length).toBeGreaterThan(0);
+    for (const section of contactSections) expect(section.content["contact.name"]).toBeUndefined();
+  });
+
   it("uses a photo-top hero from the kit pool and synthesizes chrome front/back", () => {
     const cover = plan.pages[0]!;
     expect(cover.label).toBe("Cover");

@@ -32,6 +32,8 @@ export const QUALITY_CHECK_MJS = join(SKILL_SCRIPTS_DIR, "quality_check.mjs");
 export const PLAN_REPAIR_MJS = join(SKILL_SCRIPTS_DIR, "plan_repair.mjs");
 export const RENDER_CHECK_MJS = join(SKILL_SCRIPTS_DIR, "render_check.mjs");
 export const MEASURE_SECTIONS_MJS = join(SKILL_SCRIPTS_DIR, "measure_sections.mjs");
+/** The ONE definition of a valid record. `intake/prune.ts` reads its row requirements out of here. */
+export const LIB_SPEC_MJS = join(SKILL_SCRIPTS_DIR, "lib-spec.mjs");
 export const CATALOG_JSON = join(LIBRARY_DIR, "catalog.json");
 export const SAMPLE_DATA_JSON = join(LIBRARY_DIR, "sample-data.json");
 

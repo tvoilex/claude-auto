@@ -240,15 +240,34 @@ function parseJson(file: SourceFile): ParsedSource {
     throw new SourceError("CORRUPT", `not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
   }
   if (parsed == null || typeof parsed !== "object") throw new SourceError("EMPTY", "the JSON holds no object");
+  return fromJson(parsed);
+}
+
+function fromJson(parsed: object, warning?: string): ParsedSource {
   const result = empty("record");
   result.json = parsed;
   result.text = JSON.stringify(parsed, null, 1).slice(0, MAX_CHARS);
+  if (warning) result.warnings.push(warning);
   return result;
 }
 
 function parsePlain(file: SourceFile): ParsedSource {
   const raw = readFileSync(file.path, "utf8");
   if (!raw.trim()) throw new SourceError("EMPTY", "the file is empty");
+  // A .txt or .md that is really a JSON document is read AS JSON. The extension is a claim about the
+  // file, not a fact: a record exported from a CRM and saved as "property copy.txt" is still a
+  // record, and mining its braces as prose is how `"attributes": {` once became a property's name.
+  const trimmed = raw.trim();
+  if (/^[[{]/.test(trimmed) && /[}\]]$/.test(trimmed)) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object") {
+        return fromJson(parsed, `.${file.ext} holds a JSON document — read as JSON, not as prose`);
+      }
+    } catch {
+      // Not JSON after all. Prose it is — which is what the extension said in the first place.
+    }
+  }
   const result = empty("prose");
   result.text = raw.slice(0, MAX_CHARS);
   result.partial = raw.length > MAX_CHARS;
@@ -265,5 +284,11 @@ export function looksLikeRecord(json: unknown): "canonical" | "raw" | null {
   const keys = Object.keys(obj);
   if (keys.some((k) => /^(ascendix__|acx_dnd__)/.test(k))) return "raw";
   if (typeof obj.Name === "string" && keys.some((k) => /street|address|city/i.test(k))) return "raw";
+  // A REST export carries Salesforce's own marker, `attributes: {type, url}`. This is the cheapest and
+  // most certain signal there is, and the one a live run needed: a file whose only other giveaway was
+  // a Name and some `__c` fields read as prose, and its first JSON key became the property's title.
+  const attributes = obj.attributes as { type?: unknown } | undefined;
+  if (attributes && typeof attributes === "object" && !Array.isArray(attributes) && typeof attributes.type === "string") return "raw";
+  if (typeof obj.Name === "string" && keys.some((k) => /__c$/.test(k))) return "raw";
   return null;
 }

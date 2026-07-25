@@ -390,9 +390,27 @@ function buildGallery(ctx: Ctx): BuiltSection | null {
   return section(selection, "gallery", content, 0.55, { why: `${shots.length} photos` });
 }
 
+/**
+ * The contacts a layout may name.
+ *
+ * A NAME is what makes a contact placeable — not a phone number. Requiring reachability dropped a
+ * record's only listing representative, recorded "no contact in data" (which was false: the person
+ * was in the data and absent from the brochure), and the audit then reported a committed field
+ * missing from a brochure that had every reason to carry it.
+ *
+ * Masked contacts are excluded, because naming a person the source deliberately hid is inventing one.
+ *
+ * ONE definition, used by both the flow's contact section and the kit-front cover strip. It was two,
+ * and fixing the flow's copy changed nothing at all on a kit-front cover — which is every brochure.
+ */
+export function placeableContacts(data: DataJson): NonNullable<DataJson["contacts"]> {
+  if (data.contactMasked) return [];
+  return (data.contacts || []).filter((c) => (c.name || "").trim());
+}
+
 function buildContact(ctx: Ctx): BuiltSection | null {
   const { data, prep, compact } = ctx;
-  const usable = (data.contacts || []).filter((c) => c.phone || c.email);
+  const usable = placeableContacts(data);
   if (usable.length) {
     const selection =
       usable.length === 1
@@ -411,8 +429,12 @@ function buildContact(ctx: Ctx): BuiltSection | null {
       "cta.line": prep.links[0] || null,
     };
     ctx.coverage.fullyPlaced.push("contact");
+    const reachable = usable.filter((c) => c.phone || c.email).length;
     return section(selection, "contact", content, compact ? 0.25 : 0.4, {
-      why: `${usable.length} contact(s) with real phone/email`,
+      why:
+        reachable === usable.length
+          ? `${usable.length} contact(s) with real phone/email`
+          : `${usable.length} named contact(s), ${usable.length - reachable} with no phone or email`,
     });
   }
   // Masked or absent contact: never invent a person — close with the listing link.
@@ -423,7 +445,11 @@ function buildContact(ctx: Ctx): BuiltSection | null {
     "cta.label": line ? "View the Full Listing" : "Contact the Listing Team",
     "cta.line": line,
   };
-  const why = data.contactMasked ? "contact MASKED → link CTA, no invented person" : "no contact in data → link CTA";
+  const why = data.contactMasked
+    ? "contact MASKED → link CTA, no invented person"
+    : (data.contacts || []).length
+      ? `${(data.contacts || []).length} contact row(s) carried no name → link CTA`
+      : "no contact in data → link CTA";
   return section(selection, "contact", content, compact ? 0.18 : 0.3, { why });
 }
 
@@ -597,7 +623,7 @@ export function buildSections(
         }, 0.22, { why: `kit front fact grid — ${prep.heroMetrics.length} headline facts` }),
       );
     }
-    const usable = (data.contacts || []).filter((c) => c.phone || c.email);
+    const usable = placeableContacts(data);
     const stripSelection = fixed(ctx, "contact", "contact-footer");
     const stripContent = usable.length
       ? {

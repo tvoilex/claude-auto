@@ -121,15 +121,19 @@ export function buildGraph(deps: GraphDeps = {}) {
       message: persisted.ok ? `persist: ${persisted.inventory ?? "record validated"}` : `persist: FAILED — ${persisted.errors.join("; ")}`,
       ok: persisted.ok,
     });
+    const notes = persisted.pruned.map((line) => `dropped from the record — ${line}`);
     if (!persisted.ok) {
       // Zero usable data is an OUTCOME, not a crash: the report says which sources were skipped and
-      // why, and the run ends ok:true / pass:false.
+      // why, and the run ends ok:true / pass:false. `fatalKind` is what keeps that promise — without
+      // it the report reads "the tool errored out", which blames the machine for a thin pile.
       return {
         fatal: `the pile did not yield a valid property record — ${persisted.errors.join("; ")}`,
+        fatalKind: "record" as const,
+        notes,
       };
     }
     // Compose from the canonical record we just wrote, into the same directory.
-    return { intent: { ...state.intent!, data: persisted.dataPath, out: artifactDir } };
+    return { intent: { ...state.intent!, data: persisted.dataPath, out: artifactDir }, notes };
   };
 
   // ------------------------------------------------------------------ select_content
@@ -310,12 +314,19 @@ export function buildGraph(deps: GraphDeps = {}) {
       validation: state.validation,
       assumptionLines,
       repairLines: state.repairs,
+      ...(state.fatal ? { fatal: { message: state.fatal, kind: state.fatalKind } } : {}),
+      skippedSources: state.dossier?.skipped ?? [],
     });
     // The model only ever writes prose. Every number, path and verdict is merged in by code
     // below, so a narrative that drifts cannot change what the report asserts.
     const narrative = deps.narrate ? await deps.narrate({ state, fallback }) : await narrate({ state, fallback });
     const report = assembleReport(narrative, state.run);
-    if (state.fatal && !report.error) report.error = state.fatal;
+    // `error` is what makes a run ok:false, so only an ENV fatal may set it. A pile that could not
+    // produce a record is a verdict about the pile: status fail, exit 1, and the reason in the report
+    // rather than an "the tool errored out" that sends someone debugging the wrong thing.
+    if (state.fatal && !report.error && state.fatalKind !== "record") report.error = state.fatal;
+    if (state.fatal && state.fatalKind === "record" && !report.warnings.includes(state.fatal)) report.warnings.push(state.fatal);
+    for (const note of state.notes) if (!report.warnings.includes(note)) report.warnings.push(note);
     for (const assumption of state.assumptions) {
       const line = `assumption — ${assumption.about}: chose ${assumption.chose}${assumption.rejected.length ? ` over ${assumption.rejected.join(", ")}` : ""} (${assumption.because})`;
       if (!report.warnings.includes(line)) report.warnings.push(line);

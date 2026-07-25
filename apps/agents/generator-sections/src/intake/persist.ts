@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { NORMALIZE_MJS } from "../config";
 import { logEvent } from "../log";
 import { runNode } from "../spawn";
+import { pruneUnusableRows } from "./prune";
 import type { Dossier } from "./types";
 
 export interface PersistResult {
@@ -22,6 +23,8 @@ export interface PersistResult {
   errors: string[];
   /** normalize.mjs's own inventory line, for the log. */
   inventory: string | null;
+  /** Rows dropped before the gate because the spec would have rejected them. */
+  pruned: string[];
 }
 
 /**
@@ -40,8 +43,21 @@ export async function persistDossier(dossier: Dossier, artifactDir: string): Pro
   const record = { ...dossier.record };
   if (!record.baseDir && dossier.sources.length) record.baseDir = dossier.uploadDir ?? undefined;
 
-  writeFileSync(draftPath, JSON.stringify({ ...dossier, record }, null, 2));
-  writeFileSync(dataPath, JSON.stringify(record, null, 2));
+  // A row the spec would reject cannot reach a page whatever we do; failing the whole run over one
+  // nameless contact just means nothing reaches a page either. Drop them, name them, keep going —
+  // the gate below still has the final word on everything that is left.
+  const { record: pruned, dropped } = pruneUnusableRows(record);
+  if (dropped.length) {
+    logEvent({
+      event: "persist.pruned",
+      node: "persist_dossier",
+      level: "warn",
+      message: `dropped ${dropped.length} row(s) the data spec would reject: ${dropped.join("; ")}`,
+    });
+  }
+
+  writeFileSync(draftPath, JSON.stringify({ ...dossier, record: pruned }, null, 2));
+  writeFileSync(dataPath, JSON.stringify(pruned, null, 2));
 
   const normalized = await runNode(NORMALIZE_MJS, [dataPath, "-o", dataPath], { cwd: dirname(artifactDir) });
   if (normalized.code === 0) {
@@ -55,7 +71,7 @@ export async function persistDossier(dossier: Dossier, artifactDir: string): Pro
       message: `canonical record written — ${inventory ?? "validated"}`,
       dataPath,
     });
-    return { ok: true, dataPath, errors: [], inventory: inventory ?? null };
+    return { ok: true, dataPath, errors: [], inventory: inventory ?? null, pruned: dropped };
   }
 
   // normalize prints one "- <field> …" line per violation; those field names are the whole value of
@@ -72,5 +88,5 @@ export async function persistDossier(dossier: Dossier, artifactDir: string): Pro
     level: "error",
     message: `the record does not conform to the data spec: ${fallback.join("; ")}`,
   });
-  return { ok: false, dataPath, errors: fallback, inventory: null };
+  return { ok: false, dataPath, errors: fallback, inventory: null, pruned: dropped };
 }

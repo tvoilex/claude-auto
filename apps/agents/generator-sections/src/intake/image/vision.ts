@@ -11,6 +11,7 @@ import { logEvent } from "../../log";
 import { recordVisionCall, underNode } from "../../usage";
 import { imageLaneResultSchema, submitImageLaneResult } from "../../tools/submit_lane_result";
 import { RepeatableError } from "../text/parse";
+import { SchemaError, coerceImageArgs, suitabilityFromName } from "../coerce";
 import { imageFacetSchema, type ImageFacet, type LaneResult, type SourceFile } from "../types";
 
 const VISION_PROMPT = `You look at ONE photograph from a commercial property pile and describe what it can be USED for.
@@ -29,9 +30,15 @@ Report through submit_lane_result and nothing else.`;
 
 const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
+/** What one vision call yields: the facets, plus any repair the boundary had to make. */
+export interface Described {
+  facets: ImageFacet[];
+  notes: string[];
+}
+
 export interface VisionDeps {
   /** Injected facet producer, so the lane is testable with frozen responses and no API key. */
-  describe?: (file: SourceFile) => Promise<ImageFacet[]>;
+  describe?: (file: SourceFile) => Promise<ImageFacet[] | Described>;
 }
 
 export async function runImageWorker(file: SourceFile, deps: VisionDeps = {}): Promise<LaneResult> {
@@ -49,13 +56,27 @@ export async function runImageWorker(file: SourceFile, deps: VisionDeps = {}): P
   }
 
   try {
-    const facets = await describe(file);
-    if (!facets.length) throw new RepeatableError("EMPTY", "the vision call returned no facets");
-    return { isError: false, sourceId: file.sourceId, fragments: facets, partial: false, warnings: [] };
+    const described = await describe(file);
+    const { facets, notes } = Array.isArray(described) ? { facets: described, notes: [] as string[] } : described;
+    if (!facets.length) throw new SchemaError("the vision call returned no facets");
+    return { isError: false, sourceId: file.sourceId, fragments: facets, partial: notes.length > 0, warnings: notes };
   } catch (e) {
     if (e instanceof RepeatableError) throw e;
     const message = e instanceof Error ? e.message : String(e);
     logEvent({ event: "lane.vision_failed", node: "image-lane", sourceId: file.sourceId, level: "warn", message });
+    // A schema failure is NOT transient: the model will answer the same way on every retry, and the
+    // observed cost of treating it as one was three real images — a floor plan, a site map and a
+    // skyline strip — dropped from a pile that contained them. The filename still routes the image
+    // correctly, so degrade to that and keep the file.
+    if (e instanceof SchemaError) {
+      return {
+        isError: false,
+        sourceId: file.sourceId,
+        fragments: [heuristicFacet(file, "not described — the vision reply did not fit the lane schema")],
+        partial: true,
+        warnings: [`the vision call did not fit the lane schema (${clipReason(message)}) — facets inferred from the filename instead`],
+      };
+    }
     // A corrupt image will never decode, so it is reported and skipped. Everything else — a 429, a
     // 500, a socket hang-up — is thrown so the node's retryPolicy retries it with backoff.
     if (/invalid image|unsupported image|decode|corrupt/i.test(message)) {
@@ -65,20 +86,20 @@ export async function runImageWorker(file: SourceFile, deps: VisionDeps = {}): P
   }
 }
 
-/** What the filename alone supports. Deliberately low-confidence and marked partial. */
-export function heuristicFacet(file: SourceFile): ImageFacet {
-  const name = file.name.toLowerCase();
-  const suitability: ImageFacet["suitability"] = /map/.test(name)
-    ? ["map"]
-    : /plan|floor/.test(name)
-      ? ["floorplan"]
-      : /logo|mark|wordmark/.test(name)
-        ? ["logo"]
-        : ["hero", "gallery"];
+const clipReason = (message: string) => (message.length > 120 ? `${message.slice(0, 119)}…` : message);
+
+/**
+ * What the filename alone supports. Deliberately low-confidence and marked partial.
+ *
+ * `why` states which of the two ways we got here: no key at all, or a vision reply that could not be
+ * salvaged. Claiming "no vision call" after making one would be a lie in the record.
+ */
+export function heuristicFacet(file: SourceFile, why?: string): ImageFacet {
+  const suitability = suitabilityFromName(file.name);
   return {
     path: file.sourceId,
     sourceId: file.sourceId,
-    subject: `${file.name} (not looked at — no vision call)`,
+    subject: `${file.name} (${why ?? "not looked at — no vision call"})`,
     orientation: "landscape",
     cropSafe: false, // never claim crop-safety unseen: a bad bleed hero is a ruined cover
     suitability,
@@ -88,7 +109,7 @@ export function heuristicFacet(file: SourceFile): ImageFacet {
   };
 }
 
-async function modelDescribe(file: SourceFile): Promise<ImageFacet[]> {
+async function modelDescribe(file: SourceFile): Promise<Described> {
   const mime = MIME[file.ext]!;
   const model = makeModel({ role: "vision", maxTokens: 2048 }).bindTools([submitImageLaneResult], {
     tool_choice: submitImageLaneResult.name,
@@ -108,9 +129,13 @@ async function modelDescribe(file: SourceFile): Promise<ImageFacet[]> {
   );
 
   const call = response.tool_calls?.[0];
-  if (!call) throw new Error("the vision worker answered without submit_lane_result — schema failure");
-  const parsed = imageLaneResultSchema.safeParse(call.args);
-  if (!parsed.success) throw new Error(`submit_lane_result did not validate: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
+  if (!call) throw new SchemaError("the vision worker answered without submit_lane_result");
+
+  // Repair first, then validate. A 240-character subject and a missing dedupeKey are mechanical
+  // faults; rejecting the envelope over them threw away three real images on a live run.
+  const { args, notes } = coerceImageArgs(call.args, file);
+  const parsed = imageLaneResultSchema.safeParse(args);
+  if (!parsed.success) throw new SchemaError(`submit_lane_result did not validate: ${parsed.error.issues.map((i) => i.message).join("; ")}`);
 
   const facets: ImageFacet[] = [];
   for (const raw of parsed.data.facets) {
@@ -118,5 +143,6 @@ async function modelDescribe(file: SourceFile): Promise<ImageFacet[]> {
     const facet = imageFacetSchema.safeParse({ ...raw, path: file.sourceId, sourceId: file.sourceId });
     if (facet.success) facets.push(facet.data);
   }
-  return facets;
+  if (!facets.length) throw new SchemaError("no facet survived validation");
+  return { facets, notes };
 }

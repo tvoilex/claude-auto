@@ -64,6 +64,28 @@ const overlap = (a: Set<string>, b: Set<string>): number => {
 };
 
 /**
+ * Could this string be the name of a place?
+ *
+ * The name is the one field that becomes the cover, the output directory and every heading, so a
+ * claim that is obviously not a name should never win by being the only one. Structural debris —
+ * `"attributes": {`, `<div class=`, `name=value` — is rejected outright; a real name that happens to
+ * contain a bracket is not, because the test is on the SHAPE of the whole string, not on any
+ * character being forbidden. Rejecting every candidate leaves the record nameless, which
+ * persist_dossier then fails with the field named: an honest failure beats a nonsense cover.
+ */
+export function plausibleIdentity(value: string): boolean {
+  const text = value.trim();
+  if (text.length < 2 || text.length > 120) return false;
+  if (!/\p{L}/u.test(text)) return false; // no letters at all: a figure, a date, punctuation
+  if (/^["'`]|["`]\s*[:=]|[{}[\]<>|]|=>|::/.test(text)) return false; // JSON/markup/code debris
+  // One token carrying a dot or an underscore is a field name, not a place: property.name, Name__c.
+  if (!/\s/.test(text) && /[._]/.test(text)) return false;
+  // A name is words, not a sentence: five commas or a terminal period is a paragraph that leaked in.
+  if ((text.match(/,/g)?.length ?? 0) > 4) return false;
+  return true;
+}
+
+/**
  * Cluster the identity claims and take the dominant one.
  *
  * The consequence, worth stating: the output directory cannot be named before this runs. A run
@@ -73,7 +95,7 @@ export function resolveIdentity(fragments: FieldFragment[]): IdentityCluster {
   const claims = fragments
     .filter((f) => f.target === "property.name" || f.target === "property.address")
     .map((f) => ({ sourceId: f.sourceId, target: f.target, value: norm(f.values.value ?? ""), confidence: f.confidence }))
-    .filter((c) => c.value);
+    .filter((c) => c.value && plausibleIdentity(c.value));
 
   if (!claims.length) {
     // No file named the property. Everything still merges — the record just has no name yet, and

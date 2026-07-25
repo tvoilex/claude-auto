@@ -560,6 +560,50 @@ describe("buildDossier", () => {
 });
 
 // -------------------------------------------------------------------------------- the worker
+describe("a record that arrived wearing the wrong extension", () => {
+  // A live run dropped a CRM export saved as "property copy.txt". Nothing recognised it, the text
+  // lane mined its JSON as prose, and the brochure's property name became `"attributes": {`.
+  const RAW = JSON.stringify({
+    attributes: { type: "Property__c", url: "/services/data/v59.0/sobjects/Property__c/a0X" },
+    Name: "Westgate Commons",
+    Building_Size__c: 214_600,
+  });
+
+  it("is read as JSON, because the extension is a claim and the content is a fact", async () => {
+    const dir = tmp();
+    const parsed = await parseSource(fileAt(dir, "property copy.txt", RAW));
+    expect(parsed.json).toMatchObject({ Name: "Westgate Commons" });
+    expect(parsed.warnings.join(" ")).toMatch(/read as JSON/);
+  });
+
+  it("still reads prose that merely starts with a brace", async () => {
+    const dir = tmp();
+    const parsed = await parseSource(fileAt(dir, "notes.txt", "{not json at all — just a note that opens oddly}"));
+    expect(parsed.json).toBeFalsy();
+    expect(parsed.text).toMatch(/just a note/);
+  });
+
+  it("is distilled by normalize.mjs rather than mined for facts", async () => {
+    const dir = tmp();
+    const result = await runTextWorker(fileAt(dir, "property copy.txt", RAW), undefined, {
+      distil: async () => ({ property: { name: "Westgate Commons" }, facts: [{ label: "Building Size", value: "214,600 SF" }] }),
+    });
+    expect(result.isError).toBe(false);
+    if (result.isError) return;
+    const fragments = result.fragments as FieldFragment[];
+    expect(fragments.map((f) => f.target)).toContain("property.name");
+    // The name is the distilled one — not a JSON key, and not anything the prose miner invented.
+    expect(fragments.find((f) => f.target === "property.name")?.values.value).toBe("Westgate Commons");
+    expect(result.warnings.join(" ")).toMatch(/distilled by normalize\.mjs/);
+  });
+
+  it("is skipped with a reason when it cannot be distilled — never read as prose instead", async () => {
+    const dir = tmp();
+    const result = await runTextWorker(fileAt(dir, "property copy.txt", RAW), undefined, { distil: async () => null });
+    expect(result).toMatchObject({ isError: true, code: "CORRUPT", isRepeatable: false });
+  });
+});
+
 describe("runTextWorker", () => {
   it("returns an isError envelope for a source that will never read", async () => {
     const result = await runTextWorker(pileFile("scan-of-flyer.pdf"), undefined, {});
