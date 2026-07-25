@@ -1,36 +1,61 @@
 // The backbone. Deterministic control flow with LLM nodes at the decision points, which is the
 // opposite of the flat ReAct loop this replaces: the model no longer decides WHETHER to compose,
-// only what to compose from and how to describe it.
+// only what to compose from, how to repair it, and how to describe it.
 //
-//   START → interpret → compose → validate → (repair ⇄ compose) → report → END
+//   START → interpret → compose → validate ⇄ repair → finalize → report → END
 //
 // Why not two more tools on the old loop: 40 uploaded files means 40 tool results in one message
 // list, per-file work is embarrassingly parallel but a ReAct loop serialises it, and a repair
 // cycle needs its own bounded counter rather than a shared step budget the model can burn on
-// retries. The nodes added by later phases (the intake lanes, select_content) slot in front of
-// compose without touching this shape.
+// retries. The intake nodes slot in front of compose without touching this shape.
+//
+// The repair cycle is bounded twice over: MAX_REPAIR_ROUNDS caps the rounds, and keep-better means
+// a round that makes the artifact worse is discarded rather than built upon — the same discipline
+// reflow.ts already follows, against the same single score.
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { HumanMessage } from "@langchain/core/messages";
 import { Command, END, START, StateGraph } from "@langchain/langgraph";
 import { MAX_REPAIR_ROUNDS } from "./config";
 import { interpretRequest } from "./interpret";
 import { logEvent, newRunId, runLog } from "./log";
+import { proposeRepair, pruneImpossibleOps } from "./repair/diff";
+import { applyRepair } from "./repair/apply";
 import { deterministicNarrative } from "./report-fallback";
 import { assembleReport, type ComposeReport } from "./report";
 import { narrate } from "./report-llm";
 import { AgentState, type ComposeIntent, type State } from "./state";
 import { runSectionsPipeline } from "./tools/run_sections_pipeline";
+import { validateArtifact } from "./tools/validate_artifact";
+import { describeValidation, isBetter } from "./validate/findings";
+import type { PlanShape } from "./validate/placement";
+import type { ValidationReport } from "./validate/types";
 
 /** Everything the graph needs that a test may want to replace. */
 export interface GraphDeps {
   interpret?: (request: string) => Promise<ComposeIntent>;
   compose?: typeof runSectionsPipeline;
+  validate?: typeof validateArtifact;
   /** Absent → the deterministic narrative. Present and keyed → the model writes it. */
   narrate?: typeof narrate;
+  /** Injected repair proposer (the model's, by default). */
+  propose?: NonNullable<Parameters<typeof proposeRepair>[2]>["propose"];
+  /** Skip Chrome's per-section measurement (unit tests, no-Chrome environments). */
+  measure?: boolean;
 }
+
+const readJson = <T>(path: string): T | null => {
+  try {
+    return JSON.parse(readFileSync(path, "utf8")) as T;
+  } catch {
+    return null;
+  }
+};
 
 export function buildGraph(deps: GraphDeps = {}) {
   const interpret = deps.interpret ?? ((request: string) => interpretRequest(request));
   const compose = deps.compose ?? runSectionsPipeline;
+  const validate = deps.validate ?? validateArtifact;
 
   // ---------------------------------------------------------------------------- interpret
   const interpretNode = async (state: State, runtime: unknown) => {
@@ -54,14 +79,12 @@ export function buildGraph(deps: GraphDeps = {}) {
     const intent = state.intent!;
     const result = await compose(
       {
-        ...(intent.planPath
-          ? { planPath: intent.planPath }
-          : { data: intent.data ?? undefined, ds: intent.ds ?? undefined }),
-        kind: intent.kind,
-        ...(intent.seed != null ? { seed: intent.seed } : {}),
-        ...(intent.front !== "auto" ? { front: intent.front } : {}),
-        ...(intent.back !== "auto" ? { back: intent.back } : {}),
-        ...(intent.candidates ? { candidates: intent.candidates } : {}),
+        ...(intent.planPath ? { planPath: intent.planPath } : { data: intent.data ?? undefined, ds: intent.ds ?? undefined }),
+        ...(intent.planPath ? {} : { kind: intent.kind }),
+        ...(intent.seed != null && !intent.planPath ? { seed: intent.seed } : {}),
+        ...(intent.front !== "auto" && !intent.planPath ? { front: intent.front } : {}),
+        ...(intent.back !== "auto" && !intent.planPath ? { back: intent.back } : {}),
+        ...(intent.candidates && !intent.planPath ? { candidates: intent.candidates } : {}),
         ...(intent.out ? { out: intent.out } : {}),
       },
       runtime,
@@ -72,11 +95,131 @@ export function buildGraph(deps: GraphDeps = {}) {
     return { run: result, ...(result.ok ? {} : { fatal: result.error ?? "the pipeline could not run" }) };
   };
 
+  // ----------------------------------------------------------------------------- validate
+  const validateNode = async (state: State, runtime: unknown) => {
+    const log = runLog();
+    const done = log.node("validate", runtime);
+    const dir = state.run?.artifactDir;
+    if (!dir) {
+      done({ event: "validate.skipped", message: "validate skipped — no artifact directory" });
+      return {};
+    }
+    const validation = await validate({
+      artifactDir: dir,
+      brief: state.brief,
+      ...(deps.measure === false ? { measure: false } : {}),
+    });
+    done({ event: "validate.exit", message: describeValidation(validation), score: validation.score, pass: validation.pass });
+
+    // Keep-better: remember the best run seen so far, with the exact plan that produced it.
+    // The plan snapshot is best-effort — a run whose plan cannot be read is still the best run so
+    // far, it just cannot be restored later, and losing the audit over a missing file is worse.
+    const update: Partial<State> = { validation, findings: validation.findings };
+    if (isBetter(validation, state.best?.validation ?? null)) {
+      let planJson = "";
+      try {
+        planJson = readFileSync(join(dir, "plan.json"), "utf8");
+      } catch {
+        /* nothing to restore from, which finalize checks for */
+      }
+      update.best = { run: state.run!, validation, planJson };
+      logEvent({ event: "validate.best", node: "validate", message: `keeping this run — score ${validation.score}`, level: "debug" });
+    }
+    return update;
+  };
+
+  // ------------------------------------------------------------------------------- repair
+  const repairNode = async (state: State, runtime: unknown) => {
+    const log = runLog();
+    const done = log.node("repair", runtime);
+    const dir = state.run!.artifactDir!;
+    const planPath = join(dir, "plan.json");
+    const plan = readJson<PlanShape>(planPath);
+    const round = state.rounds + 1;
+
+    if (!plan) {
+      done({ event: "repair.skipped", message: "repair skipped — the plan is not readable" });
+      return new Command({ goto: "finalize", update: { rounds: round } });
+    }
+
+    const diff = await proposeRepair(state.findings, plan, deps.propose ? { propose: deps.propose } : {});
+    const { ops, dropped } = pruneImpossibleOps(diff, plan);
+    for (const line of dropped) logEvent({ event: "repair.op_dropped", node: "repair", level: "warn", message: `round ${round}: ${line}` });
+
+    if (!ops.length) {
+      done({ event: "repair.nothing", message: `repair round ${round}: nothing mechanical applies — ${diff.why}` });
+      return new Command({ goto: "finalize", update: { rounds: round, repairs: [`round ${round}: no applicable move — ${diff.why}`] } });
+    }
+
+    const applied = applyRepair(planPath, join(dir, "data.json"), ops);
+    for (const line of applied.rejected) logEvent({ event: "repair.op_rejected", node: "repair", level: "warn", message: `round ${round}: ${line}` });
+    if (!applied.changed) {
+      done({ event: "repair.no_change", message: `repair round ${round}: every proposed move was refused` });
+      return new Command({
+        goto: "finalize",
+        update: { rounds: round, repairs: [`round ${round}: every proposed move was refused (${applied.rejected.join("; ")})`] },
+      });
+    }
+
+    done({
+      event: "repair.applied",
+      message: `repair round ${round}: ${applied.applied.join(" · ")}`,
+      ops: ops.length,
+      rejected: applied.rejected.length,
+    });
+    // Re-enter compose through the plan, not through the planner: re-planning would discard the
+    // edit we just made. This is the same planPath re-entry a user gets after editing a plan.
+    return new Command({
+      goto: "compose",
+      update: {
+        rounds: round,
+        repairs: applied.applied.map((line) => `round ${round}: ${line}`),
+        intent: { ...state.intent!, planPath, out: dir },
+      },
+    });
+  };
+
+  // ----------------------------------------------------------------------------- finalize
+  // Keep-better's other half: if the loop ended on a worse artifact than one it already had,
+  // restore that plan and recompose once. Without this, a repair round that regressed would ship.
+  const finalizeNode = async (state: State, runtime: unknown) => {
+    const best = state.best;
+    const dir = state.run?.artifactDir;
+    if (!best || !dir || !state.validation || !best.planJson) return {};
+    if (!isBetter(best.validation, state.validation) && state.validation.score <= best.validation.score) return {};
+
+    const log = runLog();
+    const done = log.node("finalize", runtime);
+    const planPath = join(dir, "plan.json");
+    const current = readFileSync(planPath, "utf8");
+    if (current === best.planJson) {
+      done({ event: "finalize.noop", message: "the best plan is already in place" });
+      return {};
+    }
+    writeFileSync(planPath, best.planJson);
+    const restored = await compose({ planPath, out: dir }, runtime);
+    const validation = restored.artifactDir
+      ? await validate({ artifactDir: restored.artifactDir, brief: state.brief, ...(deps.measure === false ? { measure: false } : {}) })
+      : best.validation;
+    done({
+      event: "finalize.reverted",
+      message: `repair regressed (score ${state.validation.score} vs ${best.validation.score}) — restored the better plan`,
+    });
+    return {
+      run: restored,
+      validation,
+      findings: validation.findings,
+      repairs: [`reverted to the best run (score ${best.validation.score}) — the last repair round scored ${state.validation.score}`],
+    };
+  };
+
   // ------------------------------------------------------------------------------- report
   const reportNode = async (state: State, runtime: unknown) => {
     const log = runLog();
     const done = log.node("report", runtime);
-    const assumptionLines = state.assumptions.map((a) => `${a.about}: chose ${a.chose}${a.rejected.length ? ` over ${a.rejected.join(", ")}` : ""}`);
+    const assumptionLines = state.assumptions.map(
+      (a) => `${a.about}: chose ${a.chose}${a.rejected.length ? ` over ${a.rejected.join(", ")}` : ""}`,
+    );
     const fallback = deterministicNarrative({
       result: state.run,
       validation: state.validation,
@@ -85,17 +228,24 @@ export function buildGraph(deps: GraphDeps = {}) {
     });
     // The model only ever writes prose. Every number, path and verdict is merged in by code
     // below, so a narrative that drifts cannot change what the report asserts.
-    const narrative = deps.narrate
-      ? await deps.narrate({ state, fallback })
-      : await narrate({ state, fallback });
+    const narrative = deps.narrate ? await deps.narrate({ state, fallback }) : await narrate({ state, fallback });
     const report = assembleReport(narrative, state.run);
     if (state.fatal && !report.error) report.error = state.fatal;
     for (const assumption of state.assumptions) {
       const line = `assumption — ${assumption.about}: chose ${assumption.chose}${assumption.rejected.length ? ` over ${assumption.rejected.join(", ")}` : ""} (${assumption.because})`;
       if (!report.warnings.includes(line)) report.warnings.push(line);
     }
+    if (state.validation) report.validation = summarizeValidation(state.validation);
+    if (state.assumptions.length) report.assumptions = state.assumptions;
+    if (state.dossier) {
+      report.intake = { sources: state.dossier.sources, skipped: state.dossier.skipped, identity: state.dossier.identity };
+    }
+    if (state.usage) report.usage = state.usage;
     if (log.traceIdValue) report.traceId = log.traceIdValue;
     report.runLog = log.path;
+    // A hard validation finding is a FAIL even when the scripted gate passed: the gate cannot see
+    // a misplaced field or an invented figure, which is the entire reason this audit exists.
+    if (report.status === "pass" && state.validation && !state.validation.pass) report.status = "fail";
     done({ event: "report.done", status: report.status, message: `report: ${report.status.toUpperCase()}` });
     return { result: report };
   };
@@ -104,16 +254,52 @@ export function buildGraph(deps: GraphDeps = {}) {
   // A fatal problem skips straight to the report: a run that could not compose still owes the
   // caller a structured explanation, not a thrown error.
   const afterInterpret = (state: State) => (state.fatal ? "report" : "compose");
+  const afterCompose = (state: State) => (state.fatal ? "report" : "validate");
+  const afterValidate = (state: State) => {
+    if (!state.validation || state.validation.pass) return "finalize";
+    if (state.rounds >= MAX_REPAIR_ROUNDS) {
+      logEvent({
+        event: "repair.exhausted",
+        node: "validate",
+        level: "warn",
+        message: `repair budget spent (${MAX_REPAIR_ROUNDS} round(s)) with ${state.validation.findings.filter((f) => f.severity === "hard").length} hard finding(s) left`,
+      });
+      return "finalize";
+    }
+    return "repair";
+  };
 
   return new StateGraph(AgentState)
     .addNode("interpret", interpretNode)
     .addNode("compose", composeNode)
+    .addNode("validate", validateNode)
+    .addNode("repair", repairNode, { ends: ["compose", "finalize"] })
+    .addNode("finalize", finalizeNode)
     .addNode("report", reportNode)
     .addEdge(START, "interpret")
     .addConditionalEdges("interpret", afterInterpret, ["compose", "report"])
-    .addEdge("compose", "report")
+    .addConditionalEdges("compose", afterCompose, ["validate", "report"])
+    .addConditionalEdges("validate", afterValidate, ["repair", "finalize"])
+    .addEdge("finalize", "report")
     .addEdge("report", END)
     .compile();
+}
+
+function summarizeValidation(validation: ValidationReport): NonNullable<ComposeReport["validation"]> {
+  return {
+    pass: validation.pass,
+    score: validation.score,
+    fills: validation.fills,
+    thresholds: validation.thresholds,
+    commitments: validation.commitments,
+    findings: validation.findings.map((f) => ({
+      kind: f.kind,
+      severity: f.severity,
+      page: f.page,
+      detail: f.detail,
+      fix: f.fix,
+    })),
+  };
 }
 
 /** The graph's initial state for a natural-language request. */
