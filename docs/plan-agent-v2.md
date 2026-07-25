@@ -591,6 +591,16 @@ green on `typecheck`, `test`, `smoke` and `smoke:graph` before the next began. W
 the delta: where the plan was wrong, where reality was more interesting, and what a reader should
 know that the plan could not have known.
 
+Two of those "exists" were wrong for a while, and the way they were wrong is the lesson. The read
+cache and the concurrency cap were both written exactly as specified — the `cachePolicy` with the
+right `keyFunc`, the `MAX_CONCURRENCY` constant, the comments explaining both — and neither did
+anything, because each needed one argument passed somewhere the plan did not mention. A green
+`typecheck`, 309 passing tests, `smoke:graph` and the determinism check all stayed green throughout:
+nothing they assert can tell a working cache from an absent one, or a bounded fan-out from an
+unbounded one. **A declared mechanism is not a working mechanism, and only a test that counts the
+work can tell the difference.** Both are now in `runtime-contract.test.ts` alongside the behaviours
+that bit us earlier, and the bar for that file is exactly this: a behaviour whose failure is silent.
+
 ## The runtime, corrected again
 
 The plan's "Verified against the installed runtime" table was right about the API surface and wrong
@@ -603,6 +613,9 @@ about three behaviours. All three fail SILENTLY, which is why they are now pinne
 | `cachePolicy: { keyFunc, ttl }` | `keyFunc` receives an **args array**; `args[0]` is the node input. Read as the input itself, every file keys to `undefined` and the second file is served the first one's result |
 | `defer` + `Command` "needs a spike" | The combination works. The real trap is elsewhere: a branch that ends in `errorHandler` does **not** traverse `worker → fold`, so a plain state update leaves a deferred fan-in unscheduled and the dead file vanishes from both the record and the skip list. The handler returns `Command({goto:"fold"})` |
 | — | Resume is `invoke(null, config)`. Passing input again restarts the thread from START, i.e. re-reads every PDF: the one thing the checkpointer exists to prevent |
+| "a `cache` passed at `compile()`" — read as *any* compile | The cache is read off the graph that owns the TASK. The lanes are compiled graphs of their own, so a cache handed to the parent never reaches them, and `cache` in the lane's invoke config does not work either. `cachePolicy` on a graph compiled without one is not an error and not a warning: it simply never caches. Threaded into `buildLane` now, and pinned |
+| `keyFunc: hashOf(file)` | A content hash proves the FILE did not change; nothing else proves the CODE that read it did not. The key is hash + reader identity + `INTAKE_CACHE_VERSION`. The reader matters most: a keyless run caches `heuristicFacet` with `seen: false`, and on a hash-only key, adding a key and re-running the same pile serves the guess back — a run vouching for a filename it never opened |
+| "Cap concurrent workers at 6 (the run config's `maxConcurrency`)" | Right about the mechanism, and it was never passed. The runtime starts `maxConcurrency ?? tasks.length` tasks, so the default is ALL of them — the plan's own rate-limit section was describing a cap that did not exist, and the retries it relies on were amplifying a storm this caused. On the invoke now, per lane. Safe to add because a task's `timeout` starts when it RUNS, not when it is queued |
 
 ## Deliberate departures
 

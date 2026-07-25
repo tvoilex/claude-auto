@@ -114,8 +114,12 @@ async function modelClassify(sources: SourceFile[]): Promise<TriagedSource[]> {
         `- sourceId "${file.sourceId}" · ${file.ext} · ${file.bytes} bytes${file.head ? `\n    head: ${JSON.stringify(file.head.slice(0, 240))}` : ""}`,
     )
     .join("\n");
+  // One entry per file, and the per-run ceiling is 100 files: at ~60 output tokens each (a sourceId,
+  // a role, a lane and a `why` of up to 160 chars) the default 4096 truncates the reply, the
+  // structured parse throws, and the whole pile falls back to heuristic routing — the model tier
+  // going quiet at exactly the scale that needed it. Sized to the ceiling, not to the happy case.
   const { sources: routed } = await underNode("triage", () =>
-    makeModel({ role: "mechanical" })
+    makeModel({ role: "mechanical", maxTokens: 8192 })
       .withStructuredOutput(triageOutputSchema)
       .invoke([new SystemMessage(TRIAGE_PROMPT), { role: "user", content: `FILES (${sources.length}):\n${manifest}` } as never]),
   );

@@ -55,8 +55,16 @@ export interface GraphDeps {
   intake?: IntakeDeps;
   /** Seam for select_content. */
   select?: SelectDeps;
-  /** Checkpointer + node cache, so a crashed run resumes and a repeat drop re-reads nothing. */
+  /** Checkpointer, so a crashed run resumes rather than re-reading every PDF. */
   checkpointer?: BaseCheckpointSaver;
+  /**
+   * The read cache. Threaded DOWN into the intake lanes by `intakeNode`, which is where the only
+   * `cachePolicy` in this package is — a cache is read off the compiled graph that owns the task, so
+   * one handed to this graph does not reach a lane. It is also passed to this graph's own `compile()`,
+   * which caches nothing today (no node here declares a `cachePolicy`) and exists so that the first
+   * one to do so works instead of silently not caching. Absent → no caching, which is what the tests
+   * and `pnpm determinism` need.
+   */
   cache?: BaseCache;
 }
 
@@ -98,7 +106,13 @@ export function buildGraph(deps: GraphDeps = {}) {
     const log = runLog();
     const done = log.node("intake", runtime);
     const uploadDir = state.intent!.data!;
-    const { dossier, assumptions, skipped, triaged } = await runIntake(uploadDir, deps.intake ?? {});
+    // The cache goes DOWN into the lanes, where the only `cachePolicy` in this package lives. A cache
+    // on this graph's own `compile()` would never reach them: it is read off the compiled graph that
+    // owns the task, and the lanes are compiled graphs of their own.
+    const { dossier, assumptions, skipped, triaged } = await runIntake(uploadDir, {
+      ...(deps.intake ?? {}),
+      ...(deps.cache && !deps.intake?.cache ? { cache: deps.cache } : {}),
+    });
     done({
       event: "intake.done",
       message: `intake: ${dossier.sources.length} source(s) read, ${skipped.length} skipped, ${assumptions.length} assumption(s)`,

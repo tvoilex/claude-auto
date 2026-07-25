@@ -35,7 +35,9 @@ export async function llmRefine(facets: Record<string, VariantFacets>): Promise<
   rmSync(workDir, { recursive: true, force: true });
   mkdirSync(workDir, { recursive: true });
 
-  const model = makeModel().withStructuredOutput(judgeSchema);
+  // A vision call, so the vision tier: `makeModel()` with no role resolves to the MECHANICAL default,
+  // which on OpenAI is the small model reading rendered page images.
+  const model = makeModel({ role: "vision" }).withStructuredOutput(judgeSchema);
   for (let start = 0; start < keys.length; start += PAGES_PER_BATCH) {
     const batch = keys.slice(start, start + PAGES_PER_BATCH);
     const dir = join(workDir, `batch-${start / PAGES_PER_BATCH + 1}`);

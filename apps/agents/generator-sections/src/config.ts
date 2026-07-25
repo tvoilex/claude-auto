@@ -56,6 +56,18 @@ export const MAX_CONCURRENCY = INTAKE_LIMITS.maxConcurrency;
 /** Repair must not oscillate: two rounds, keep-better, then ship the best one. */
 export const MAX_REPAIR_ROUNDS = INTAKE_LIMITS.maxRepairRounds;
 
+/**
+ * Cache generation for intake's per-file reads. BUMP IT when an extractor, a lane prompt or the
+ * fragment/facet schema changes.
+ *
+ * The cache key is content hash + reader identity + this. The hash proves the FILE did not change;
+ * nothing else proves the CODE that read it did not. Without a generation, editing `text/extract.ts`
+ * or a worker prompt leaves an hour (the ttl) of envelopes produced by logic that no longer exists —
+ * and a stale envelope is indistinguishable from a fresh one, which is this repo's whole catalogue of
+ * bugs in one sentence.
+ */
+export const INTAKE_CACHE_VERSION = 1;
+
 /** Where run state that outlives a process lives: checkpoints and the read cache. */
 export const STATE_DIR = join(PKG_DIR, ".state");
 export const CHECKPOINT_DB = join(STATE_DIR, "checkpoints.sqlite");

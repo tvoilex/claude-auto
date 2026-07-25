@@ -92,6 +92,31 @@ model will answer the same way on every retry) and it degrades to `heuristicFace
 skip. Treating it as a `PROVIDER_ERROR` cost a live 16-image run its only floor plan, its only site
 map and a skyline strip — retried twice each, then dropped from the record AND the skip list.
 
+**The read cache and the concurrency cap live on the LANE, and nowhere else.** Both were declared,
+described in three comments and a diagram, and inert. `cachePolicy` does nothing unless a cache is
+passed at that graph's own `compile()` — not the parent's cache, not `cache` in the invoke config —
+so `IntakeDeps.cache` is threaded down and each lane compiles with it. `MAX_CONCURRENCY` is
+`maxConcurrency` on the lane's invoke and nothing else; the runtime's default is
+`maxConcurrency ?? tasks.length`, i.e. every `Send` at once, which is how a 60-image drop opens 60
+simultaneous vision calls and causes the 429s it then retries. Both are pinned in
+`runtime-contract.test.ts`, because both fail silently and a cache that does nothing is
+indistinguishable from one that works.
+
+**A cache key is content hash + WHO read it + `INTAKE_CACHE_VERSION`.** The hash proves the file did
+not change and nothing else proves the code did. Bump the version in `config.ts` when an extractor, a
+lane prompt or the fragment/facet schema changes, or the ttl serves an hour of envelopes produced by
+logic that no longer exists. The reader's identity is in the key for a sharper reason: a keyless run
+caches a `heuristicFacet` with `seen: false`, and on a hash-only key, adding an API key and re-running
+the same pile would serve the guess straight back — a run vouching for a filename it never looked at,
+which is the one thing `seen` exists to prevent. A read that FAILED is not cached, so the next run
+gets a real attempt. Absent cache → no caching, which is what the tests and `pnpm determinism` need:
+a determinism check comparing a cached run against a cached run has stopped checking anything.
+
+**A cache hit leaves no span, and the fold says so.** The worker body never runs, so there is no
+`node.enter`/`node.exit` pair and no bar on the timeline. `lane.cached` names those sources as a MARK,
+never a zero-length bar: a display must not claim work is happening, and it must not invent a duration
+for work that did not.
+
 **A row the spec rejects is dropped and named; a missing required field still fails.**
 `intake/prune.ts` runs before the gate, reading its row requirements OUT OF `scripts/lib-spec.mjs` —
 one definition of valid, or pruning drifts and starts deleting rows the gate would have accepted. One
@@ -188,6 +213,18 @@ plan extensions (compose.mjs ignores unknown top-level keys).
 - The two OpenAI model gotchas are encoded in `config.ts`: leave `LLM_EFFORT` unset for
   `gpt-5.4-mini` (one effort only), and `gpt-5.6-luna` needs the Responses API for any effort above
   `none` because it refuses tools + reasoning on chat completions.
+- **A vision call takes `role: "vision"`.** `makeModel()` with no role resolves to the MECHANICAL
+  default, so the candidates judge and `facets --llm` were reading rendered page images with the small
+  model, and neither called `recordVisionCall()` — `usage.visionCalls` read 0 on runs that made the
+  most expensive call in the package.
+- **`pnpm-workspace.yaml` carries both build-allowlist keys.** pnpm 10 reads
+  `onlyBuiltDependencies`, pnpm 11 replaced it with `allowBuilds` and ignores the old one. With only
+  the pnpm 10 form, an install under pnpm 11 skips `better-sqlite3`'s native addon and
+  `makeCheckpointer()` degrades to `MemorySaver` — logged at `warn`, so not silent, but no run is
+  resumable. If resume is not working, check that first.
+- **A triage call is sized to the 100-file ceiling, not the happy case.** One entry per file at
+  ~60 output tokens each overruns the default 4096, the structured parse throws, and the whole pile
+  falls back to heuristic routing — the model tier going quiet exactly where it was needed.
 
 ## Testing
 
@@ -202,5 +239,6 @@ Four layers, all keyless (`docs/plan-agent-v2.md` § Testing):
    legitimate lookalikes that must NOT fire (`validate/audit.test.ts`).
 4. **`smoke` and `smoke:graph` as integration gates**, plus `pnpm determinism`.
 
-`src/runtime-contract.test.ts` pins the six LangGraph behaviours this design leans on. If a version
-bump breaks one, it breaks a test rather than a run.
+`src/runtime-contract.test.ts` pins the eight LangGraph behaviours this design leans on. If a version
+bump breaks one, it breaks a test rather than a run. Every case there is a behaviour that fails
+SILENTLY — which is the bar for adding another one.

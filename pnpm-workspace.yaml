@@ -5,6 +5,14 @@ packages:
 # are dead without it, so it is explicitly allowed to build.
 # better-sqlite3 fetches (or compiles) its native addon the same way — the LangGraph
 # SQLite checkpointer that makes a crashed run resumable is dead without it.
+#
+# BOTH keys, deliberately: pnpm 10 reads `onlyBuiltDependencies`, pnpm 11 replaced it with
+# `allowBuilds` and ignores the old one. With only the pnpm 10 form, installing under pnpm 11 skips
+# better-sqlite3's addon and `makeCheckpointer()` degrades to MemorySaver — logged at warn, so not
+# silent, but no run is resumable and the resume path goes unexercised.
+allowBuilds:
+  esbuild: true
+  better-sqlite3: true
 onlyBuiltDependencies:
   - esbuild
   - better-sqlite3

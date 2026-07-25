@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { HumanMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { makeModel } from "./config";
+import { recordVisionCall, underNode } from "./usage";
 import { defaultOutDir, runSmartPipeline, type JudgeFn, type SmartComposeInput, type SmartComposeResult, type StageReport } from "./pipeline";
 
 const MAX_PAGES_PER_CANDIDATE = 6;
@@ -22,7 +23,12 @@ const judgeSchema = z.object({
 /** The default judge: one vision call over every candidate's page PNGs. */
 export function makeJudge(): JudgeFn {
   return async (candidates) => {
-    const model = makeModel().withStructuredOutput(judgeSchema);
+    // The vision tier and the vision counter, both of which this call used to miss: `makeModel()` with
+    // no role resolves to the MECHANICAL default, and a multi-page image comparison that never calls
+    // recordVisionCall() is how `usage.visionCalls` reads 0 on a run that made the most expensive
+    // call in the package.
+    const model = makeModel({ role: "vision" }).withStructuredOutput(judgeSchema);
+    recordVisionCall();
     const content: ({ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } })[] = [
       {
         type: "text",
@@ -41,8 +47,7 @@ export function makeJudge(): JudgeFn {
         });
       }
     }
-    const verdict = await model.invoke([new HumanMessage({ content })]);
-    return verdict;
+    return underNode("judge", () => model.invoke([new HumanMessage({ content })]));
   };
 }
 

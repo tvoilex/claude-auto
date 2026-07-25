@@ -7,10 +7,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { InMemoryCache } from "@langchain/langgraph-checkpoint";
 import { afterEach, describe, expect, it } from "vitest";
+import { MAX_CONCURRENCY } from "../config";
 import { RunLog, withRunLog } from "../log";
 import { runIntake } from "./graph";
-import type { ImageFacet } from "./types";
+import type { ImageFacet, SourceFile } from "./types";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -110,7 +112,7 @@ describe("the lane runtime", () => {
     expect(structureCalls).toBeGreaterThanOrEqual(1); // summary.md still went through it
   });
 
-  it("reads each file once per run — the cache is keyed on content", async () => {
+  it("reads each file once within a run", async () => {
     const dir = drop();
     const seen: string[] = [];
     await run(dir, { image: { describe: async (file) => (seen.push(file.sourceId), [facet(file.sourceId)]) } });
@@ -138,6 +140,112 @@ describe("the lane runtime", () => {
       // inverse: a readable file always produces SOMETHING, and silence would be reported.
       image: { describe: async (file) => [facet(file.sourceId)] },
     });
+    const answered = new Set([...result.dossier.sources.map((s) => s.sourceId), ...result.skipped.map((s) => s.sourceId)]);
+    for (const source of result.triaged) expect(answered.has(source.sourceId)).toBe(true);
+  });
+
+  // ------------------------------------------------------------------------------ the read cache
+  //
+  // The cache is what makes re-dropping a pile cheap, and every one of its failure modes is silent:
+  // not caching at all looks identical to caching, and caching too eagerly looks identical to a
+  // correct read. So each case here is about WHICH answer comes back, never just how many calls ran.
+  describe("the read cache", () => {
+    it("serves a second drop of the same pile without re-reading it", async () => {
+      const cache = new InMemoryCache();
+      const dir = drop();
+      const seen: string[] = [];
+      const image = { describe: async (file: SourceFile) => (seen.push(file.sourceId), [facet(file.sourceId)]) };
+
+      const first = await run(dir, { image, cache });
+      const second = await run(dir, { image, cache });
+
+      expect(seen).toEqual(["hero.png"]); // read once across BOTH runs
+      // And the cached run is a real run: the record it builds is the same one.
+      expect((second.dossier.record as { images?: string[] }).images).toEqual(["hero.png"]);
+      expect(second.dossier.record).toEqual(first.dossier.record);
+    });
+
+    it("names the sources it served from cache, so a file with no worker bar is not a file that vanished", async () => {
+      const cache = new InMemoryCache();
+      const dir = drop();
+      const image = { describe: async (file: SourceFile) => [facet(file.sourceId)] };
+      await run(dir, { image, cache });
+
+      const events: Record<string, unknown>[] = [];
+      const log = new RunLog("lane-test", {
+        liner: (e) => {
+          events.push(e);
+          return null;
+        },
+      });
+      await withRunLog(log, () => runIntake(dir, { retry: { maxAttempts: 2, initialInterval: 1 }, image, cache }));
+
+      const cached = events.find((e) => e.event === "lane.cached" && e.node === "image-fold");
+      expect(cached).toBeDefined();
+      expect(cached!.message).toMatch(/1 source\(s\) served from the read cache.*hero\.png/);
+      // A mark, never a bar: nothing claims a duration for work that did not happen.
+      expect(cached!.durationMs).toBeUndefined();
+    });
+
+    it("does NOT serve a keyed envelope to a keyless run — the reader is part of the key", async () => {
+      // The hazard `seen` exists to prevent, in cache form: run once with a vision seam, then run the
+      // same pile with none. If the key were the content hash alone, the keyless run would be handed
+      // the looked-at facet and would vouch for a filename it never opened.
+      const cache = new InMemoryCache();
+      const dir = drop();
+      await run(dir, { image: { describe: async (file) => [facet(file.sourceId)] }, cache });
+
+      const keyless = await run(dir, { cache });
+      const facets = (keyless.dossier.record as { imageFacets?: { seen: boolean; subject: string }[] }).imageFacets ?? [];
+      expect(facets).toHaveLength(1);
+      expect(facets[0]!.seen).toBe(false);
+      expect(facets[0]!.subject).toMatch(/no vision call/);
+    });
+
+    it("does not cache a read that failed — the next run gets a real attempt", async () => {
+      const cache = new InMemoryCache();
+      const dir = drop();
+      const dead = await run(dir, {
+        image: {
+          describe: async () => {
+            throw new Error("500 from the provider");
+          },
+        },
+        cache,
+      });
+      expect(dead.skipped.find((s) => s.sourceId === "hero.png")?.code).toBe("PROVIDER_ERROR");
+
+      const recovered = await run(dir, { image: { describe: async (file) => [facet(file.sourceId)] }, cache });
+      expect(recovered.skipped.find((s) => s.sourceId === "hero.png")).toBeUndefined();
+      expect((recovered.dossier.record as { images?: string[] }).images).toEqual(["hero.png"]);
+    });
+  });
+
+  it("caps the fan-out at MAX_CONCURRENCY instead of opening one call per file", async () => {
+    // The reason the cap exists: one vision call per image, and a pile is allowed 100 of them. Before
+    // this, every Send started at once and the 429s were self-inflicted.
+    const dir = drop();
+    for (let i = 0; i < MAX_CONCURRENCY + 6; i += 1) {
+      // Distinct bytes per file: the manifest hashes content, and identical images would collapse.
+      writeFileSync(join(dir, `shot-${i}.png`), Buffer.concat([Buffer.from("89504e470d0a1a0a", "hex"), Buffer.from([i])]));
+    }
+
+    let live = 0;
+    let peak = 0;
+    const result = await run(dir, {
+      image: {
+        describe: async (file) => {
+          live += 1;
+          peak = Math.max(peak, live);
+          await new Promise((r) => setTimeout(r, 10));
+          live -= 1;
+          return [{ ...facet(file.sourceId), dedupeKey: file.sourceId }];
+        },
+      },
+    });
+
+    expect(peak).toBe(MAX_CONCURRENCY);
+    // Capped, not truncated: every file still got an answer.
     const answered = new Set([...result.dossier.sources.map((s) => s.sourceId), ...result.skipped.map((s) => s.sourceId)]);
     for (const source of result.triaged) expect(answered.has(source.sourceId)).toBe(true);
   });

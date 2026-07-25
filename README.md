@@ -44,8 +44,8 @@ flowchart TD
   classDef llm fill:#0a6b4d,stroke:#064a35,color:#ffffff
   classDef code fill:#eef1f4,stroke:#9aa4b2,color:#15171c
   classDef script fill:#ffffff,stroke:#9aa4b2,color:#15171c,stroke-dasharray:4 3
-  class I,T,TW,IW,R,SC,RP,RY llm
-  class S,TF,IF,P,VA,F code
+  class I,T,TW,IW,SC,RP,RY llm
+  class S,TF,IF,R,P,VA,F code
   class N,X,PL,CM,V,Q,RF,PN script
   style LANES fill:#f7f8fa,stroke:#c9ced6
   style SCRIPTS fill:#f7f8fa,stroke:#c9ced6

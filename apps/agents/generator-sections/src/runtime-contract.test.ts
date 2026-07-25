@@ -241,6 +241,103 @@ describe("langgraph runtime contract", () => {
     expect(routed.folded).toBe("err:bad,ok:good");
   });
 
+  it("ignores cachePolicy entirely unless a cache is passed at compile() — not via config, not from a parent", async () => {
+    // Both halves of this shipped broken for a while and neither made a sound: the only cachePolicy
+    // in the package was on a lane worker whose graph compiled with no cache, and the only cache was
+    // handed to the PARENT graph, whose nodes declare none. A cache that does nothing is
+    // indistinguishable from a cache that works until the invoice arrives.
+    const State = new StateSchema({
+      files: z.array(z.string()).default([]),
+      reads: concat(z.array(z.string()).default([])),
+    });
+    type S = typeof State.State;
+
+    let reads = 0;
+    const buildLane = (cache?: InMemoryCache) =>
+      new StateGraph(State)
+        .addNode(
+          "worker",
+          (s: { file?: string }) => {
+            reads += 1;
+            return { reads: [`read:${s.file}`] };
+          },
+          { cachePolicy: { keyFunc: (args: unknown[]) => `f:${(args[0] as { file?: string })?.file ?? "?"}`, ttl: 60 } },
+        )
+        .addNode("fold", () => ({}), { defer: true })
+        .addConditionalEdges(START, (s: S) => s.files.map((file) => new Send("worker", { file })), ["worker"])
+        .addEdge("worker", "fold")
+        .addEdge("fold", END)
+        .compile(cache ? { cache } : {});
+
+    const files = ["a.pdf", "b.pdf"];
+
+    // 1. No cache at compile: the policy is inert, however many times the same input arrives.
+    const uncached = buildLane();
+    await uncached.invoke({ files });
+    await uncached.invoke({ files });
+    expect(reads).toBe(4);
+
+    // 2. A cache in the INVOKE CONFIG does not reach the tasks either — the tempting one-line fix.
+    reads = 0;
+    const viaConfig = buildLane();
+    await viaConfig.invoke({ files }, { cache: new InMemoryCache() } as never);
+    await viaConfig.invoke({ files }, { cache: new InMemoryCache() } as never);
+    expect(reads).toBe(4);
+
+    // 3. At compile(), it works: the second run reads nothing.
+    reads = 0;
+    const cached = buildLane(new InMemoryCache());
+    await cached.invoke({ files });
+    const first = reads;
+    await cached.invoke({ files });
+    expect([first, reads - first]).toEqual([2, 0]);
+  });
+
+  it("bounds a Send fan-out only when maxConcurrency is on the invoke, and queueing does not eat the per-attempt timeout", async () => {
+    // `MAX_CONCURRENCY` was imported, described in three comments and a diagram, and never passed:
+    // the runtime starts `maxConcurrency ?? tasks.length` tasks, so the default is ALL of them. The
+    // second assertion is why a cap is safe to add — a task's timeout starts when it runs, not when
+    // it is queued, so the tail of a capped fan-out does not time out while waiting for a slot.
+    const State = new StateSchema({
+      files: z.array(z.string()).default([]),
+      done: concat(z.array(z.string()).default([])),
+    });
+    type S = typeof State.State;
+
+    let live = 0;
+    let peak = 0;
+    const graph = new StateGraph(State)
+      .addNode(
+        "worker",
+        async (s: { file?: string }) => {
+          live += 1;
+          peak = Math.max(peak, live);
+          await new Promise((r) => setTimeout(r, 20));
+          live -= 1;
+          return { done: [`${s.file}`] };
+        },
+        // Well under the time the whole queued fan-out takes (12 files × 20ms), so a timeout that
+        // started at scheduling would fire on the tail.
+        { timeout: 120, retryPolicy: { maxAttempts: 1, retryOn: () => true, logWarning: false } },
+      )
+      .addNode("fold", () => ({}), { defer: true })
+      .addConditionalEdges(START, (s: S) => s.files.map((file) => new Send("worker", { file })), ["worker"])
+      .addEdge("worker", "fold")
+      .addEdge("fold", END)
+      .compile();
+
+    const files = Array.from({ length: 12 }, (_, i) => `f${i}`);
+
+    peak = 0;
+    await graph.invoke({ files });
+    expect(peak).toBe(12); // the default really is "all at once"
+
+    peak = 0;
+    const out = await graph.invoke({ files }, { maxConcurrency: 3 });
+    expect(peak).toBe(3);
+    expect(out.done).toHaveLength(12); // queued, not dropped, and none of them timed out
+  });
+
   it("resumes a crashed thread with invoke(null, config) without re-running earlier nodes", async () => {
     const State = new StateSchema({ steps: concat(z.array(z.string()).default([])) });
 
