@@ -6,6 +6,7 @@
 import type { Catalog } from "../catalog";
 import { roleCapacity } from "../catalog";
 import { KIT_FRONT_HEROES } from "../constants";
+import type { ContentBrief } from "../brief/types";
 import type { ContentPrep } from "./content";
 import type { Selection, Selector } from "./score";
 import { KINDS, type BuiltSection, type DataCoverage, type DataJson, type Kind } from "./types";
@@ -27,6 +28,8 @@ export interface BuildOutput {
   kitFrontWanted: boolean;
   backWanted: boolean;
   dataCoverage: DataCoverage;
+  /** What the brief asked for and what happened to each request. Null when there was no brief. */
+  briefOutcome: { emphasis: string[]; excluded: string[]; honoured: string[]; ignored: string[]; notes: string[] } | null;
 }
 
 interface Ctx {
@@ -39,6 +42,8 @@ interface Ctx {
   compact: boolean;
   skips: [string, string][];
   coverage: DataCoverage;
+  /** select_content's constraints. The planner still owns capacity, packing and variant choice. */
+  brief?: ContentBrief | null;
 }
 
 function section(
@@ -183,6 +188,16 @@ function buildAmenities(ctx: Ctx): BuiltSection | null {
   if (items.length < 3) return skip(ctx, "amenities", `only ${items.length} amenit${items.length === 1 ? "y" : "ies"}`);
   const short = items.filter((s) => s.length <= 60);
   if (short.length >= 4) items = short;
+  // A brief's amenityOrder decides which amenities survive the chip capacity — the same content
+  // decision as factOrder. Unnamed ones keep their record order behind the named ones.
+  const amenityRank = new Map((ctx.brief?.amenityOrder ?? []).map((value, i) => [value.trim().toLowerCase(), i]));
+  if (amenityRank.size) {
+    items = [...items].sort((a, b) => {
+      const ra = amenityRank.get(a.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      const rb = amenityRank.get(b.trim().toLowerCase()) ?? Number.MAX_SAFE_INTEGER;
+      return ra - rb;
+    });
+  }
   const selection = ctx.sel.select("amenities", ["amenities-chips", "amenities-badge-wall"], {
     families: { amenity: items.length },
   });
@@ -547,7 +562,7 @@ export function buildSections(
   sel: Selector,
   catalog: Catalog,
   kind: Kind,
-  opts: { kitFrontWanted: boolean; backWanted: boolean },
+  opts: { kitFrontWanted: boolean; backWanted: boolean; brief?: ContentBrief | null },
 ): BuildOutput {
   const ctx: Ctx = {
     data,
@@ -559,7 +574,11 @@ export function buildSections(
     compact: kind === "onepager" || kind === "leavebehind",
     skips: [],
     coverage: { fullyPlaced: [], split: [], trimmed: [] },
+    brief: opts.brief ?? null,
   };
+  const brief = opts.brief ?? undefined;
+  const honoured: string[] = [];
+  const ignored: string[] = [];
 
   const hero = buildHero(ctx);
 
@@ -609,8 +628,32 @@ export function buildSections(
     contact: buildContact, divider: buildDivider,
   };
 
+  // The brief's emphasis reorders THIS kind's flow; it can never introduce a type the kind does not
+  // have, because that is a layout decision and the flow is where a kind is defined.
+  const flowOrder = (() => {
+    const base = KIND_FLOW[kind];
+    if (!brief?.emphasis.length) return base;
+    const inKind = new Set<string>(base);
+    const emphasised = brief.emphasis.filter((t) => inKind.has(t)) as string[];
+    for (const t of brief.emphasis) {
+      if (inKind.has(t)) honoured.push(`emphasis ${t}`);
+      else ignored.push(`emphasis ${t} — not part of a ${kind}`);
+    }
+    const already = new Set(emphasised);
+    return [...emphasised, ...base.filter((t) => !already.has(t))];
+  })();
+
+  const excluded = new Set<string>(brief?.exclude ?? []);
+
   const flow: BuiltSection[] = [];
-  for (const t of KIND_FLOW[kind]) {
+  for (const t of flowOrder) {
+    if (excluded.has(t)) {
+      // Excluded by the brief, which is a content decision — but it is stated in the report, so a
+      // section missing on purpose never looks like a section missing by accident.
+      ctx.skips.push([t, `excluded by the content brief${briefNote(brief, t) ? ` — ${briefNote(brief, t)}` : ""}`]);
+      honoured.push(`exclude ${t}`);
+      continue;
+    }
     if (hero.kitFront && t === "contact") {
       ctx.skips.push(["contact", `kit front — broker strip on the cover${opts.backWanted ? " + back-cover team recap" : ""}`]);
       continue;
@@ -626,6 +669,23 @@ export function buildSections(
     ctx.skips.push([t, `not part of a ${kind}`]);
   }
 
+  // Authored copy, applied LAST and only to copy.* roles on sections that actually exist. The
+  // authoring boundary is enforced downstream by validate_artifact's fabrication check, but the
+  // role restriction is enforced here: a brief cannot write a rent figure into a fact slot.
+  for (const authored of brief?.copy ?? []) {
+    if (!/^copy\./.test(authored.role)) {
+      ignored.push(`copy ${authored.section}.${authored.role} — not a copy.* role`);
+      continue;
+    }
+    const targets = [hero, ...coverExtras, ...flow].filter((s) => s.type === authored.section);
+    if (!targets.length) {
+      ignored.push(`copy ${authored.section}.${authored.role} — no ${authored.section} section was placed`);
+      continue;
+    }
+    for (const section of targets) section.content[authored.role] = authored.text;
+    honoured.push(`copy ${authored.section}.${authored.role}`);
+  }
+
   return {
     hero,
     coverExtras,
@@ -634,5 +694,13 @@ export function buildSections(
     kitFrontWanted: opts.kitFrontWanted,
     backWanted: opts.backWanted,
     dataCoverage: ctx.coverage,
+    briefOutcome: brief
+      ? { emphasis: brief.emphasis, excluded: [...excluded], honoured, ignored, notes: brief.notes }
+      : null,
   };
+}
+
+/** The brief's own reason for excluding a type, when it said one. */
+function briefNote(brief: ContentBrief | null | undefined, type: string): string | null {
+  return brief?.notes.find((note) => note.toLowerCase().includes(type)) ?? null;
 }

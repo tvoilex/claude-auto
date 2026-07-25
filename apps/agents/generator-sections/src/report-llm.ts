@@ -7,6 +7,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { hasApiKey, makeModel } from "./config";
 import { logEvent } from "./log";
+import { underNode } from "./usage";
 import { REPORT_PROMPT } from "./prompt";
 import { narrativeSchema, type Narrative } from "./report";
 import type { State } from "./state";
@@ -21,9 +22,10 @@ export interface NarrateInput {
 export async function narrate({ state, fallback }: NarrateInput): Promise<Narrative> {
   if (!hasApiKey()) return fallback;
   try {
-    const narrative = await makeModel({ role: "judgement" })
-      .withStructuredOutput(narrativeSchema)
-      .invoke([
+    const narrative = await underNode("report", () =>
+      makeModel({ role: "judgement" })
+        .withStructuredOutput(narrativeSchema)
+        .invoke([
         new SystemMessage(REPORT_PROMPT),
         // The trailing HumanMessage is required: Anthropic rejects a structured call that ends
         // on an assistant turn, and the draft is the user's ask here.
@@ -42,7 +44,8 @@ export async function narrate({ state, fallback }: NarrateInput): Promise<Narrat
             state.run?.report ? `RUN LOG (for context only — do not quote numbers that are not in the draft):\n${state.run.report.slice(-6000)}` : "",
           ].join("\n"),
         ),
-      ]);
+      ]),
+    );
     return narrative;
   } catch (e) {
     // A failed narrative must not cost the run its report.

@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { SystemMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { DS_OUTPUT_DIR, hasApiKey, makeModel } from "./config";
+import { underNode } from "./usage";
 import type { ComposeIntent } from "./state";
 
 export const intentSchema = z.object({
@@ -157,9 +158,11 @@ export async function interpretRequest(request: string, deps: InterpretDeps = {}
     deps.resolve ??
     (hasApiKey()
       ? async (req: string) =>
-          makeModel({ role: "mechanical" })
-            .withStructuredOutput(intentSchema)
-            .invoke([new SystemMessage(INTERPRET_PROMPT), { role: "user", content: req } as never])
+          underNode("interpret", () =>
+            makeModel({ role: "mechanical" })
+              .withStructuredOutput(intentSchema)
+              .invoke([new SystemMessage(INTERPRET_PROMPT), { role: "user", content: req } as never]),
+          )
       : null);
 
   if (!resolve) return heuristicIntent(request);

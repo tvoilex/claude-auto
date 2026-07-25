@@ -23,7 +23,7 @@ export function planSmart(input: PlannerInput): PlanOutput {
   const catalog = loadCatalog();
   const { data, context, kind } = input;
   const seed = input.seed ?? fnv1a(`${data.property.name}·${kind}`);
-  const prep = prepareContent(data, input.htmlDir, input.dataPath);
+  const prep = prepareContent(data, input.htmlDir, input.dataPath, input.brief);
 
   // Kit anatomy gates — a CONVENTION of the DS brochure kit (plan_auto:112-118).
   const kitFrontWanted =
@@ -34,7 +34,7 @@ export function planSmart(input: PlannerInput): PlanOutput {
 
   const theme = pickTheme(context, kind, seed);
   const sel = new Selector(catalog, theme, seed);
-  const build = buildSections(data, prep, sel, catalog, kind, { kitFrontWanted, backWanted });
+  const build = buildSections(data, prep, sel, catalog, kind, { kitFrontWanted, backWanted, brief: input.brief });
 
   const heroOwnsPage =
     !!build.hero.bleed || !!build.hero.kitFront || kind === "brochure" || kind === "leavebehind";
@@ -73,7 +73,11 @@ export function planSmart(input: PlannerInput): PlanOutput {
         continue;
       }
     }
-    const dropType = DROP_ORDER.find((t) => flow.some((s) => s.type === t));
+    // The page budget sheds the most decorative type first. An emphasised type moves to the BACK of
+    // that order, so "lead with the rent roll" survives a shed that would otherwise have taken it.
+    const emphasised = new Set<string>(input.brief?.emphasis ?? []);
+    const shedOrder = [...DROP_ORDER].sort((a, b) => Number(emphasised.has(a)) - Number(emphasised.has(b)));
+    const dropType = shedOrder.find((t) => flow.some((s) => s.type === t));
     if (!dropType) break;
     dropped.push(dropType);
     for (const s of flow.filter((s) => s.type === dropType)) usedVariants.delete(s.variant);
@@ -95,6 +99,7 @@ export function planSmart(input: PlannerInput): PlanOutput {
     dataNotes: prep.dataNotes,
     calibrationStale: !loadCalibration() || calibrationStale(catalog.hash),
     facetsStale: sel.facetsStale,
+    brief: input.brief ?? null,
   });
   return { plan, report, swaps: packed.swaps };
 }

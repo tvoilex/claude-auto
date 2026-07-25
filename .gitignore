@@ -2,6 +2,7 @@ node_modules/
 dist/
 artifacts/
 uploads/
+.state/
 .env
 .DS_Store
 *.log

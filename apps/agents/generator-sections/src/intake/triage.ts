@@ -7,6 +7,7 @@
 import { SystemMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { hasApiKey, makeModel } from "../config";
+import { underNode } from "../usage";
 import { logEvent } from "../log";
 import { scopeOf } from "./scan";
 import { triagedSourceSchema, type SourceFile, type TriagedSource } from "./types";
@@ -113,8 +114,10 @@ async function modelClassify(sources: SourceFile[]): Promise<TriagedSource[]> {
         `- sourceId "${file.sourceId}" · ${file.ext} · ${file.bytes} bytes${file.head ? `\n    head: ${JSON.stringify(file.head.slice(0, 240))}` : ""}`,
     )
     .join("\n");
-  const { sources: routed } = await makeModel({ role: "mechanical" })
-    .withStructuredOutput(triageOutputSchema)
-    .invoke([new SystemMessage(TRIAGE_PROMPT), { role: "user", content: `FILES (${sources.length}):\n${manifest}` } as never]);
+  const { sources: routed } = await underNode("triage", () =>
+    makeModel({ role: "mechanical" })
+      .withStructuredOutput(triageOutputSchema)
+      .invoke([new SystemMessage(TRIAGE_PROMPT), { role: "user", content: `FILES (${sources.length}):\n${manifest}` } as never]),
+  );
   return routed;
 }

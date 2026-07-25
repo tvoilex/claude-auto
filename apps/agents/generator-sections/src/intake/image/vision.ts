@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { hasApiKey, makeModel } from "../../config";
 import { logEvent } from "../../log";
+import { recordVisionCall, underNode } from "../../usage";
 import { imageLaneResultSchema, submitImageLaneResult } from "../../tools/submit_lane_result";
 import { RepeatableError } from "../text/parse";
 import { imageFacetSchema, type ImageFacet, type LaneResult, type SourceFile } from "../types";
@@ -92,8 +93,10 @@ async function modelDescribe(file: SourceFile): Promise<ImageFacet[]> {
   const model = makeModel({ role: "vision", maxTokens: 2048 }).bindTools([submitImageLaneResult], {
     tool_choice: submitImageLaneResult.name,
   });
+  recordVisionCall();
   const dataUri = `data:${mime};base64,${readFileSync(file.path).toString("base64")}`;
-  const response = await model.invoke([
+  const response = await underNode("image-lane", () =>
+    model.invoke([
     new SystemMessage(VISION_PROMPT),
     new HumanMessage({
       content: [
@@ -101,7 +104,8 @@ async function modelDescribe(file: SourceFile): Promise<ImageFacet[]> {
         { type: "image_url", image_url: { url: dataUri } },
       ],
     }),
-  ]);
+  ]),
+  );
 
   const call = response.tool_calls?.[0];
   if (!call) throw new Error("the vision worker answered without submit_lane_result — schema failure");

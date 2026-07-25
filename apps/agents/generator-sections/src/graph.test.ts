@@ -81,8 +81,8 @@ describe("the graph backbone", () => {
 
   it("passes the resolved intent through to compose", async () => {
     const seenArgs: Record<string, unknown>[] = [];
-    const compose = async (args: Record<string, unknown>) => {
-      seenArgs.push(args);
+    const compose = async (args: unknown) => {
+      seenArgs.push(args as Record<string, unknown>);
       return composeResultFixture();
     };
     await runGraph("CBRE flyer for westgate seed 7", {
@@ -114,8 +114,8 @@ describe("the graph backbone", () => {
 
   it("sends a plan resume through as planPath alone, never with data/ds", async () => {
     const seenArgs: Record<string, unknown>[] = [];
-    const compose = async (args: Record<string, unknown>) => {
-      seenArgs.push(args);
+    const compose = async (args: unknown) => {
+      seenArgs.push(args as Record<string, unknown>);
       return composeResultFixture();
     };
     await runGraph("re-run artifacts/x/plan.json", {
@@ -243,8 +243,8 @@ describe("the repair loop", () => {
     const calls: Record<string, unknown>[] = [];
     return {
       calls,
-      compose: async (args: Record<string, unknown>) => {
-        calls.push(args);
+      compose: async (args: unknown) => {
+        calls.push(args as Record<string, unknown>);
         return composeResultFixture({ artifactDir: dir, htmlPath: join(dir, "brochure.html") });
       },
     };

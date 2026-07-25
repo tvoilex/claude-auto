@@ -1,5 +1,6 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
+import type { ContentBrief } from "./brief/types";
 import { CANDIDATES_DEFAULT, describeModel } from "./config";
 import { makeJudge, runWithCandidates } from "./judge";
 import { runSmartPipeline, type SmartComposeInput, type SmartComposeResult } from "./pipeline";
@@ -57,11 +58,13 @@ export interface RunSmartOptions {
   /** Live progress callback — fired once per pipeline stage so a caller can stream what's happening
    * (the apps/api worker forwards each line to the job's UI steps and the server console). */
   onLog?: (line: string) => void;
+  /** select_content's constraints. Absent → the planner behaves exactly as it always has. */
+  brief?: ContentBrief | null;
 }
 
 /** LLM-free core with the judge as its one injectable seam — smoke drives it with none. */
 export async function runSmart(input: ComposeSmartInput, opts: RunSmartOptions = {}): Promise<SmartComposeResult> {
-  const pipelineInput: SmartComposeInput = input;
+  const pipelineInput: SmartComposeInput = { ...input, ...(opts.brief ? { brief: opts.brief } : {}) };
   const n = input.candidates ?? Number(process.env.CANDIDATES ?? CANDIDATES_DEFAULT);
   const { provider, model } = describeModel();
   if (n >= 2) {

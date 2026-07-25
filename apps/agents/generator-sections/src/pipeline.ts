@@ -16,6 +16,7 @@ import {
   REPO_ROOT,
   VERIFY_ARTIFACT_MJS,
 } from "./config";
+import type { ContentBrief } from "./brief/types";
 import { planSmart } from "./planner/index";
 import type { DataJson, Kind, PlanContext, PlanReport } from "./planner/types";
 import { runReflow, type ReflowOutcome } from "./reflow";
@@ -31,6 +32,8 @@ export interface SmartComposeInput {
   back?: "on" | "off" | "auto";
   planPath?: string;
   candidates?: number;
+  /** select_content's constraints, handed to the deterministic planner. */
+  brief?: ContentBrief | null;
 }
 
 interface PipelineStage {
@@ -219,6 +222,7 @@ export async function runSmartPipeline(
           data,
           context,
           kind,
+          brief: input.brief ?? null,
           seed: input.seed,
           front: input.front ?? "auto",
           back: input.back ?? "auto",

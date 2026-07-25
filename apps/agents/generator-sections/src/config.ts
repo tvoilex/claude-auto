@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatOpenAI } from "@langchain/openai";
 import { config as loadDotenv } from "dotenv";
+import { usageHandler } from "./usage";
 /** Intake ceilings and format scope. Shared verbatim with apps/ui/server.mjs, which reads the
  * same JSON — the UI accepting a file intake would reject is exactly the drift to avoid. */
 import INTAKE_LIMITS from "../intake-limits.json";
@@ -208,9 +209,12 @@ export function makeModel(opts: ModelOptions = {}): ChatAnthropic | ChatOpenAI {
   const model = opts.model ?? (opts.role ? modelForRole(opts.role, provider) : (process.env.LLM_MODEL ?? DEFAULT_MODELS[provider]));
   const maxTokens = opts.maxTokens ?? 4096;
   const effort = opts.effort ?? getEffort();
+  // Usage accounting is attached HERE, at construction, so a new call site cannot forget to measure
+  // itself — the alternative is discovering the image lane's cost on an invoice.
+  const callbacks = [usageHandler(opts.role ?? "default")];
   switch (provider) {
     case "anthropic":
-      return new ChatAnthropic({ model, maxTokens });
+      return new ChatAnthropic({ model, maxTokens, callbacks });
     case "openai":
       // gpt-5.6-luna only allows tools + real reasoning effort on /v1/responses, so any
       // effort above "none" flips the client to the Responses API; unset/none stays on
@@ -218,6 +222,7 @@ export function makeModel(opts: ModelOptions = {}): ChatAnthropic | ChatOpenAI {
       return new ChatOpenAI({
         model,
         maxTokens,
+        callbacks,
         ...(effort ? { reasoning: { effort } } : {}),
         useResponsesApi: effort !== undefined && effort !== "none",
       });
@@ -226,6 +231,7 @@ export function makeModel(opts: ModelOptions = {}): ChatAnthropic | ChatOpenAI {
       return new ChatOpenAI({
         model,
         maxTokens,
+        callbacks,
         apiKey: process.env.MOONSHOT_API_KEY,
         configuration: { baseURL: process.env.MOONSHOT_BASE_URL ?? "https://api.moonshot.ai/v1" },
       });

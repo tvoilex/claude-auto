@@ -1,3 +1,5 @@
+import type { ContentBrief } from "../brief/types";
+
 export type Kind = "brochure" | "flyer" | "onepager" | "leavebehind";
 
 export const KINDS: Record<Kind, string> = {
@@ -69,6 +71,8 @@ export interface PlanContext {
 
 export interface PlannerInput {
   data: DataJson;
+  /** select_content's constraints. Absent → the planner behaves exactly as it always has. */
+  brief?: ContentBrief | null;
   context: PlanContext;
   kind: Kind;
   seed?: number;
@@ -138,11 +142,16 @@ export interface PlanReport {
   facetsStale: boolean;
   kitFront: boolean;
   backCover: boolean;
+  /** What the brief asked for and what the planner did with it — reported, never silent. */
+  brief: { emphasis: string[]; excluded: string[]; honoured: string[]; ignored: string[]; notes: string[] } | null;
 }
 
 /** The plan.json shape compose.mjs consumes (plus this package's `grow` extension). */
 export interface PlanJson {
   title: string;
+  /** The brief this plan was built from, recorded so a re-run from the plan needs no model call.
+   * compose.mjs reads only title/page/brand/chrome/pages, so an extra key is inert to it. */
+  brief?: ContentBrief;
   page: { width: string; height: string };
   brand: { tokens: string; fontFace: string };
   chrome?: ChromeProfile;

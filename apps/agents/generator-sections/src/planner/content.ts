@@ -47,7 +47,12 @@ const FACT_PRIORITY = [
   /zoning/i,
 ];
 
-export function prepareContent(data: DataJson, htmlDir: string, dataPath: string): ContentPrep {
+export function prepareContent(
+  data: DataJson,
+  htmlDir: string,
+  dataPath: string,
+  brief?: { factOrder?: string[]; amenityOrder?: string[] } | null,
+): ContentPrep {
   const name = data.property.name;
   const address = data.property.address || "";
   const city = address.split(",")[1]?.trim() || "";
@@ -93,7 +98,15 @@ export function prepareContent(data: DataJson, htmlDir: string, dataPath: string
   }
 
   // Facts: priority-sort, then suppress near-duplicate figures.
+  //
+  // A brief's factOrder replaces the built-in priority list for the labels it names — that is the
+  // content DECISION select_content owns ("for this property, available area matters more than the
+  // year built"). Labels it does not name keep their built-in rank, so a partial brief narrows the
+  // order rather than discarding it, and trimming to a variant's capacity still happens in code.
+  const briefRank = new Map((brief?.factOrder ?? []).map((label, i) => [label.trim().toLowerCase(), i]));
   const factScore = (f: { label: string }) => {
+    const named = briefRank.get(f.label.trim().toLowerCase());
+    if (named !== undefined) return named - briefRank.size; // ahead of everything unnamed
     const i = FACT_PRIORITY.findIndex((re) => re.test(f.label));
     return i < 0 ? FACT_PRIORITY.length : i;
   };

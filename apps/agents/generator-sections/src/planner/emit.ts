@@ -34,6 +34,8 @@ export function trimContent(
 
 export interface EmitInput {
   catalog: Catalog;
+  /** Recorded into plan.json so a re-run from the plan needs no model call. */
+  brief?: import("../brief/types").ContentBrief | null;
   data: DataJson;
   context: PlanContext;
   kind: Kind;
@@ -100,6 +102,9 @@ export function emitPlan(input: EmitInput): { plan: PlanJson; report: PlanReport
     page: { width: "8.5in", height: "11in" },
     brand: context.brand,
     ...(chrome ? { chrome } : {}),
+    // Recorded, not re-derived: a re-run through planPath reproduces this plan byte-for-byte with no
+    // model call, which is what keeps an LLM in the loop from costing determinism.
+    ...(input.brief ? { brief: input.brief } : {}),
     pages,
   };
 
@@ -122,6 +127,7 @@ export function emitPlan(input: EmitInput): { plan: PlanJson; report: PlanReport
     facetsStale: input.facetsStale,
     kitFront: !!build.hero.kitFront,
     backCover: !!chrome?.back,
+    brief: build.briefOutcome,
   };
   return { plan, report };
 }

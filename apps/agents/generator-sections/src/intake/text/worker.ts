@@ -7,6 +7,7 @@
 import { SystemMessage } from "@langchain/core/messages";
 import { hasApiKey, makeModel } from "../../config";
 import { logEvent } from "../../log";
+import { underNode } from "../../usage";
 import { submitTextLaneResult, textLaneResultSchema } from "../../tools/submit_lane_result";
 import { fieldFragmentSchema, type FieldFragment, type LaneResult, type SourceFile, type TriagedSource } from "../types";
 import { extractFragments, dedupeFragments } from "./extract";
@@ -131,7 +132,8 @@ async function modelStructure({
     .map((t) => `--- sheet "${t.name}" (${t.rows.length} rows) ---\n${t.rows.slice(0, 40).map((r) => r.join(" | ")).join("\n")}`)
     .join("\n\n");
 
-  const response = await model.invoke([
+  const response = await underNode("text-lane", () =>
+    model.invoke([
     new SystemMessage(WORKER_PROMPT),
     {
       role: "user",
@@ -147,7 +149,8 @@ async function modelStructure({
         .filter(Boolean)
         .join("\n"),
     } as never,
-  ]);
+  ]),
+  );
 
   const call = response.tool_calls?.[0];
   if (!call) throw new Error("the worker answered without submit_lane_result — schema failure");

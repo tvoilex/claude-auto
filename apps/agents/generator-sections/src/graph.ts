@@ -2,7 +2,7 @@
 // opposite of the flat ReAct loop this replaces: the model no longer decides WHETHER to compose,
 // only what to compose from, how to repair it, and how to describe it.
 //
-//   START → interpret → [intake → persist] → compose → validate ⇄ repair → finalize → report → END
+//   START → interpret → [intake → persist] → select_content → compose → validate ⇄ repair → finalize → report → END
 //
 // The intake branch engages only when the run was given a PILE rather than a record: triage, two
 // modality lanes fanning out per file, a fold per lane, reconcile, and persist_dossier as the hard
@@ -19,12 +19,15 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { HumanMessage } from "@langchain/core/messages";
-import { Command, END, START, StateGraph } from "@langchain/langgraph";
+import { Command, END, START, StateGraph, type BaseCheckpointSaver } from "@langchain/langgraph";
+import type { BaseCache } from "@langchain/langgraph-checkpoint";
 import { ARTIFACTS_DIR, MAX_REPAIR_ROUNDS } from "./config";
+import { selectContent, type SelectDeps } from "./brief/select";
 import { runIntake, type IntakeDeps } from "./intake/graph";
 import { persistDossier } from "./intake/persist";
 import { interpretRequest } from "./interpret";
 import { logEvent, newRunId, runLog } from "./log";
+import { underNode } from "./usage";
 import { proposeRepair, pruneImpossibleOps } from "./repair/diff";
 import { applyRepair } from "./repair/apply";
 import { deterministicNarrative } from "./report-fallback";
@@ -50,6 +53,11 @@ export interface GraphDeps {
   measure?: boolean;
   /** Seams for the intake lanes (triage, the text worker's structurer, the vision call). */
   intake?: IntakeDeps;
+  /** Seam for select_content. */
+  select?: SelectDeps;
+  /** Checkpointer + node cache, so a crashed run resumes and a repeat drop re-reads nothing. */
+  checkpointer?: BaseCheckpointSaver;
+  cache?: BaseCache;
 }
 
 const readJson = <T>(path: string): T | null => {
@@ -64,6 +72,7 @@ export function buildGraph(deps: GraphDeps = {}) {
   const interpret = deps.interpret ?? ((request: string) => interpretRequest(request));
   const compose = deps.compose ?? runSectionsPipeline;
   const validate = deps.validate ?? validateArtifact;
+  const select = deps.select?.choose ? (record: Record<string, unknown>) => selectContent(record, deps.select) : selectContent;
 
   // ---------------------------------------------------------------------------- interpret
   const interpretNode = async (state: State, runtime: unknown) => {
@@ -123,6 +132,30 @@ export function buildGraph(deps: GraphDeps = {}) {
     return { intent: { ...state.intent!, data: persisted.dataPath, out: artifactDir } };
   };
 
+  // ------------------------------------------------------------------ select_content
+  // The content decision: given the record and the catalog's vocabulary, what is THIS brochure
+  // about? Emits constraints, never a plan — capacity, packing and variant choice stay in code.
+  const selectNode = async (state: State, runtime: unknown) => {
+    const log = runLog();
+    const done = log.node("select_content", runtime);
+    const record = readRecord(state);
+    if (!record) {
+      done({ event: "select.skipped", message: "select_content skipped — no canonical record to read" });
+      return {};
+    }
+    const brief = await underNode("select_content", () => select(record, deps.select ?? {}));
+    done({
+      event: "select.done",
+      message:
+        `brief: ${brief.commitments.length} commitment(s)` +
+        `${brief.emphasis.length ? ` · leads with ${brief.emphasis.join(", ")}` : ""}` +
+        `${brief.exclude.length ? ` · excludes ${brief.exclude.join(", ")}` : ""}` +
+        `${brief.copy.length ? ` · ${brief.copy.length} authored line(s)` : ""}`,
+      commitments: brief.commitments.length,
+    });
+    return { brief };
+  };
+
   // ------------------------------------------------------------------------------ compose
   const composeNode = async (state: State, runtime: unknown) => {
     const intent = state.intent!;
@@ -135,6 +168,9 @@ export function buildGraph(deps: GraphDeps = {}) {
         ...(intent.back !== "auto" && !intent.planPath ? { back: intent.back } : {}),
         ...(intent.candidates && !intent.planPath ? { candidates: intent.candidates } : {}),
         ...(intent.out ? { out: intent.out } : {}),
+        // The brief rides along on a fresh plan; a planPath re-entry already has it recorded inside
+        // the plan, so re-supplying it would let a stale brief overwrite the plan being resumed.
+        ...(state.brief && !intent.planPath ? { brief: state.brief } : {}),
       },
       runtime,
     );
@@ -290,6 +326,16 @@ export function buildGraph(deps: GraphDeps = {}) {
       report.intake = { sources: state.dossier.sources, skipped: state.dossier.skipped, identity: state.dossier.identity };
     }
     if (state.usage) report.usage = state.usage;
+    if (state.brief) {
+      report.brief = {
+        emphasis: state.brief.emphasis,
+        excluded: state.brief.exclude,
+        commitments: state.brief.commitments.length,
+        authoredLines: state.brief.copy.length,
+        notes: state.brief.notes,
+        outcome: state.run?.planReport?.brief ?? null,
+      };
+    }
     if (log.traceIdValue) report.traceId = log.traceIdValue;
     report.runLog = log.path;
     // A hard validation finding is a FAIL even when the scripted gate passed: the gate cannot see
@@ -304,10 +350,12 @@ export function buildGraph(deps: GraphDeps = {}) {
   // caller a structured explanation, not a thrown error.
   const afterInterpret = (state: State) => {
     if (state.fatal) return "report";
-    // A directory of dropped files needs reading; a hint or a data.json does not.
-    return needsIntake(state.intent) ? "intake" : "compose";
+    // A directory of dropped files needs reading; a hint or a data.json does not. A plan re-entry
+    // skips the brief too — the plan already records the one it was built from.
+    if (needsIntake(state.intent)) return "intake";
+    return state.intent?.planPath ? "compose" : "select_content";
   };
-  const afterPersist = (state: State) => (state.fatal ? "report" : "compose");
+  const afterPersist = (state: State) => (state.fatal ? "report" : "select_content");
   const afterCompose = (state: State) => (state.fatal ? "report" : "validate");
   const afterValidate = (state: State) => {
     if (!state.validation || state.validation.pass) return "finalize";
@@ -327,20 +375,33 @@ export function buildGraph(deps: GraphDeps = {}) {
     .addNode("interpret", interpretNode)
     .addNode("intake", intakeNode)
     .addNode("persist_dossier", persistNode)
+    .addNode("select_content", selectNode)
     .addNode("compose", composeNode)
     .addNode("validate", validateNode)
     .addNode("repair", repairNode, { ends: ["compose", "finalize"] })
     .addNode("finalize", finalizeNode)
     .addNode("report", reportNode)
     .addEdge(START, "interpret")
-    .addConditionalEdges("interpret", afterInterpret, ["intake", "compose", "report"])
+    .addConditionalEdges("interpret", afterInterpret, ["intake", "select_content", "compose", "report"])
     .addEdge("intake", "persist_dossier")
-    .addConditionalEdges("persist_dossier", afterPersist, ["compose", "report"])
+    .addConditionalEdges("persist_dossier", afterPersist, ["select_content", "report"])
+    .addEdge("select_content", "compose")
     .addConditionalEdges("compose", afterCompose, ["validate", "report"])
     .addConditionalEdges("validate", afterValidate, ["repair", "finalize"])
     .addEdge("finalize", "report")
     .addEdge("report", END)
-    .compile();
+    .compile({
+      ...(deps.checkpointer ? { checkpointer: deps.checkpointer } : {}),
+      ...(deps.cache ? { cache: deps.cache } : {}),
+    });
+}
+
+/** The canonical record this run composes from — the dossier's, or the data.json on disk. */
+function readRecord(state: State): Record<string, unknown> | null {
+  if (state.dossier) return state.dossier.record;
+  const path = state.intent?.data;
+  if (!path || !path.endsWith(".json")) return null;
+  return readJson<Record<string, unknown>>(path);
 }
 
 function summarizeValidation(validation: ValidationReport): NonNullable<ComposeReport["validation"]> {

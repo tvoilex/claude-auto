@@ -13,6 +13,7 @@ import { z } from "zod";
 import { loadCatalog, roleCapacity, variantOf } from "../catalog";
 import { hasApiKey, makeModel } from "../config";
 import { logEvent } from "../log";
+import { underNode } from "../usage";
 import type { Finding } from "../validate/types";
 import type { PlanShape } from "../validate/placement";
 import type { RepairOp } from "./apply";
@@ -241,9 +242,10 @@ async function modelPropose({ findings, plan, floor }: { findings: Finding[]; pl
     .map((type) => `${type}: ${(catalog.byType[type]?.variants ?? []).map((v) => v.id).join(", ")}`)
     .join("\n");
 
-  return makeModel({ role: "judgement" })
-    .withStructuredOutput(repairDiffSchema)
-    .invoke([
+  return underNode("repair", () =>
+    makeModel({ role: "judgement" })
+      .withStructuredOutput(repairDiffSchema)
+      .invoke([
       new SystemMessage(REPAIR_PROMPT),
       {
         role: "user",
@@ -261,7 +263,8 @@ async function modelPropose({ findings, plan, floor }: { findings: Finding[]; pl
           JSON.stringify(floor, null, 2),
         ].join("\n"),
       } as never,
-    ]);
+    ]),
+  );
 }
 
 /** Guard the model can't dodge: drop ops naming a variant that does not exist. */

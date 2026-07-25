@@ -108,7 +108,24 @@ export interface ComposeReport extends Narrative {
     identity: { name: string; address: string | null; cluster: string[]; flagged: { sourceId: string; why: string }[] } | null;
   } | null;
   /** Token/cost visibility — no budget ceiling does not mean no numbers. */
-  usage?: { tokens: number; costUsd: number | null; byNode: Record<string, number>; visionCalls: number } | null;
+  usage?: {
+    tokens: number;
+    costUsd: number | null;
+    byNode: Record<string, number>;
+    visionCalls: number;
+    calls?: number;
+    inputTokens?: number;
+    outputTokens?: number;
+  } | null;
+  /** What select_content decided, and what the planner did with it. */
+  brief?: {
+    emphasis: string[];
+    excluded: string[];
+    commitments: number;
+    authoredLines: number;
+    notes: string[];
+    outcome: { emphasis: string[]; excluded: string[]; honoured: string[]; ignored: string[]; notes: string[] } | null;
+  } | null;
 }
 
 function listPreviews(dir: string): string[] {

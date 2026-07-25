@@ -49,6 +49,7 @@ export function planReportFixture(overrides: Partial<PlanReport> = {}): PlanRepo
     facetsStale: false,
     kitFront: true,
     backCover: true,
+    brief: null,
     ...overrides,
   };
 }

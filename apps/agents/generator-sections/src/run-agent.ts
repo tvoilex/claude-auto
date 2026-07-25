@@ -5,6 +5,7 @@
 // request, compose, validate, repair within bounds, report. It no longer REQUIRES an API key —
 // every LLM node has a deterministic fallback, so a keyless run still produces a real report
 // through the real graph rather than a shortcut around it.
+import { FileCache, makeCheckpointer } from "./checkpoint";
 import { RECURSION_LIMIT, describeModel, getProvider, hasApiKey } from "./config";
 import { buildGraph, initialState, type GraphDeps } from "./graph";
 import { RunLog, newRunId, withRunLog } from "./log";
@@ -12,6 +13,7 @@ import { withProgress } from "./progress";
 import type { ComposeReport } from "./report";
 import type { State } from "./state";
 import { langchainCallbacks, traceJob } from "./telemetry";
+import { describeUsage, withUsage } from "./usage";
 
 export interface RunAgentOptions {
   /** Live progress: node lines, pipeline stages, lane envelopes — one line each. */
@@ -22,6 +24,11 @@ export interface RunAgentOptions {
   runId?: string;
   /** Seams for tests. */
   deps?: GraphDeps;
+  /** Resume the run with this id instead of starting it: the checkpointer replays what already
+   * finished, so a crash after intake costs nothing to recover from. */
+  resume?: boolean;
+  /** false → in-memory checkpoints and no cross-process read cache (tests). */
+  persist?: boolean;
 }
 
 /** Run the agent over a natural-language request; resolves to the structured ComposeReport. */
@@ -38,10 +45,17 @@ export async function runAgent(request: string, opts: RunAgentOptions = {}): Pro
   );
 
   const log = new RunLog(runId);
-  const app = buildGraph(opts.deps);
+  // Durability and the read cache are wired here, once, so every entry point gets them.
+  const checkpointer = await makeCheckpointer({ persistent: opts.persist !== false });
+  const app = buildGraph({
+    checkpointer,
+    ...(opts.persist === false ? {} : { cache: new FileCache() }),
+    ...opts.deps,
+  });
   let report: ComposeReport | undefined;
 
-  await withProgress(opts.onLog, () =>
+  const { usage } = await withUsage(() =>
+    withProgress(opts.onLog, () =>
     withRunLog(log, async () => {
       log.emit({ event: "run.start", runId, message: `run ${runId} — "${request}"`, provider, model, keyed });
       // One root trace per run, with sessionId = runId so the trace, the JSONL log and the
@@ -59,11 +73,15 @@ export async function runAgent(request: string, opts: RunAgentOptions = {}): Pro
           },
         },
         async () => {
-          const stream = await app.stream(initialState(request, runId) as Partial<State>, {
+          // `null` input RESUMES the thread; an input restarts it from START, which would re-read
+          // every PDF. That distinction is the whole value of the checkpointer.
+          const input = opts.resume ? null : (initialState(request, runId) as Partial<State>);
+          const stream = await app.stream(input, {
             streamMode: ["updates", "custom"],
             subgraphs: true,
             recursionLimit: RECURSION_LIMIT,
             configurable: { thread_id: runId },
+            durability: "async",
             callbacks: langchainCallbacks(),
           });
           for await (const chunk of stream) {
@@ -86,9 +104,14 @@ export async function runAgent(request: string, opts: RunAgentOptions = {}): Pro
         },
       );
     }),
+  ),
   );
 
   if (!report) throw new Error("the graph ended without producing a report");
+  // Usage is attached after the fact: the report node cannot know what the report node itself spent.
+  report.usage = usage.calls ? usage : null;
+  log.emit({ event: "usage", ...usage, message: describeUsage(usage) });
+  if (usage.calls) emit(describeUsage(usage));
   emit(`${report.status.toUpperCase()} — ${report.summary}`);
   return report;
 }

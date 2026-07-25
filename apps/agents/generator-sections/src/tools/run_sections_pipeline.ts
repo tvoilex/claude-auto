@@ -7,6 +7,7 @@
 // deterministic step through a ToolNode would add a model round trip to run a function.
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
+import type { ContentBrief } from "../brief/types";
 import { logEvent } from "../log";
 import { type SmartComposeResult } from "../pipeline";
 import { runSmart, type ComposeSmartInput } from "../tool";
@@ -23,13 +24,18 @@ export const runSectionsPipelineSchema = z.object({
   candidates: z.number().int().min(2).max(4).optional().describe("Compose N seed candidates and let the vision judge pick"),
 });
 
-/** Run the pipeline once, logging its stage lines through the run log's single emit path.
- * (select_content's ContentBrief joins this signature in phase 4, once the planner honours it —
- * plumbing a field nothing reads would just rot.) */
-export async function runSectionsPipeline(input: ComposeSmartInput, runtime?: unknown): Promise<SmartComposeResult> {
+export interface RunSectionsInput extends ComposeSmartInput {
+  /** select_content's constraints. The planner still owns capacity, packing and variant choice. */
+  brief?: ContentBrief | null;
+}
+
+/** Run the pipeline once, logging its stage lines through the run log's single emit path. */
+export async function runSectionsPipeline(input: RunSectionsInput, runtime?: unknown): Promise<SmartComposeResult> {
+  const { brief, ...composeInput } = input;
   const done = timed();
-  const result = await runSmart(input, {
+  const result = await runSmart(composeInput, {
     onLog: (line) => logEvent({ event: "pipeline.stage", node: "compose", message: line, level: "debug" }),
+    ...(brief ? { brief } : {}),
   });
   logEvent(
     {
