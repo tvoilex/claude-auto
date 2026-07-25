@@ -14,6 +14,7 @@
     "agent": "pnpm --filter @composer/generator-sections agent",
     "typecheck": "pnpm --filter @composer/generator-sections typecheck",
     "test": "pnpm --filter @composer/generator-sections test",
+    "determinism": "pnpm --filter @composer/generator-sections determinism",
     "ui": "node apps/ui/server.mjs"
   },
   "dependencies": {
