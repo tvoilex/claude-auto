@@ -1,64 +1,102 @@
-// runAgent — the LLM-driven entry. Unlike runSmart (deterministic, keyless), this drives the
-// LangGraph ReAct agent: the model reads a natural-language request, calls compose_smart (which
-// still runs the deterministic planner + pipeline), may retry a bad hint ONCE, then distills the
-// run into a structured ComposeReport. It ALWAYS calls the model, so it requires an API key.
-import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
-import { RECURSION_LIMIT, describeModel, getProvider, requireApiKey } from "./config";
-import { buildGraph } from "./graph";
+// runAgent — the one place the graph is driven. The CLI, the UI server and an in-process caller
+// all come through here, so tracing, the run log and progress streaming are wired once.
+//
+// Unlike runSmart (deterministic, keyless, no graph), this runs the backbone: interpret the
+// request, compose, validate, repair within bounds, report. It no longer REQUIRES an API key —
+// every LLM node has a deterministic fallback, so a keyless run still produces a real report
+// through the real graph rather than a shortcut around it.
+import { RECURSION_LIMIT, describeModel, getProvider, hasApiKey } from "./config";
+import { buildGraph, initialState, type GraphDeps } from "./graph";
+import { RunLog, newRunId, withRunLog } from "./log";
 import { withProgress } from "./progress";
 import type { ComposeReport } from "./report";
-import { langchainCallbacks } from "./telemetry";
+import type { State } from "./state";
+import { langchainCallbacks, traceJob } from "./telemetry";
 
 export interface RunAgentOptions {
-  /** Live progress callback — agent tool-calls/results plus (via the ambient sink) pipeline stages. */
+  /** Live progress: node lines, pipeline stages, lane envelopes — one line each. */
   onLog?: (line: string) => void;
-}
-
-/** A compact one-line view of a tool result for the progress log. */
-function toolResultLine(body: string): string {
-  try {
-    const p = JSON.parse(body) as { ok?: boolean; pass?: boolean | null; artifactDir?: string | null };
-    return `ok=${p.ok} pass=${p.pass} artifact=${p.artifactDir ?? "-"}`;
-  } catch {
-    return `${body.length} bytes`;
-  }
+  /** Structured events off the graph's `custom` channel, namespaced by subgraph. */
+  onEvent?: (event: Record<string, unknown>, namespace: string[]) => void;
+  /** Reuse a run id (the UI's), so uploads, artifacts, checkpoints and traces all agree. */
+  runId?: string;
+  /** Seams for tests. */
+  deps?: GraphDeps;
 }
 
 /** Run the agent over a natural-language request; resolves to the structured ComposeReport. */
 export async function runAgent(request: string, opts: RunAgentOptions = {}): Promise<ComposeReport> {
   const emit = opts.onLog ?? (() => {});
   const provider = getProvider();
-  requireApiKey(provider); // the agent always calls the model — fail fast with a clear message
   const { model } = describeModel();
-  emit(`model: ${provider}/${model} — agent (reads the request, calls compose_smart, may retry once)`);
+  const runId = opts.runId ?? newRunId();
+  const keyed = hasApiKey();
+  emit(
+    keyed
+      ? `model: ${provider}/${model} — agent backbone (interpret → compose → report)`
+      : "model: none — keyless run: every decision node uses its deterministic fallback",
+  );
 
-  const app = buildGraph();
+  const log = new RunLog(runId);
+  const app = buildGraph(opts.deps);
   let report: ComposeReport | undefined;
 
-  // withProgress makes `emit` the ambient sink so compose_smart's pipeline stages stream through it.
-  await withProgress(opts.onLog, async () => {
-    const stream = await app.stream(
-      { messages: [new HumanMessage(request)] },
-      { streamMode: "updates", recursionLimit: RECURSION_LIMIT, callbacks: langchainCallbacks() },
-    );
-    for await (const update of stream) {
-      for (const [node, delta] of Object.entries(update)) {
-        const partial = delta as { messages?: unknown[]; result?: ComposeReport | null };
-        if (partial?.result) report = partial.result;
-        for (const message of partial?.messages ?? []) {
-          if (message instanceof AIMessage) {
-            for (const call of message.tool_calls ?? []) {
-              emit(`[${node}] → ${call.name} ${JSON.stringify(call.args)}`);
+  await withProgress(opts.onLog, () =>
+    withRunLog(log, async () => {
+      log.emit({ event: "run.start", runId, message: `run ${runId} — "${request}"`, provider, model, keyed });
+      // One root trace per run, with sessionId = runId so the trace, the JSONL log and the
+      // artifact directory can all be reached from each other.
+      return traceJob(
+        "brochure-run",
+        {
+          input: request,
+          sessionId: runId,
+          tags: ["brochure-agent-smart", provider, model],
+          metadata: { provider, model, runId, keyless: !keyed },
+          onTraceId: (traceId) => {
+            log.setTraceId(traceId);
+            log.emit({ event: "trace.open", traceId, message: `langfuse trace ${traceId}` });
+          },
+        },
+        async () => {
+          const stream = await app.stream(initialState(request, runId) as Partial<State>, {
+            streamMode: ["updates", "custom"],
+            subgraphs: true,
+            recursionLimit: RECURSION_LIMIT,
+            configurable: { thread_id: runId },
+            callbacks: langchainCallbacks(),
+          });
+          for await (const chunk of stream) {
+            const [namespace, mode, payload] = normalizeChunk(chunk);
+            if (mode === "custom") {
+              opts.onEvent?.(payload as Record<string, unknown>, namespace);
+              continue;
             }
-          } else if (message instanceof ToolMessage) {
-            emit(`[${node}] ${message.name} → ${toolResultLine(typeof message.content === "string" ? message.content : "")}`);
+            for (const delta of Object.values((payload ?? {}) as Record<string, { result?: ComposeReport | null }>)) {
+              if (delta?.result) report = delta.result;
+            }
           }
-        }
-      }
-    }
-  });
+          log.emit({
+            event: "run.end",
+            runId,
+            status: report?.status ?? "unknown",
+            message: `run ${runId} → ${report?.status ?? "no report"}`,
+          });
+          return report ?? null;
+        },
+      );
+    }),
+  );
 
-  if (!report) throw new Error("the agent ended without producing a report");
+  if (!report) throw new Error("the graph ended without producing a report");
   emit(`${report.status.toUpperCase()} — ${report.summary}`);
   return report;
+}
+
+/** `subgraphs: true` yields [namespace, mode, payload]; without it, [mode, payload]. Accept both
+ * so a config change cannot silently stop the event forwarding. */
+function normalizeChunk(chunk: unknown): [string[], string, unknown] {
+  if (Array.isArray(chunk) && chunk.length === 3) return [chunk[0] as string[], chunk[1] as string, chunk[2]];
+  if (Array.isArray(chunk) && chunk.length === 2) return [[], chunk[0] as string, chunk[1]];
+  return [[], "updates", chunk];
 }

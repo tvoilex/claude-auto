@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatOpenAI } from "@langchain/openai";
 import { config as loadDotenv } from "dotenv";
+/** Intake ceilings and format scope. Shared verbatim with apps/ui/server.mjs, which reads the
+ * same JSON — the UI accepting a file intake would reject is exactly the drift to avoid. */
+import INTAKE_LIMITS from "../intake-limits.json";
+
+export { INTAKE_LIMITS };
 
 /** apps/agents/generator-sections/ (src/ is one level down from the package root). */
 export const PKG_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -38,6 +43,21 @@ export const DATA_DIR = join(PKG_DIR, "data");
 export const CALIBRATION_JSON = join(DATA_DIR, "calibration.json");
 export const FACETS_JSON = join(DATA_DIR, "facets.json");
 
+export const MAX_FILE_BYTES = INTAKE_LIMITS.maxFileBytes;
+export const MAX_FILES_PER_RUN = INTAKE_LIMITS.maxFilesPerRun;
+export const MAX_RUN_BYTES = INTAKE_LIMITS.maxRunBytes;
+/** A hanging PDF parse must not stall the run: a hard wall-clock cap per worker ATTEMPT. */
+export const WORKER_TIMEOUT_MS = INTAKE_LIMITS.workerTimeoutMs;
+/** 40 files × one vision call each will hit provider limits; this is the one knob to turn. */
+export const MAX_CONCURRENCY = INTAKE_LIMITS.maxConcurrency;
+/** Repair must not oscillate: two rounds, keep-better, then ship the best one. */
+export const MAX_REPAIR_ROUNDS = INTAKE_LIMITS.maxRepairRounds;
+
+/** Where run state that outlives a process lives: checkpoints and the read cache. */
+export const STATE_DIR = join(PKG_DIR, ".state");
+export const CHECKPOINT_DB = join(STATE_DIR, "checkpoints.sqlite");
+export const READ_CACHE_DIR = join(STATE_DIR, "cache");
+
 /** Whole-pipeline wall-clock budget (reported, not enforced per-stage). */
 export const PIPELINE_BUDGET_S = 120;
 /** Per-spawn ceilings: Chrome stages get one page-load each; compose/normalize are instant. */
@@ -45,9 +65,13 @@ export const STAGE_TIMEOUT_MS = 60_000;
 /** Calibration composes multi-page synthetic docs — give Chrome more room. */
 export const CALIBRATE_TIMEOUT_MS = 120_000;
 
-/** One tool call costs 3 super-steps (agent → tools → agent); 13 allows compose plus one
- * corrective retry (e.g. an ambiguous data hint) and the respond tail, never a runaway loop. */
-export const RECURSION_LIMIT = 13;
+/** Sized to the backbone's real worst case, not guessed. One super-step each for interpret,
+ * triage, the two lanes (a subgraph is one step to its parent — the fan-out inside it spends the
+ * lane's own budget), reconcile, persist_dossier, select_content, then compose+validate, then
+ * MAX_REPAIR_ROUNDS × (repair+compose+validate), then report: ~9 + 3×2 + 1 = 16. 40 leaves room
+ * for a node added without re-deriving this, and still stops a runaway loop long before a
+ * provider bill does. */
+export const RECURSION_LIMIT = 40;
 
 /** Candidates judge is OFF unless the tool arg or CANDIDATES env asks for 2-4 seeds. */
 export const CANDIDATES_DEFAULT = 0;
@@ -103,11 +127,45 @@ export function requireApiKey(provider: Provider): void {
   }
 }
 
-const DEFAULT_MODELS: Record<Provider, string> = {
-  openai: "gpt-5.4-mini",
-  anthropic: "claude-sonnet-5",
-  moonshot: "kimi-k2-turbo-preview",
+/** Is a key present for the configured provider? The graph's LLM nodes each degrade to a
+ * deterministic fallback when it isn't, which is what keeps `smoke` keyless end to end. */
+export function hasApiKey(): boolean {
+  const provider = process.env.LLM_PROVIDER ?? "anthropic";
+  const envVar = KEY_VARS[provider as Provider];
+  return Boolean(envVar && process.env[envVar]);
+}
+
+/** Per-node model choice. Mechanical nodes (triage, per-file workers, folds) are cheap and
+ * high-volume; judgement nodes (reconcile, select_content, repair) decide what the piece says;
+ * vision reads images. Splitting them is the difference between "the image lane costs 20× the
+ * text lane" being a surprise and being a budget line. */
+export type ModelRole = "mechanical" | "judgement" | "vision";
+
+const ROLE_MODELS: Record<Provider, Record<ModelRole, string>> = {
+  // gpt-5.4-mini supports only its single default effort — leave LLM_EFFORT unset for it.
+  // gpt-5.6-luna refuses tools + reasoning on chat completions, so any effort above "none"
+  // flips it to the Responses API (see makeModel).
+  openai: { mechanical: "gpt-5.4-mini", judgement: "gpt-5.6-luna", vision: "gpt-5.6-luna" },
+  anthropic: { mechanical: "claude-sonnet-5", judgement: "claude-sonnet-5", vision: "claude-sonnet-5" },
+  moonshot: { mechanical: "kimi-k2-turbo-preview", judgement: "kimi-k2-turbo-preview", vision: "kimi-k2-turbo-preview" },
 };
+
+const ROLE_ENV: Record<ModelRole, string> = {
+  mechanical: "LLM_MODEL_MECHANICAL",
+  judgement: "LLM_MODEL_JUDGEMENT",
+  vision: "LLM_MODEL_VISION",
+};
+
+const DEFAULT_MODELS: Record<Provider, string> = {
+  openai: ROLE_MODELS.openai.mechanical,
+  anthropic: ROLE_MODELS.anthropic.mechanical,
+  moonshot: ROLE_MODELS.moonshot.mechanical,
+};
+
+/** Which model a role resolves to: explicit override → per-role env → global LLM_MODEL → default. */
+export function modelForRole(role: ModelRole, provider: Provider = getProvider()): string {
+  return process.env[ROLE_ENV[role]] ?? process.env.LLM_MODEL ?? ROLE_MODELS[provider][role];
+}
 
 /** The provider/model that WOULD be used for an LLM call (the judge). Read straight from env so it
  * never throws — logging the model must never break an LLM-free compose over a bad LLM_PROVIDER. */
@@ -119,7 +177,7 @@ export function describeModel(): { provider: string; model: string } {
 }
 
 const EFFORT_LEVELS = ["none", "minimal", "low", "medium", "high", "xhigh"] as const;
-type Effort = (typeof EFFORT_LEVELS)[number];
+export type Effort = (typeof EFFORT_LEVELS)[number];
 
 /** OpenAI reasoning effort (LLM_EFFORT). Unset sends nothing — the model's own default.
  * Efforts above "none" route through the Responses API (see makeModel) because gpt-5.6-luna
@@ -132,13 +190,24 @@ function getEffort(): Effort | undefined {
   throw new Error(`LLM_EFFORT must be one of ${EFFORT_LEVELS.join(" | ")}, got "${effort}"`);
 }
 
+export interface ModelOptions {
+  /** Which tier this call belongs to. Ignored when `model` is given explicitly. */
+  role?: ModelRole;
+  /** Exact model id, overriding role and env. */
+  model?: string;
+  /** Reasoning effort, overriding LLM_EFFORT for this call. */
+  effort?: Effort;
+  /** Output ceiling — raise it for nodes that emit long structured records. */
+  maxTokens?: number;
+}
+
 /** Completions here are short report relays (≤4k tokens) plus the occasional judge vision
  * call — the apps/api streaming:true requirement for 32k-token calls does not apply. */
-export function makeModel(): ChatAnthropic | ChatOpenAI {
+export function makeModel(opts: ModelOptions = {}): ChatAnthropic | ChatOpenAI {
   const provider = getProvider();
-  const model = process.env.LLM_MODEL ?? DEFAULT_MODELS[provider];
-  const maxTokens = 4096;
-  const effort = getEffort();
+  const model = opts.model ?? (opts.role ? modelForRole(opts.role, provider) : (process.env.LLM_MODEL ?? DEFAULT_MODELS[provider]));
+  const maxTokens = opts.maxTokens ?? 4096;
+  const effort = opts.effort ?? getEffort();
   switch (provider) {
     case "anthropic":
       return new ChatAnthropic({ model, maxTokens });

@@ -10,6 +10,7 @@
   "scripts": {
     "catalog": "node apps/agents/generator-sections/scripts/build_catalog.mjs",
     "smoke": "pnpm --filter @composer/generator-sections smoke",
+    "smoke:graph": "pnpm --filter @composer/generator-sections smoke:graph",
     "agent": "pnpm --filter @composer/generator-sections agent",
     "typecheck": "pnpm --filter @composer/generator-sections typecheck",
     "test": "pnpm --filter @composer/generator-sections test",

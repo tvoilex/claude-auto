@@ -183,6 +183,7 @@ function startCompose(run, body) {
   const kind = KINDS.includes(body.kind) ? body.kind : "brochure";
 
   const input = {
+    runId: run.id,
     data: check.dataPath ?? run.dir,
     ds: dsPath,
     kind,
@@ -195,7 +196,9 @@ function startCompose(run, body) {
   run.error = null;
   push(run, { type: "log", line: `▶ compose: ${check.mode} × ${basename(dsPath)} (${kind})` });
 
-  const child = spawn(process.execPath, ["--import", "tsx", join(AGENT_DIR, "src/run-once.ts"), JSON.stringify(input)], {
+  // The GRAPH, not just the pipeline: interpret (short-circuited — we already know the
+  // arguments) → compose → validate → bounded repair → report. Progress arrives on stderr.
+  const child = spawn(process.execPath, ["--import", "tsx", join(AGENT_DIR, "src/run-graph.ts"), JSON.stringify(input)], {
     cwd: AGENT_DIR,
     env: { ...process.env, CHROME: process.env.CHROME ?? join(REPO_ROOT, "tools/chrome") },
   });
@@ -218,53 +221,62 @@ function startCompose(run, body) {
     push(run, { type: "error", error: run.error });
   });
   child.on("close", (code) => {
-    let result = null;
+    let report = null;
     try {
-      result = JSON.parse(stdout);
+      report = JSON.parse(stdout);
     } catch {
-      /* no parseable result — fall through to the error path */
+      /* no parseable report — fall through to the error path */
     }
-    if (!result) {
+    if (!report || !report.status) {
       run.status = "error";
-      run.error = `the pipeline produced no result (exit ${code})`;
+      run.error = `the run produced no report (exit ${code})`;
       push(run, { type: "error", error: run.error, stderrTail: stderrTail.slice(-4000) });
       return;
     }
-    run.status = result.ok && result.pass ? "pass" : result.ok ? "fail" : "error";
-    run.result = summarizeResult(result, run.id);
+    run.status = report.status;
+    run.result = summarizeReport(report, run.id);
     push(run, { type: "done", status: run.status, result: run.result });
   });
 
   return { code: 202, payload: { status: "started", mode: check.mode, out: relative(REPO_ROOT, input.out) } };
 }
 
-/** Trim the pipeline result to what the page renders, with repo-relative preview paths. */
-function summarizeResult(result, runId) {
-  const dir = result.artifactDir ?? join(ARTIFACTS_DIR, runId);
+/** Trim the ComposeReport to what the page renders, with repo-relative preview paths. */
+function summarizeReport(report, runId) {
+  const dir = report.artifact?.dir ?? join(ARTIFACTS_DIR, runId);
   const rel = (p) => (p ? relative(REPO_ROOT, p).split(sep).join("/") : null);
-  let previews = [];
-  try {
-    previews = readdirSync(dir)
-      .filter((f) => /^check-p\d+\.png$/.test(f))
-      .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
-      .map((f) => rel(join(dir, f)));
-  } catch {
-    /* the run may have died before rendering */
+  let previews = (report.artifact?.previews ?? []).map(rel);
+  if (!previews.length) {
+    try {
+      previews = readdirSync(dir)
+        .filter((f) => /^check-p\d+\.png$/.test(f))
+        .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+        .map((f) => rel(join(dir, f)));
+    } catch {
+      /* the run may have died before rendering */
+    }
   }
   return {
-    ok: result.ok,
-    pass: result.pass,
-    error: result.error ?? null,
-    envHint: result.envHint ?? null,
+    status: report.status,
+    pass: report.status === "pass",
+    ok: report.status !== "error",
+    summary: report.summary ?? null,
+    error: report.error ?? null,
+    question: report.question ?? null,
     artifactDir: rel(dir),
-    html: rel(result.htmlPath),
+    html: rel(report.artifact?.html),
     previews,
-    pipeline: result.pipeline
-      ? { totalSeconds: result.pipeline.totalSeconds, note: result.pipeline.note, stages: result.pipeline.stages }
-      : null,
-    dataCoverage: result.planReport?.dataCoverage ?? null,
-    theme: result.planReport?.theme?.note ?? null,
-    reflow: result.reflow ?? null,
+    pipeline: report.timing ? { totalSeconds: report.timing.totalSeconds, note: null, stages: [] } : null,
+    dataCoverage: report.dataCoverage ?? null,
+    theme: report.theme?.note ?? null,
+    reflow: report.reflow ?? null,
+    validation: report.validation ?? null,
+    warnings: report.warnings ?? [],
+    dataNotes: report.dataNotes ?? [],
+    skipped: report.sections?.skipped ?? [],
+    assumptions: report.assumptions ?? [],
+    traceId: report.traceId ?? null,
+    runLog: rel(report.runLog),
   };
 }
 

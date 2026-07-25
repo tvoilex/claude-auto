@@ -26,7 +26,8 @@
     "calibrate": "tsx src/calibrate/run.ts",
     "facets": "tsx src/facets/run.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "smoke:graph": "tsx src/smoke-graph.ts"
   },
   "dependencies": {
     "@langchain/anthropic": "^1.5.1",

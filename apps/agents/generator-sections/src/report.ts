@@ -85,6 +85,30 @@ export interface ComposeReport extends Narrative {
   reflow: { ran: boolean; kept: boolean; fillBefore: number[]; fillAfter: number[] } | null;
   candidates: { count: number; winnerSeed: number; rationale: string } | null;
   error: string | null;
+  /** Langfuse trace for this run. A trace nobody can reach from the failure is a trace nobody
+   * reads, so it travels with the report as well as with the log. Null when tracing is off. */
+  traceId?: string | null;
+  /** Path of this run's agent.jsonl — what you open when 3 of 40 files went missing. */
+  runLog?: string | null;
+  /** The vision-free audit: what it checked, what it found, and the score repair compared on. */
+  validation?: {
+    pass: boolean;
+    score: number;
+    fills: number[];
+    thresholds: Record<string, number | string>;
+    commitments: { total: number; placed: number; misplaced: number; missing: number };
+    findings: { kind: string; severity: string; page: number | null; detail: string; fix: string }[];
+  } | null;
+  /** Best guesses the run made instead of pausing, in full. */
+  assumptions?: { about: string; chose: string; rejected: string[]; because: string; sources: string[] }[];
+  /** What was read, what was not, and why — the intake half of the story. */
+  intake?: {
+    sources: { sourceId: string; role: string; lane: string; partial: boolean; fragments: number }[];
+    skipped: { sourceId: string; code: string; reason: string; attempts: number }[];
+    identity: { name: string; address: string | null; cluster: string[]; flagged: { sourceId: string; why: string }[] } | null;
+  } | null;
+  /** Token/cost visibility — no budget ceiling does not mean no numbers. */
+  usage?: { tokens: number; costUsd: number | null; byNode: Record<string, number>; visionCalls: number } | null;
 }
 
 function listPreviews(dir: string): string[] {

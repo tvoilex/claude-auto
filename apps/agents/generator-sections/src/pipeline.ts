@@ -79,11 +79,23 @@ export type JudgeFn = (
   candidateDirs: { seed: number; dir: string; pngs: string[] }[],
 ) => Promise<{ winnerSeed: number; rationale: string }>;
 
-const slugify = (s: string) =>
-  String(s)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "x";
+// A hint may be a fuzzy phrase OR a path. Slugifying a path verbatim produces
+// "home-user-repo-mock-data-dallas-parkway-12th-floor-…--smart", which is unreadable and
+// unrecognisable, so a path-shaped hint contributes only its last meaningful segment.
+const slugify = (s: string) => {
+  const raw = String(s);
+  const leaf = raw.includes("/") ? (raw.replace(/\/+$/, "").split("/").pop() ?? raw) : raw;
+  return (
+    leaf
+      .toLowerCase()
+      .replace(/\.json$/, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .split("-")
+      .slice(0, 5)
+      .join("-") || "x"
+  );
+};
 
 export function defaultOutDir(dataHint: string, dsHint: string): string {
   const base = join(ARTIFACTS_DIR, `${slugify(dataHint)}--${slugify(dsHint)}--smart`);

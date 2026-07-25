@@ -121,6 +121,9 @@
 const $ = (id) => document.getElementById(id);
 const state = { runId: null, files: [], composable: null, sse: null, busy: false };
 
+const escapeHtml = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
 const fmtBytes = (n) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 let LIMITS = { maxFileBytes: 52428800, maxFilesPerRun: 100 };
@@ -181,7 +184,9 @@ function setStatus(kind, text) {
 }
 
 const describe = (r) =>
-  !r ? "no result" : `${r.pass ? "PASS" : r.ok ? "FAIL" : "ERROR"}${r.pipeline ? ` in ${r.pipeline.totalSeconds}s` : ""}${r.error ? ` — ${r.error}` : r.pipeline?.note ? ` — ${r.pipeline.note}` : ""}`;
+  !r
+    ? "no result"
+    : `${(r.status ?? "").toUpperCase()}${r.pipeline?.totalSeconds ? ` in ${r.pipeline.totalSeconds}s` : ""}${r.error ? ` — ${r.error}` : ""}`;
 
 async function upload(fileList) {
   const runId = await ensureRun();
@@ -227,11 +232,16 @@ function refreshRunButton() {
 function showArtifact(result) {
   if (!result) return;
   const cells = [
-    ["verdict", result.pass ? "PASS" : result.ok ? "FAIL" : "ERROR"],
-    ["time", result.pipeline ? `${result.pipeline.totalSeconds}s` : "—"],
+    ["verdict", (result.status ?? (result.pass ? "pass" : "fail")).toUpperCase()],
+    ["time", result.pipeline?.totalSeconds ? `${result.pipeline.totalSeconds}s` : "—"],
     ["pages", String(result.previews.length || "—")],
     ["theme", result.theme ?? "—"],
   ];
+  if (result.validation) {
+    const v = result.validation;
+    cells.push(["validation", `${v.pass ? "clean" : `${v.findings.filter((f) => f.severity === "hard").length} hard`} · score ${v.score}`]);
+    cells.push(["commitments", `${v.commitments.placed}/${v.commitments.total} placed`]);
+  }
   if (result.dataCoverage) {
     const dc = result.dataCoverage;
     cells.push(["split", dc.split.map((s) => `${s.section} ${s.rows}→${s.into}`).join(", ") || "none"]);
@@ -240,9 +250,18 @@ function showArtifact(result) {
   if (result.reflow?.ran) cells.push(["reflow", result.reflow.kept ? "kept" : "reverted"]);
   $("summary").innerHTML = cells.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
   $("pngs").innerHTML = result.previews.map((p, i) => `<img src="/files/${p}" alt="page ${i + 1}" loading="lazy">`).join("");
-  $("artifactLinks").innerHTML = result.html
-    ? `<a href="/files/${result.html}" target="_blank" rel="noreferrer">open brochure.html</a> · <code>${result.artifactDir}</code>`
-    : `<code>${result.artifactDir ?? "no artifact"}</code>`;
+  const links = [
+    result.html ? `<a href="/files/${result.html}" target="_blank" rel="noreferrer">open brochure.html</a>` : null,
+    result.runLog ? `<a href="/files/${result.runLog}" target="_blank" rel="noreferrer">agent.jsonl</a>` : null,
+    `<code>${result.artifactDir ?? "no artifact"}</code>`,
+  ].filter(Boolean);
+  const notes = [
+    result.summary ? `<div style="margin-top:8px;color:var(--ink)">${escapeHtml(result.summary)}</div>` : "",
+    (result.warnings ?? []).length
+      ? `<ul style="margin:8px 0 0;padding-left:18px;color:var(--warn)">${result.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>`
+      : "",
+  ].join("");
+  $("artifactLinks").innerHTML = links.join(" · ") + notes;
   if (result.html) $("preview").src = `/files/${result.html}`;
   if (result.html || result.previews.length) selectTab("artifact");
 }
